@@ -47,19 +47,20 @@ You can also **sign up** with any email to start from scratch.
 
 ### B1. Filing a complaint end to end (Otieno)
 1. Log in as `otieno.demo@example.com` and open his case.
-2. Click **Process check** (right-hand column).
+2. Open the **Gaps to raise** tab (on a phone: the tab bar at the bottom).
    - **Expect:** "No written engagement letter", "Payments recorded without receipts" and "No update
      recorded … for 45 days". This checklist is rule-based, not AI.
 3. In the chat, ask: *"Can the ACC order my advocate to give back my money?"*
    - **Expect:** an answer citing **Advocates Act s.53**.
-4. Click **Prepare a complaint**:
+4. Click **Prepare a complaint** (orange banner at the top, or **More → Prepare a complaint**):
    1. Read the explainer; note the **"Is your advocate active?"** link to the LSK register.
    2. Tick the entries to share and click **Draft my complaint**.
    3. **Expect** a facts-only chronology ("The complainant states that …"), editable.
 5. Click **Save draft and print**.
    - **Expect:** a printable complaint pack for the ACC's email process (use *Save as PDF*).
-6. Tick the declaration and click **Submit**.
-   - **Expect:** a reference number like `ACC-2026-000xxx`.
+6. Tick the declaration and click **Submit complaint**.
+   - **Expect:** a confirmation screen with a reference number like `ACC-2026-000xxx`, *What happens next*,
+     and buttons to copy the number or print.
 
 ### B2. The officer's side
 1. Log in as `officer.achieng.demo@example.com`. Otieno's complaint is under **Unassigned**.
@@ -97,10 +98,13 @@ You can also **sign up** with any email to start from scratch.
 
 ### B6. A new user from scratch
 1. Log out, click **Start** and sign up.
-2. Click **New case**. Optionally tick **Assisted mode** (Huduma Centre desk).
-3. Describe a case, choose a stage, confirm the summary, then answer the stage form.
-   - **Expect:** *You said* and *Assumed* labels, a **Regenerate** option, "I do not know" on every
-     question, autosave and up to 3 follow-up questions.
+2. Click **New case**. The form has three short parts: *About the case*, *Your story*, *Where you are now*.
+   Optionally open *Filling this in for someone at a Huduma Centre?* for **Assisted mode**.
+   Click **Continue** with a part empty to see the error messages next to each field.
+3. Confirm the summary, then answer the stage form.
+   - **Expect:** *Things to check first* at the top of the summary with **Looks right** / **Edit**,
+     *You said* and *Assumed* labels, a **Regenerate** option; a stage form in steps of four
+     questions, an "I do not know" link on every question, autosave and up to 3 follow-up questions.
 
 ---
 

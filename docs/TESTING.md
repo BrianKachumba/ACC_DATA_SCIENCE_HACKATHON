@@ -58,16 +58,16 @@ Tick each box as you go. "AI" steps use your Gemini quota; space them out if you
       who **may** benefit, 2 to 4 other options (expect: ask for a survey, ask about an order to stop the fence),
       3 to 6 questions, sources (or "no source found"), confidence (expect low/medium), missing facts, feedback, disclaimer.
 - [ ] **Pass:** no sentence says or implies the advocate is dishonest or working against her.
-- [ ] Actions → **Process check** (not AI): expect *Copies of filed documents not yet received* and
+- [ ] **Gaps to raise** tab (not AI): expect *Copies of filed documents not yet received* and
       *Asked to sign something that was not fully explained*.
 
 ### B. Otieno (S6): file a complaint live
-- [ ] **Process check**: expect *No written engagement letter*, *Payments recorded without receipts*,
+- [ ] **Gaps to raise** tab: expect *No written engagement letter*, *Payments recorded without receipts*,
       *No update recorded from your advocate for 45 days*.
 - [ ] **Prepare a complaint** → read the explainer → tick all 4 timeline entries → **Draft my complaint** (AI).
 - [ ] Review: chronology is dated and factual ("The complainant states…"), category suggests *Fees* or
       *Failure to communicate*. Edit one line to check edits stick.
-- [ ] Tick the truth declaration → **Submit**. You get a reference like `ACC-2026-0000xx`.
+- [ ] Tick the truth declaration → **Submit complaint**. A confirmation screen shows a reference like `ACC-2026-0000xx`.
 - [ ] Log in as **Officer Achieng**: the new complaint is in **Unassigned** with an AI triage within ~30 s
       (spec expects: fees / communication, completeness ~70, missing item: proof of payment).
 
@@ -84,7 +84,7 @@ Log in as `amina.demo@example.com` → **New case**:
 - [ ] Summary page (AI): items labelled **You said** / **Assumed**; assumed items highlighted.
 - [ ] Click **Regenerate**, note `You missed that I have duty rosters`. New summary includes it.
 - [ ] Edit one item, **Confirm summary** → stage form loads with the S1 questions + common questions.
-- [ ] Tick **I do not know** on one question; progress bar moves; "Saved" appears (autosave).
+- [ ] Click **I do not know** under one question; the answered count moves; "Saved" appears (autosave). Questions come in steps of four.
 - [ ] **Continue** → up to 3 AI follow-up questions → answer one, skip the rest → workspace opens.
 - [ ] Short-text nudge: in a new case, type under 300 characters → the gentle warning appears.
 
@@ -112,11 +112,11 @@ Log in as `amina.demo@example.com` → **New case**:
 ### G. Swahili (Fatuma)
 - [ ] Analyse the advocate advice entry → the card is in **Kiswahili**.
 - [ ] Chat: `Muda wa kukata rufaa ni upi?` → answers in Kiswahili; "could not find a source" if no source loaded.
-- [ ] Process check flags *No copy of the decision recorded*.
+- [ ] **Gaps to raise** flags *No copy of the decision recorded*.
 
 ### H. Grace (S2) and Kevin (S4)
-- [ ] Grace: analyse the 50% fee advice; Process check: no written agreement + payments without receipts.
-- [ ] Kevin: analyse "we will not call your second witness"; Process check: *3 adjournments recorded without a full explanation*.
+- [ ] Grace: analyse the 50% fee advice; Gaps to raise: no written agreement + payments without receipts.
+- [ ] Kevin: analyse "we will not call your second witness"; Gaps to raise: *3 adjournments recorded without a full explanation*.
 
 ---
 
