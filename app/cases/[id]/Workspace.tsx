@@ -91,6 +91,7 @@ export default function Workspace(props: {
   if (safety) return <SafetyNotice onContinue={() => setSafety(false)} />;
 
   const filed = props.complaint && props.complaint.status !== "draft";
+  const adviceEntries = milestones.filter((m) => m.kind === "advocate_advice" || m.kind === "decision" || !!m.advocate_advice_text);
   const complaintHref = `/cases/${caseRow.id}/complaint`;
   const milestoneDate = (id: string | null) => {
     const m = milestones.find((x) => x.id === id);
@@ -236,7 +237,42 @@ export default function Workspace(props: {
               ) : (
                 !analyzing &&
                 (analyses.length === 0 ? (
-                  <EmptyState title={t("ws.noChecks")}>{t("ws.noChecksText")}</EmptyState>
+                  // No checks yet: instead of an empty card, offer what the person needs next —
+                  // any advice already on the timeline to analyse, and the add-entry form
+                  // (set to "Advocate advice") to record new advice and check it.
+                  <div className="space-y-4">
+                    {adviceEntries.length > 0 && (
+                      <Card className="space-y-3">
+                        <h2 className="font-serif text-lg font-semibold">{t("ws.adviceOnTimeline")}</h2>
+                        <ul className="space-y-2">
+                          {adviceEntries.map((m) => (
+                            <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-paper p-3 text-sm ring-1 ring-line">
+                              <span className="min-w-0 flex-1">
+                                <span className="block text-xs text-muted tabular">{fmtDate(m.occurred_on)}</span>
+                                <span className="line-clamp-2">{m.advocate_advice_text || m.raw_text}</span>
+                              </span>
+                              <Button size="sm" onClick={() => analyse(m.id)}>
+                                <Scale className="h-4 w-4" aria-hidden /> {t("ws.analyse")}
+                              </Button>
+                            </li>
+                          ))}
+                        </ul>
+                      </Card>
+                    )}
+                    <p className="text-sm text-muted">{t("ws.checksFormIntro")}</p>
+                    <AddMilestone
+                      key={`checks-form-${milestones.length}`}
+                      caseId={caseRow.id}
+                      initialKind="advocate_advice"
+                      onCancel={() => go("chat")}
+                      onSafety={() => setSafety(true)}
+                      onSaved={(m, analyseNow) => {
+                        setMilestones((ms) => [m, ...ms].sort((a, b) => b.occurred_on.localeCompare(a.occurred_on)));
+                        if (analyseNow) analyse(m.id);
+                        else toast(t("toast.savedTimeline"));
+                      }}
+                    />
+                  </div>
                 ) : (
                   <ul className="space-y-2">
                     {analyses.map((a) => (
@@ -553,10 +589,10 @@ function Chat({ caseId, initial, prefill, onPrefillUsed, onSafety }: { caseId: s
   );
 }
 
-function AddMilestone({ caseId, onSaved, onSafety, onCancel }: { caseId: string; onSaved: (m: Milestone, analyseNow: boolean) => void; onSafety: () => void; onCancel: () => void }) {
+function AddMilestone({ caseId, onSaved, onSafety, onCancel, initialKind = "event" }: { caseId: string; onSaved: (m: Milestone, analyseNow: boolean) => void; onSafety: () => void; onCancel: () => void; initialKind?: string }) {
   const today = new Date().toISOString().slice(0, 10);
   const t = useT();
-  const [f, setF] = useState({ occurred_on: today, kind: "event", raw_text: "", advocate_advice_text: "" });
+  const [f, setF] = useState({ occurred_on: today, kind: initialKind, raw_text: "", advocate_advice_text: "" });
   const [source, setSource] = useState<"text" | "audio">("text");
   const [transcriptConfirmed, setTranscriptConfirmed] = useState(false);
   const [recording, setRecording] = useState(false);
