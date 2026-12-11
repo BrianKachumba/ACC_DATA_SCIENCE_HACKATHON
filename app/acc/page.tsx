@@ -1,0 +1,182 @@
+// 11.2 Dashboard home: KPI cards, queue with tabs, search, filters, sort.
+// Default sort: overdue first, then urgency, then oldest.
+import Link from "next/link";
+import { requirePageRole } from "@/lib/auth/roles";
+import { Badge, Card, PageHeader } from "@/components/ui";
+import { COMPLAINT_CATEGORIES, isOverdue } from "@/lib/config/acc";
+import { COMPLAINT_STATUSES, STATUS_LABELS, type ComplaintStatus } from "@/lib/workflow/status";
+import { KENYA_COUNTIES } from "@/lib/config/stages";
+
+type Row = {
+  id: string;
+  reference_number: string;
+  category: string | null;
+  status: ComplaintStatus;
+  submitted_at: string;
+  due_date: string | null;
+  assigned_officer_id: string | null;
+  structured_json: { complainant_details?: { name?: string | null; county?: string | null }; advocate_details?: { name?: string | null } };
+};
+type Triage = { complaint_id: string; urgency: "low" | "medium" | "high"; completeness_score: number; suggested_category: string; created_at: string };
+
+const URG = { high: 3, medium: 2, low: 1 } as const;
+
+export default async function AccDashboard({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const sp = await searchParams;
+  const { supabase, user } = await requirePageRole(["officer", "supervisor"]);
+
+  const [{ data: complaints }, { data: triage }, { data: staff }] = await Promise.all([
+    supabase
+      .from("complaints")
+      .select("id, reference_number, category, status, submitted_at, due_date, assigned_officer_id, structured_json")
+      .neq("status", "draft")
+      .limit(1000),
+    supabase.from("triage_results").select("complaint_id, urgency, completeness_score, suggested_category, created_at").order("created_at", { ascending: true }),
+    supabase.from("profiles").select("id, full_name").in("role", ["officer", "supervisor"]),
+  ]);
+  const rows = (complaints ?? []) as Row[];
+  const latestTriage = new Map<string, Triage>();
+  for (const t of (triage ?? []) as Triage[]) latestTriage.set(t.complaint_id, t);
+  const staffName = new Map((staff ?? []).map((s) => [s.id, s.full_name ?? "Staff"]));
+
+  const today = new Date();
+  const monthStart = today.toISOString().slice(0, 7);
+  const kpis = [
+    { label: "New (unassigned)", value: rows.filter((r) => !r.assigned_officer_id && r.status === "submitted").length },
+    { label: "In review", value: rows.filter((r) => r.status === "under_review").length },
+    { label: "Awaiting information", value: rows.filter((r) => r.status === "info_requested").length },
+    { label: "Overdue", value: rows.filter((r) => isOverdue(r, today)).length, tone: "danger" },
+    { label: "Resolved this month", value: rows.filter((r) => r.status === "resolved" && r.submitted_at.slice(0, 7) === monthStart).length },
+  ];
+
+  const tab = sp.tab ?? "all";
+  const q = (sp.q ?? "").trim().toLowerCase();
+  let list = rows.filter((r) => {
+    if (tab === "mine" && r.assigned_officer_id !== user.id) return false;
+    if (tab === "unassigned" && r.assigned_officer_id) return false;
+    if (sp.status && r.status !== sp.status) return false;
+    if (sp.category && (r.category ?? latestTriage.get(r.id)?.suggested_category) !== sp.category) return false;
+    if (sp.urgency && latestTriage.get(r.id)?.urgency !== sp.urgency) return false;
+    if (sp.county && r.structured_json?.complainant_details?.county !== sp.county) return false;
+    if (sp.from && r.submitted_at.slice(0, 10) < sp.from) return false;
+    if (sp.to && r.submitted_at.slice(0, 10) > sp.to) return false;
+    if (q) {
+      const hay = `${r.reference_number} ${r.structured_json?.complainant_details?.name ?? ""} ${r.structured_json?.advocate_details?.name ?? ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const sort = sp.sort ?? "default";
+  list = list.sort((a, b) => {
+    if (sort === "submitted") return b.submitted_at.localeCompare(a.submitted_at);
+    if (sort === "due") return (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999");
+    if (sort === "completeness") return (latestTriage.get(a.id)?.completeness_score ?? 101) - (latestTriage.get(b.id)?.completeness_score ?? 101);
+    if (sort === "reference") return a.reference_number.localeCompare(b.reference_number);
+    const o = Number(isOverdue(b, today)) - Number(isOverdue(a, today));
+    if (o) return o;
+    const u = (URG[latestTriage.get(b.id)?.urgency ?? "low"] ?? 0) - (URG[latestTriage.get(a.id)?.urgency ?? "low"] ?? 0);
+    if (u) return u;
+    return a.submitted_at.localeCompare(b.submitted_at);
+  });
+
+  const qs = (patch: Record<string, string | undefined>) => {
+    const p = new URLSearchParams(Object.entries({ ...sp, ...patch }).filter(([, v]) => v) as [string, string][]);
+    return `/acc?${p.toString()}`;
+  };
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Complaints queue" subtitle="Complaints arrive structured, with a timeline and an AI triage suggestion for human review." />
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        {kpis.map((k) => (
+          <Card key={k.label} className="p-4">
+            <p className="text-xs text-muted">{k.label}</p>
+            <p className={`mt-1 text-3xl font-semibold ${k.tone === "danger" && k.value > 0 ? "text-danger" : ""}`}>{k.value}</p>
+          </Card>
+        ))}
+      </div>
+
+      <Card className="space-y-4 p-4">
+        <div className="flex flex-wrap items-center gap-2">
+          {[["all", "All"], ["unassigned", "Unassigned"], ["mine", "My cases"]].map(([k, l]) => (
+            <Link key={k} href={qs({ tab: k })} className={`rounded-md px-3 py-1.5 text-sm ${tab === k ? "bg-brand text-white" : "bg-paper text-muted hover:text-ink"}`}>{l}</Link>
+          ))}
+        </div>
+        <form className="grid gap-2 sm:grid-cols-4 lg:grid-cols-8" action="/acc">
+          <input type="hidden" name="tab" value={tab} />
+          <input name="q" defaultValue={sp.q} placeholder="Reference or name" className="rounded-lg border border-line px-3 py-2 text-sm sm:col-span-2" />
+          <select name="status" defaultValue={sp.status ?? ""} className="rounded-lg border border-line px-2 py-2 text-sm">
+            <option value="">Any status</option>
+            {COMPLAINT_STATUSES.filter((s) => s !== "draft").map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
+          </select>
+          <select name="category" defaultValue={sp.category ?? ""} className="rounded-lg border border-line px-2 py-2 text-sm">
+            <option value="">Any category</option>
+            {COMPLAINT_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+          </select>
+          <select name="urgency" defaultValue={sp.urgency ?? ""} className="rounded-lg border border-line px-2 py-2 text-sm">
+            <option value="">Any urgency</option>
+            <option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option>
+          </select>
+          <select name="county" defaultValue={sp.county ?? ""} className="rounded-lg border border-line px-2 py-2 text-sm">
+            <option value="">Any county</option>
+            {KENYA_COUNTIES.map((c) => <option key={c}>{c}</option>)}
+          </select>
+          <input type="date" name="from" defaultValue={sp.from} aria-label="Submitted from" className="rounded-lg border border-line px-2 py-2 text-sm" />
+          <input type="date" name="to" defaultValue={sp.to} aria-label="Submitted to" className="rounded-lg border border-line px-2 py-2 text-sm" />
+          <select name="sort" defaultValue={sort} className="rounded-lg border border-line px-2 py-2 text-sm">
+            <option value="default">Overdue, urgency, oldest</option>
+            <option value="submitted">Newest first</option>
+            <option value="due">Due date</option>
+            <option value="completeness">Least complete</option>
+            <option value="reference">Reference</option>
+          </select>
+          <button className="rounded-lg bg-brand px-3 py-2 text-sm font-medium text-white">Apply</button>
+          <Link href="/acc" className="px-2 py-2 text-sm text-muted underline">Clear</Link>
+        </form>
+
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[860px] text-left text-sm">
+            <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
+              <tr>
+                <th className="py-2 pr-3">Reference</th>
+                <th className="py-2 pr-3">Category</th>
+                <th className="py-2 pr-3">Submitted</th>
+                <th className="py-2 pr-3">Urgency</th>
+                <th className="py-2 pr-3">Complete</th>
+                <th className="py-2 pr-3">Status</th>
+                <th className="py-2 pr-3">Officer</th>
+                <th className="py-2 pr-3">Due</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.length === 0 && (
+                <tr><td colSpan={8} className="py-8 text-center text-muted">No complaints match.</td></tr>
+              )}
+              {list.map((r) => {
+                const t = latestTriage.get(r.id);
+                const overdue = isOverdue(r, today);
+                return (
+                  <tr key={r.id} className="border-b border-line/70 hover:bg-paper">
+                    <td className="py-2 pr-3 font-mono"><Link href={`/acc/complaints/${r.id}`} className="text-brand underline">{r.reference_number}</Link></td>
+                    <td className="py-2 pr-3">
+                      {r.category ?? t?.suggested_category ?? "—"}
+                      {!r.category && t && <span className="ml-1 text-xs text-accent">(AI)</span>}
+                    </td>
+                    <td className="py-2 pr-3">{new Date(r.submitted_at).toLocaleDateString("en-KE")}</td>
+                    <td className="py-2 pr-3">{t ? <Badge tone={t.urgency === "high" ? "danger" : t.urgency === "medium" ? "warn" : "neutral"}>{t.urgency}</Badge> : <span className="text-xs text-muted">pending</span>}</td>
+                    <td className="py-2 pr-3">{t ? `${t.completeness_score}%` : "—"}</td>
+                    <td className="py-2 pr-3">{STATUS_LABELS[r.status]}</td>
+                    <td className="py-2 pr-3">{r.assigned_officer_id ? staffName.get(r.assigned_officer_id) : <span className="text-muted">Unassigned</span>}</td>
+                    <td className="py-2 pr-3">{r.due_date ?? "—"} {overdue && <Badge tone="danger">Overdue</Badge>}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+  );
+}

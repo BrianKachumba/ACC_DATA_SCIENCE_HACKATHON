@@ -1,0 +1,110 @@
+// Small UI kit (shadcn-style, built on Tailwind) shared by every screen.
+import clsx from "clsx";
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+
+export function Button({
+  variant = "primary",
+  size = "md",
+  className,
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "danger"; size?: "sm" | "md" }) {
+  return (
+    <button
+      className={clsx(
+        "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
+        size === "sm" ? "px-3 py-1.5 text-sm" : "px-4 py-2.5 text-sm",
+        variant === "primary" && "bg-brand text-white hover:bg-brand-dark",
+        variant === "secondary" && "border border-line bg-card text-ink hover:bg-paper",
+        variant === "ghost" && "text-brand hover:bg-brand-soft",
+        variant === "danger" && "bg-danger text-white hover:opacity-90",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export function Card({ className, children }: { className?: string; children: ReactNode }) {
+  return <div className={clsx("rounded-xl border border-line bg-card p-5 shadow-sm", className)}>{children}</div>;
+}
+
+export function Label({ children, htmlFor, hint }: { children: ReactNode; htmlFor?: string; hint?: string }) {
+  return (
+    <label htmlFor={htmlFor} className="mb-1 block text-sm font-medium text-ink">
+      {children}
+      {hint && <span className="mt-0.5 block text-xs font-normal text-muted">{hint}</span>}
+    </label>
+  );
+}
+
+const field = "w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none";
+
+export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
+  return <input {...props} className={clsx(field, props.className)} />;
+}
+export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea {...props} className={clsx(field, "min-h-24", props.className)} />;
+}
+export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
+  return <select {...props} className={clsx(field, props.className)} />;
+}
+
+export function Badge({ tone = "neutral", children }: { tone?: "neutral" | "brand" | "warn" | "danger" | "accent"; children: ReactNode }) {
+  return (
+    <span
+      className={clsx(
+        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
+        tone === "neutral" && "bg-paper text-muted ring-1 ring-line",
+        tone === "brand" && "bg-brand-soft text-brand",
+        tone === "warn" && "bg-warn-soft text-warn",
+        tone === "danger" && "bg-danger-soft text-danger",
+        tone === "accent" && "bg-accent-soft text-accent",
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  return (
+    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger">
+      <span>{message}</span>
+      {onRetry && (
+        <Button size="sm" variant="secondary" onClick={onRetry}>
+          Try again
+        </Button>
+      )}
+    </div>
+  );
+}
+
+export function Spinner({ label = "Loading" }: { label?: string }) {
+  return (
+    <span className="inline-flex items-center gap-2 text-sm text-muted" role="status">
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+      {label}
+    </span>
+  );
+}
+
+export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 className="font-serif text-2xl font-semibold text-ink sm:text-3xl">{title}</h1>
+        {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div className="rounded-xl border border-dashed border-line bg-card px-6 py-10 text-center">
+      <p className="font-medium text-ink">{title}</p>
+      {children && <div className="mt-2 text-sm text-muted">{children}</div>}
+    </div>
+  );
+}

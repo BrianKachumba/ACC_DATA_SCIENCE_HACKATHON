@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #1c2321;
+  --color-muted: #5b6662;
+  --color-line: #dde3df;
+  --color-paper: #f7f6f2;
+  --color-card: #ffffff;
+  --color-brand: #0f5c4a;
+  --color-brand-dark: #0a4537;
+  --color-brand-soft: #e3efe9;
+  --color-accent: #b5651d;
+  --color-accent-soft: #f8ecdf;
+  --color-warn: #8a5a00;
+  --color-warn-soft: #fff4d6;
+  --color-danger: #a23a2a;
+  --color-danger-soft: #fbe7e3;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* Printing (complaint pack): only the document, black on white, A4. */
+@media print {
+  @page { size: A4; margin: 16mm 14mm; }
+  .no-print { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .print-main { max-width: none !important; padding: 0 !important; }
+  .print-doc { box-shadow: none !important; border: 0 !important; padding: 0 !important; }
+  .print-avoid-break { break-inside: avoid; }
+  a { color: #000 !important; text-decoration: none !important; }
+}

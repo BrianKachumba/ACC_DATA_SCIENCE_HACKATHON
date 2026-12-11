@@ -1,0 +1,380 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import clsx from "clsx";
+import { Badge, Button, Card, ErrorBox, Label, Select, Spinner, Textarea } from "@/components/ui";
+import { Citations, type CitationView } from "@/components/ai";
+import { COMPLAINT_CATEGORIES, isOverdue } from "@/lib/config/acc";
+import { STATUS_LABELS, allowedNextStatuses, type ComplaintStatus } from "@/lib/workflow/status";
+import type { ComplaintPack } from "@/lib/ai/schemas";
+import { api } from "@/lib/fetcher";
+import SimilarPanel from "./SimilarPanel";
+
+type Complaint = {
+  id: string;
+  reference_number: string;
+  status: ComplaintStatus;
+  category: string | null;
+  assigned_officer_id: string | null;
+  due_date: string | null;
+  submitted_at: string;
+  structured_json: ComplaintPack;
+};
+type Milestone = { id: string; occurred_on: string; kind: string; raw_text: string; advocate_advice_text: string | null };
+type Triage = {
+  id: string;
+  suggested_category: string;
+  completeness_score: number;
+  urgency: "low" | "medium" | "high";
+  urgency_reason: string | null;
+  missing_items_json: string[];
+  relevant_provisions_json: { provision: string; why_relevant: string; source_id: string }[];
+  citations_json: CitationView[];
+  rationale: string;
+  officer_overrode: boolean;
+  model_used: string | null;
+  created_at: string;
+};
+type Event = { id: string; actor_id: string | null; event_type: string; payload_json: Record<string, unknown>; created_at: string };
+
+const TABS = ["Overview", "Timeline", "Evidence", "AI triage", "Similar", "Notes", "Activity", "Messages"] as const;
+
+const INFO_TEMPLATES = [
+  "Please send copies of any receipts or proof of payment to the advocate.",
+  "Please send copies of any written messages or letters between you and the advocate about this matter.",
+  "Please confirm the dates of your most recent contact with the advocate.",
+];
+
+export default function ComplaintDetail(props: {
+  me: { id: string; role: "officer" | "supervisor" };
+  complaint: Complaint;
+  milestones: Milestone[];
+  triage: Triage | null;
+  events: Event[];
+  staff: { id: string; full_name: string | null; role: string }[];
+  views: { id: string; actor_id: string | null; action: string; created_at: string }[];
+}) {
+  const router = useRouter();
+  const { complaint: c, triage, me } = props;
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Overview");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const name = (id: string | null) => props.staff.find((s) => s.id === id)?.full_name ?? (id ? "Complainant" : "System");
+  const pack = c.structured_json;
+
+  async function run(fn: () => Promise<unknown>) {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+      router.refresh();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const next = allowedNextStatuses(c.status, me.role).filter((t) => t.to !== "info_requested");
+  const overdue = isOverdue(c);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <Link href="/acc" className="text-sm text-brand">← Queue</Link>
+        <Link href={`/acc/complaints/${c.id}/print`} className="text-sm text-brand underline">Print complaint pack</Link>
+      </div>
+      <Card className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <div>
+          <p className="text-xs text-muted">Reference</p>
+          <p className="font-mono text-xl font-semibold">{c.reference_number}</p>
+        </div>
+        <div><p className="text-xs text-muted">Status</p><Badge tone="brand">{STATUS_LABELS[c.status]}</Badge></div>
+        <div><p className="text-xs text-muted">Category</p><p className="text-sm">{c.category ?? "—"}</p></div>
+        <div><p className="text-xs text-muted">Officer</p><p className="text-sm">{c.assigned_officer_id ? name(c.assigned_officer_id) : "Unassigned"}</p></div>
+        <div><p className="text-xs text-muted">Due</p><p className="text-sm">{c.due_date ?? "—"} {overdue && <Badge tone="danger">Overdue</Badge>}</p></div>
+        <div className="ml-auto flex flex-wrap gap-2">
+          {!c.assigned_officer_id && (
+            <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(() => api(`/api/complaints/${c.id}/assign`, { method: "POST", json: { officer_id: me.id } }))}>Assign to me</Button>
+          )}
+          {me.role === "supervisor" && (
+            <Select
+              aria-label="Assign officer"
+              className="w-auto py-1.5"
+              value=""
+              onChange={(e) => e.target.value && run(() => api(`/api/complaints/${c.id}/assign`, { method: "POST", json: { officer_id: e.target.value } }))}
+            >
+              <option value="">{c.assigned_officer_id ? "Reassign…" : "Assign…"}</option>
+              {props.staff.map((s) => <option key={s.id} value={s.id}>{s.full_name} ({s.role})</option>)}
+            </Select>
+          )}
+        </div>
+      </Card>
+
+      <StatusActions complaintId={c.id} transitions={next} busy={busy} run={run} />
+      {error && <ErrorBox message={error} />}
+
+      <div className="flex gap-1 overflow-x-auto border-b border-line">
+        {TABS.map((t) => (
+          <button key={t} onClick={() => setTab(t)} className={clsx("whitespace-nowrap border-b-2 px-3 py-2 text-sm", tab === t ? "border-brand text-brand" : "border-transparent text-muted hover:text-ink")}>
+            {t}
+            {t === "AI triage" && triage && !triage.officer_overrode && <span className="ml-1 inline-block h-2 w-2 rounded-full bg-accent" />}
+          </button>
+        ))}
+      </div>
+
+      {tab === "Overview" && (
+        <div className="grid gap-4 md:grid-cols-2">
+          <Card>
+            <h3 className="font-semibold">Complainant</h3>
+            <dl className="mt-2 space-y-1 text-sm">
+              <div><dt className="inline text-muted">Name: </dt><dd className="inline">{pack.complainant_details?.name ?? "—"}</dd></div>
+              <div><dt className="inline text-muted">Email: </dt><dd className="inline">{pack.complainant_details?.email ?? "—"}</dd></div>
+              <div><dt className="inline text-muted">Phone: </dt><dd className="inline">{pack.complainant_details?.phone ?? "—"}</dd></div>
+              <div><dt className="inline text-muted">County: </dt><dd className="inline">{pack.complainant_details?.county ?? "—"}</dd></div>
+              <div><dt className="inline text-muted">Case type: </dt><dd className="inline">{pack.case_type ?? "—"}</dd></div>
+              {pack.assisted && (
+                <div><dt className="inline text-muted">Lodged with help: </dt><dd className="inline">{pack.assisted.desk_officer}, {pack.assisted.centre}</dd></div>
+              )}
+            </dl>
+          </Card>
+          <Card>
+            <h3 className="font-semibold">Advocate</h3>
+            <dl className="mt-2 space-y-1 text-sm">
+              <div><dt className="inline text-muted">Name: </dt><dd className="inline">{pack.advocate_details?.name ?? "—"}</dd></div>
+              <div><dt className="inline text-muted">LSK number: </dt><dd className="inline">{pack.advocate_details?.lsk_number ?? "—"}</dd></div>
+              <div><dt className="inline text-muted">Firm: </dt><dd className="inline">{pack.advocate_details?.firm ?? "—"}</dd></div>
+            </dl>
+          </Card>
+          <Card className="md:col-span-2">
+            <h3 className="font-semibold">Chronology <span className="text-xs font-normal text-muted">(as stated by the complainant)</span></h3>
+            <ol className="mt-2 space-y-2 text-sm">
+              {pack.chronology.map((e, i) => (
+                <li key={i} className="grid grid-cols-[110px_1fr] gap-2">
+                  <span className="text-muted">{e.date}</span>
+                  <span>{e.fact} <Badge>user stated</Badge></span>
+                </li>
+              ))}
+            </ol>
+          </Card>
+          <Card><h3 className="font-semibold">Issues raised</h3><ul className="mt-2 list-disc pl-5 text-sm">{pack.issues_raised.map((x, i) => <li key={i}>{x}</li>)}</ul></Card>
+          <Card><h3 className="font-semibold">Documents listed</h3><ul className="mt-2 list-disc pl-5 text-sm">{pack.documents_list.map((x, i) => <li key={i}>{x}</li>)}</ul></Card>
+          <Card><h3 className="font-semibold">Outcome sought</h3><p className="mt-2 text-sm">{pack.outcome_sought}</p></Card>
+          <Card><h3 className="font-semibold">Missing information</h3><ul className="mt-2 list-disc pl-5 text-sm">{pack.missing_information.map((x, i) => <li key={i}>{x}</li>)}</ul></Card>
+        </div>
+      )}
+
+      {tab === "Timeline" && (
+        <Card>
+          <p className="text-xs text-muted">Only the entries the complainant chose to share.</p>
+          <ol className="mt-3 space-y-3">
+            {props.milestones.length === 0 && <li className="text-sm text-muted">No timeline entries were shared.</li>}
+            {props.milestones.map((m) => (
+              <li key={m.id} className="border-l-2 border-brand pl-3 text-sm">
+                <p className="text-xs text-muted">{m.occurred_on} · {m.kind.replace("_", " ")} · <Badge>user stated</Badge></p>
+                <p>{m.raw_text}</p>
+                {m.advocate_advice_text && <p className="mt-1 rounded bg-paper p-2"><span className="font-medium">Advocate advice (as reported):</span> {m.advocate_advice_text}</p>}
+              </li>
+            ))}
+          </ol>
+        </Card>
+      )}
+
+      {tab === "Evidence" && (
+        <Card className="text-sm">
+          <p>Documents the complainant says they can provide:</p>
+          <ul className="mt-2 list-disc pl-5">{pack.documents_list.map((x, i) => <li key={i}>{x}</li>)}</ul>
+          <p className="mt-3 text-xs text-muted">Secure file uploads (signed, expiring links) are planned. Use Messages to request copies.</p>
+        </Card>
+      )}
+
+      {tab === "AI triage" && <TriagePanel complaintId={c.id} triage={triage} busy={busy} run={run} />}
+
+      {tab === "Similar" && <SimilarPanel complaintId={c.id} />}
+
+      {tab === "Notes" && <NotesPanel complaintId={c.id} events={props.events.filter((e) => e.event_type === "note")} name={name} busy={busy} run={run} />}
+
+      {tab === "Activity" && (
+        <Card>
+          <ul className="space-y-2 text-sm">
+            {props.events.map((e) => (
+              <li key={e.id} className="border-l-2 border-line pl-3">
+                <span className="text-xs text-muted">{new Date(e.created_at).toLocaleString("en-KE")} · {name(e.actor_id)}</span>
+                <p>{describeEvent(e, name)}</p>
+              </li>
+            ))}
+          </ul>
+          {me.role === "supervisor" && props.views.length > 0 && (
+            <>
+              <p className="mt-5 text-sm font-medium">Access log</p>
+              <ul className="mt-1 space-y-1 text-xs text-muted">
+                {props.views.map((v) => <li key={v.id}>{new Date(v.created_at).toLocaleString("en-KE")}: {name(v.actor_id)} {v.action}</li>)}
+              </ul>
+            </>
+          )}
+        </Card>
+      )}
+
+      {tab === "Messages" && (
+        <MessagesPanel complaintId={c.id} canRequest={allowedNextStatuses(c.status, me.role).some((t) => t.to === "info_requested")} events={props.events.filter((e) => ["info_request", "complainant_reply"].includes(e.event_type))} busy={busy} run={run} />
+      )}
+    </div>
+  );
+}
+
+function describeEvent(e: Event, name: (id: string | null) => string) {
+  const p = e.payload_json as Record<string, string | null>;
+  switch (e.event_type) {
+    case "status_change": return `Status: ${STATUS_LABELS[p.from as ComplaintStatus] ?? p.from} → ${STATUS_LABELS[p.to as ComplaintStatus] ?? p.to}${p.note ? `. Note: ${p.note}` : ""}`;
+    case "assignment": return `Assigned to ${name(p.to)}`;
+    case "info_request": return `Information requested: ${p.note}`;
+    case "complainant_reply": return `Complainant replied: ${p.text}`;
+    case "ai_override": return `AI triage overridden: ${p.from_category} → ${p.to_category}. Reason: ${p.reason}`;
+    case "note": return `Note: ${p.text}`;
+    default: return e.event_type;
+  }
+}
+
+function StatusActions({ complaintId, transitions, busy, run }: { complaintId: string; transitions: { to: ComplaintStatus; requiresNote?: boolean }[]; busy: boolean; run: (fn: () => Promise<unknown>) => void }) {
+  const [target, setTarget] = useState<ComplaintStatus | null>(null);
+  const [note, setNote] = useState("");
+  if (transitions.length === 0) return null;
+  const t = transitions.find((x) => x.to === target);
+  return (
+    <Card className="p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm text-muted">Move to:</span>
+        {transitions.map((x) => (
+          <Button key={x.to} size="sm" variant={target === x.to ? "primary" : "secondary"} onClick={() => (x.requiresNote ? setTarget(x.to) : run(() => api(`/api/complaints/${complaintId}/status`, { method: "PATCH", json: { to: x.to } })))} disabled={busy}>
+            {STATUS_LABELS[x.to]}
+          </Button>
+        ))}
+      </div>
+      {t && (
+        <div className="mt-3 space-y-2">
+          <Label hint="Required. Recorded in the activity log.">{t.to === "resolved" || t.to === "referred" ? "Outcome note" : "Reason"}</Label>
+          <Textarea value={note} onChange={(e) => setNote(e.target.value)} />
+          <div className="flex gap-2">
+            <Button size="sm" disabled={busy || !note.trim()} onClick={() => run(async () => { await api(`/api/complaints/${complaintId}/status`, { method: "PATCH", json: { to: t.to, note } }); setTarget(null); setNote(""); })}>Confirm</Button>
+            <Button size="sm" variant="secondary" onClick={() => setTarget(null)}>Cancel</Button>
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function TriagePanel({ complaintId, triage, busy, run }: { complaintId: string; triage: Triage | null; busy: boolean; run: (fn: () => Promise<unknown>) => void }) {
+  const [overriding, setOverriding] = useState(false);
+  const [cat, setCat] = useState(triage?.suggested_category ?? COMPLAINT_CATEGORIES[0]);
+  const [urg, setUrg] = useState(triage?.urgency ?? "medium");
+  const [reason, setReason] = useState("");
+
+  if (!triage) {
+    return (
+      <Card className="space-y-3">
+        <Spinner label="Triage is being prepared, or did not complete." />
+        <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(() => api(`/api/complaints/${complaintId}/triage`, { method: "POST" }))}>Run triage now</Button>
+      </Card>
+    );
+  }
+  return (
+    <Card className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge tone="accent">Suggestion for human review</Badge>
+        {triage.officer_overrode && <Badge tone="warn">Overridden by officer</Badge>}
+        <span className="ml-auto text-xs text-muted">{triage.model_used} · {new Date(triage.created_at).toLocaleString("en-KE")}</span>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="rounded-lg bg-paper p-3"><p className="text-xs text-muted">Suggested category</p><p className="font-medium">{triage.suggested_category}</p></div>
+        <div className="rounded-lg bg-paper p-3">
+          <p className="text-xs text-muted">Completeness</p>
+          <p className="font-medium">{triage.completeness_score}%</p>
+          <div className="mt-1 h-1.5 rounded-full bg-line"><div className="h-1.5 rounded-full bg-brand" style={{ width: `${triage.completeness_score}%` }} /></div>
+        </div>
+        <div className="rounded-lg bg-paper p-3"><p className="text-xs text-muted">Urgency</p><p className="font-medium capitalize">{triage.urgency}</p><p className="text-xs text-muted">{triage.urgency_reason}</p></div>
+      </div>
+      <div><p className="text-sm font-medium">Rationale</p><p className="text-sm">{triage.rationale}</p></div>
+      {triage.missing_items_json.length > 0 && (
+        <div><p className="text-sm font-medium">Missing items</p><ul className="list-disc pl-5 text-sm">{triage.missing_items_json.map((m, i) => <li key={i}>{m}</li>)}</ul></div>
+      )}
+      <div>
+        <p className="text-sm font-medium">Relevant provisions</p>
+        {triage.relevant_provisions_json.length === 0 ? (
+          <p className="text-sm text-muted">No provision was supported by a source in the knowledge base.</p>
+        ) : (
+          <ul className="list-disc pl-5 text-sm">{triage.relevant_provisions_json.map((p, i) => <li key={i}><strong>{p.provision}</strong> [{p.source_id}]: {p.why_relevant}</li>)}</ul>
+        )}
+      </div>
+      <Citations items={triage.citations_json} />
+
+      {!triage.officer_overrode && !overriding && (
+        <div className="flex gap-2 border-t border-line pt-4">
+          <Button size="sm" disabled={busy} onClick={() => run(() => api(`/api/complaints/${complaintId}/override`, { method: "POST", json: { action: "accept", triage_id: triage.id } }))}>Accept suggestion</Button>
+          <Button size="sm" variant="secondary" onClick={() => setOverriding(true)}>Override</Button>
+        </div>
+      )}
+      {overriding && (
+        <div className="space-y-3 border-t border-line pt-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div><Label>Category</Label><Select value={cat} onChange={(e) => setCat(e.target.value)}>{COMPLAINT_CATEGORIES.map((x) => <option key={x}>{x}</option>)}</Select></div>
+            <div><Label>Urgency</Label><Select value={urg} onChange={(e) => setUrg(e.target.value as Triage["urgency"])}><option>low</option><option>medium</option><option>high</option></Select></div>
+          </div>
+          <div><Label hint="Required. Stored in the activity log.">Reason for override</Label><Textarea value={reason} onChange={(e) => setReason(e.target.value)} /></div>
+          <div className="flex gap-2">
+            <Button size="sm" disabled={busy || reason.trim().length < 5} onClick={() => run(async () => { await api(`/api/complaints/${complaintId}/override`, { method: "POST", json: { action: "override", triage_id: triage.id, category: cat, urgency: urg, reason } }); setOverriding(false); })}>Save override</Button>
+            <Button size="sm" variant="secondary" onClick={() => setOverriding(false)}>Cancel</Button>
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function NotesPanel({ complaintId, events, name, busy, run }: { complaintId: string; events: Event[]; name: (id: string | null) => string; busy: boolean; run: (fn: () => Promise<unknown>) => void }) {
+  const [text, setText] = useState("");
+  return (
+    <Card className="space-y-3">
+      <p className="text-xs text-muted">Private to ACC staff. Never shown to the complainant.</p>
+      <Textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="Add a note" />
+      <Button size="sm" disabled={busy || !text.trim()} onClick={() => run(async () => { await api(`/api/complaints/${complaintId}/notes`, { method: "POST", json: { text } }); setText(""); })}>Add note</Button>
+      <ul className="space-y-2 text-sm">
+        {events.map((e) => (
+          <li key={e.id} className="rounded-lg bg-paper p-2">
+            <p className="text-xs text-muted">{name(e.actor_id)} · {new Date(e.created_at).toLocaleString("en-KE")}</p>
+            <p>{String(e.payload_json.text)}</p>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+function MessagesPanel({ complaintId, canRequest, events, busy, run }: { complaintId: string; canRequest: boolean; events: Event[]; busy: boolean; run: (fn: () => Promise<unknown>) => void }) {
+  const [text, setText] = useState("");
+  return (
+    <Card className="space-y-3">
+      {canRequest ? (
+        <>
+          <p className="text-sm font-medium">Request more information from the complainant</p>
+          <div className="flex flex-wrap gap-1.5">
+            {INFO_TEMPLATES.map((t) => <button key={t} onClick={() => setText(t)} className="rounded-full border border-line px-3 py-1 text-xs hover:border-brand">{t.slice(0, 48)}…</button>)}
+          </div>
+          <Textarea value={text} onChange={(e) => setText(e.target.value)} />
+          <Button size="sm" disabled={busy || !text.trim()} onClick={() => run(async () => { await api(`/api/complaints/${complaintId}/status`, { method: "PATCH", json: { to: "info_requested", note: text } }); setText(""); })}>Send request</Button>
+        </>
+      ) : (
+        <p className="text-sm text-muted">Information can be requested while the complaint is under review.</p>
+      )}
+      <ul className="space-y-2 text-sm">
+        {events.map((e) => (
+          <li key={e.id} className={clsx("rounded-lg p-2", e.event_type === "complainant_reply" ? "bg-brand-soft" : "bg-paper")}>
+            <p className="text-xs text-muted">{e.event_type === "complainant_reply" ? "Complainant" : "ACC"} · {new Date(e.created_at).toLocaleString("en-KE")}</p>
+            <p>{String(e.payload_json.note ?? e.payload_json.text ?? "")}</p>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}

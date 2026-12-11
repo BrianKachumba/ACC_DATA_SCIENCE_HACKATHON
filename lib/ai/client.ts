@@ -1,0 +1,181 @@
+// The one place that talks to OpenAI (server only). Implements Spec Section 10.1:
+// 30s timeout, retry once, low temperature, JSON output validated with Zod (retry once
+// with the error), banned-phrase scan with one neutral regeneration, rate limit, ai_logs.
+import "server-only";
+import OpenAI from "openai";
+import { createHash } from "crypto";
+import { z } from "zod";
+import { env } from "@/lib/env";
+import { createAdminClient } from "@/lib/db/admin";
+import { PROMPT_VERSION, REGENERATE_NEUTRAL, schemaInstruction } from "./prompts";
+import { allStrings, deepMapStrings, findBannedPhrases, redact, stripBannedSentences } from "./safety";
+import { aiSettings, fitEmbedding, stripJsonFences } from "./provider";
+import { ApiError } from "@/lib/api";
+
+let client: OpenAI | null = null;
+/** Chat + embeddings client. Works with OpenAI or any OpenAI-compatible API (AI_BASE_URL). */
+export function openai() {
+  if (!client) {
+    const s = aiSettings();
+    client = new OpenAI({ apiKey: env.openaiKey(), baseURL: s.baseURL, timeout: s.timeoutMs, maxRetries: 1 });
+  }
+  return client;
+}
+
+let sttClient: OpenAI | null = null;
+/** Speech-to-text client: a separate provider if TRANSCRIPTION_BASE_URL is set, else the main one. */
+export function transcriptionClient() {
+  const base = env.transcriptionBaseUrl();
+  if (!base) return openai();
+  if (!sttClient) sttClient = new OpenAI({ apiKey: env.transcriptionApiKey() ?? env.openaiKey(), baseURL: base, timeout: 60_000, maxRetries: 1 });
+  return sttClient;
+}
+
+export class AiFailure extends Error {}
+
+export async function enforceRateLimit(userId: string) {
+  const since = new Date(Date.now() - 3600_000).toISOString();
+  const { count } = await createAdminClient()
+    .from("ai_logs")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .gte("created_at", since);
+  if ((count ?? 0) >= env.aiRateLimitPerHour()) {
+    throw new ApiError(429, "You have reached the hourly limit for AI requests. Please try again later.");
+  }
+}
+
+type CallOptions<T extends z.ZodTypeAny> = {
+  feature: string;
+  userId: string | null;
+  schema: T;
+  system: string;
+  user: string;
+  model?: "main" | "fast";
+  /** Scan output for accusatory / directive phrases (default true). */
+  safetyScan?: boolean;
+};
+
+export type CallResult<T> = { data: T; model: string; flagged: boolean };
+
+export async function callJSON<T extends z.ZodTypeAny>(opts: CallOptions<T>): Promise<CallResult<z.infer<T>>> {
+  let model = opts.model === "fast" ? env.modelFast() : env.modelMain();
+  const fallback = process.env.AI_FALLBACK_MODEL || "";
+  let usedFallback = false;
+  const system = opts.system + schemaInstruction(z.toJSONSchema(opts.schema));
+  const userText = redact(opts.user);
+  const started = Date.now();
+  const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
+    { role: "system", content: system },
+    { role: "user", content: userText },
+  ];
+
+  let flagged = false;
+  let lastError = "";
+  let result: z.infer<T> | null = null;
+
+  // Up to 3 attempts: first try, one retry on schema failure, one neutral regeneration.
+  for (let attempt = 0; attempt < 3 && result === null; attempt++) {
+    let raw: string;
+    try {
+      const res = await openai().chat.completions.create({
+        model,
+        temperature: 0.2,
+        response_format: { type: "json_object" },
+        messages,
+        ...(aiSettings().reasoningEffort ? { reasoning_effort: aiSettings().reasoningEffort as "low" } : {}),
+      });
+      raw = res.choices[0]?.message?.content ?? "";
+    } catch (e) {
+      lastError = e instanceof Error ? e.message : String(e);
+      // Provider overloaded, rate limited or model unavailable (503/429/500/404): try the backup model once.
+      const status = (e as { status?: number }).status;
+      if (fallback && !usedFallback && fallback !== model && (status === 503 || status === 429 || status === 500 || status === 404)) {
+        usedFallback = true;
+        model = fallback;
+        attempt--; // this attempt did not reach the model, so do not count it
+        continue;
+      }
+      break; // the SDK already retried once on network errors
+    }
+
+    let parsedJson: unknown;
+    try {
+      parsedJson = JSON.parse(stripJsonFences(raw));
+    } catch {
+      lastError = "Reply was not valid JSON.";
+      messages.push({ role: "assistant", content: raw }, { role: "user", content: `${lastError} Return only JSON.` });
+      continue;
+    }
+    const parsed = opts.schema.safeParse(parsedJson);
+    if (!parsed.success) {
+      lastError = JSON.stringify(parsed.error.issues).slice(0, 1500);
+      messages.push(
+        { role: "assistant", content: raw },
+        { role: "user", content: `The JSON did not match the schema. Errors: ${lastError}. Fix them and return the full JSON.` },
+      );
+      continue;
+    }
+
+    if (opts.safetyScan !== false) {
+      const hits = allStrings(parsed.data).flatMap(findBannedPhrases);
+      if (hits.length > 0) {
+        flagged = true;
+        if (attempt < 2) {
+          messages.push({ role: "assistant", content: raw }, { role: "user", content: REGENERATE_NEUTRAL });
+          continue;
+        }
+        // Last resort: strip offending sentences.
+        result = deepMapStrings(parsed.data, stripBannedSentences);
+        break;
+      }
+    }
+    result = parsed.data;
+  }
+
+  await logAi({
+    userId: opts.userId,
+    feature: opts.feature,
+    model,
+    input: userText,
+    output: result ?? { error: lastError },
+    latency: Date.now() - started,
+    flagged,
+  });
+
+  if (result === null) throw new AiFailure(lastError || "AI did not return a valid answer.");
+  return { data: result, model, flagged };
+}
+
+export async function logAi(p: {
+  userId: string | null;
+  feature: string;
+  model: string;
+  input: string;
+  output: unknown;
+  latency: number;
+  flagged: boolean;
+}) {
+  try {
+    await createAdminClient()
+      .from("ai_logs")
+      .insert({
+        user_id: p.userId,
+        feature: p.feature,
+        model: p.model,
+        prompt_version: PROMPT_VERSION,
+        input_hash: createHash("sha256").update(p.input).digest("hex"),
+        // Output is redacted again before storage; the raw input is never stored, only its hash.
+        output_json: JSON.parse(redact(JSON.stringify(p.output ?? null))),
+        latency_ms: p.latency,
+        flagged: p.flagged,
+      } as never);
+  } catch (e) {
+    console.error("ai_logs insert failed", e);
+  }
+}
+
+export async function embed(texts: string[]): Promise<number[][]> {
+  const res = await openai().embeddings.create({ model: env.embeddingModel(), input: texts });
+  return res.data.map((d) => fitEmbedding(d.embedding));
+}

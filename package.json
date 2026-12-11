@@ -1,0 +1,46 @@
+{
+  "name": "hakilens",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "test:rls": "sudo bash supabase/tests/run-local.sh",
+    "ingest": "tsx scripts/ingest-kb.ts",
+    "evals": "tsx scripts/run-evals.ts",
+    "typecheck": "tsc --noEmit",
+    "ai:check": "tsx scripts/check-ai.ts",
+    "seed": "tsx scripts/seed-demo.ts",
+    "scorecard": "vitest run --reporter=json --outputFile=evals/unit-tests.json; tsx scripts/run-evals.ts"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.89.0",
+    "next": "15.5.29",
+    "openai": "^7.72.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "recharts": "^3.11.3",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "dotenv": "^18.0.10",
+    "eslint": "^9",
+    "eslint-config-next": "15.5.29",
+    "tailwindcss": "^4",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

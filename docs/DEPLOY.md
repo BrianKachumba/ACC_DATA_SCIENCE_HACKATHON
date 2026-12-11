@@ -1,0 +1,62 @@
+# Deploy HakiLens to Vercel (about 15 minutes)
+
+You already have a working Supabase project with the demo data, so the live site will use the same
+database: nothing to re-seed.
+
+## 1. Before you deploy (Supabase SQL Editor)
+Run any migration you have not run yet, in order (each is safe to run once):
+- `supabase/migrations/0004_similar_complaints.sql`
+- `supabase/migrations/0005_assisted_mode.sql`
+
+## 2. Import the repo
+1. Go to **vercel.com** → sign in with GitHub (the BrianKachumba account).
+2. **Add New… → Project** → pick **BrianKachumba/HakiLens** → **Import**.
+3. Framework: Next.js (detected). Leave build settings as they are.
+
+## 3. Environment variables
+Before clicking Deploy, open **Environment Variables** and add each line from your `.env.local`
+(copy the values, not this list):
+
+| Name | Notes |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | |
+| `SUPABASE_SERVICE_ROLE_KEY` | secret: never paste it anywhere else |
+| `AI_API_KEY` | your Gemini key |
+| `AI_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai/` |
+| `OPENAI_MODEL_MAIN` | e.g. `gemini-3.5-flash` |
+| `OPENAI_MODEL_FAST` | e.g. `gemini-3.5-flash-lite` |
+| `AI_FALLBACK_MODEL` | e.g. `gemini-3.5-flash-lite` |
+| `EMBEDDING_MODEL` | `gemini-embedding-001` |
+| `AI_REASONING_EFFORT` | `low` |
+| `AI_TIMEOUT_MS` | `60000` |
+| `AUDIT_SALT` | any random words |
+| `AI_RATE_LIMIT_PER_HOUR` | `60` for the judging period |
+
+Tip: Vercel lets you paste the whole `.env.local` content into the first box; it splits it into lines.
+
+Then **Deploy**. It takes 2 to 3 minutes. You get an address like `https://hakilens-xxxx.vercel.app`.
+
+## 4. Tell Supabase about the live address
+Supabase → **Authentication → URL Configuration**:
+- **Site URL:** your Vercel address
+- **Redirect URLs:** add `https://YOUR-ADDRESS.vercel.app/auth/callback` (keep the localhost one too)
+
+## 5. Smoke test on the live site (5 minutes)
+1. Open the address in a private window. Landing page loads; EN | SW switch works.
+2. `/evals` shows the scorecard.
+3. Log in as `otieno.demo@example.com` / `HakiLens-Demo-2026` → open the case → ask the chat
+   *"Can the ACC order my advocate to give back my money?"* → the answer cites Advocates Act s.53.
+4. Log in as `officer.achieng.demo@example.com` → queue loads → open a complaint → **Similar** tab →
+   **Compute similarity**.
+5. Sign up a brand-new account (Confirm email OFF in Supabase for the judging period, so judges are not
+   blocked by the email limit).
+
+If a page shows an error, open Vercel → your project → **Logs**; the red line says why.
+
+## 6. Put your live address in the docs
+Replace the placeholder in README.md and JUDGES.md (run from the project folder):
+```
+sed -i 's#https://YOUR-LIVE-URL.vercel.app#https://your-real-address.vercel.app#g' README.md JUDGES.md
+```
+Then commit and push. Your submission links: the live site, the repository, and JUDGES.md.

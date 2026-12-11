@@ -1,0 +1,54 @@
+// 11.3 Complaint detail. Staff see the pack, ONLY shared milestones (RLS), triage, notes,
+// activity and messages. Every view is written to the audit log.
+import { notFound } from "next/navigation";
+import { headers } from "next/headers";
+import { createHash } from "crypto";
+import { requirePageRole } from "@/lib/auth/roles";
+import { createAdminClient } from "@/lib/db/admin";
+import ComplaintDetail from "./ComplaintDetail";
+
+export default async function ComplaintDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { supabase, user, profile } = await requirePageRole(["officer", "supervisor"]);
+  const { data: complaint } = await supabase.from("complaints").select("*").eq("id", id).single();
+  if (!complaint) notFound();
+
+  const [{ data: milestones }, { data: triage }, { data: events }, { data: staff }] = await Promise.all([
+    complaint.shared_milestone_ids?.length
+      ? supabase.from("milestones").select("id, occurred_on, kind, raw_text, advocate_advice_text").in("id", complaint.shared_milestone_ids).order("occurred_on")
+      : Promise.resolve({ data: [] }),
+    supabase.from("triage_results").select("*").eq("complaint_id", id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("complaint_events").select("*").eq("complaint_id", id).order("created_at", { ascending: false }),
+    supabase.from("profiles").select("id, full_name, role").in("role", ["officer", "supervisor"]),
+  ]);
+
+  // Audit: staff viewed this complaint.
+  const h = await headers();
+  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  await createAdminClient()
+    .from("audit_log")
+    .insert({
+      actor_id: user.id,
+      action: "viewed",
+      object_type: "complaint",
+      object_id: id,
+      ip_hash: createHash("sha256").update(ip + (process.env.AUDIT_SALT ?? "hakilens")).digest("hex").slice(0, 32),
+    } as never);
+
+  const { data: views } =
+    profile.role === "supervisor"
+      ? await supabase.from("audit_log").select("id, actor_id, action, created_at").eq("object_id", id).order("created_at", { ascending: false }).limit(100)
+      : { data: [] };
+
+  return (
+    <ComplaintDetail
+      me={{ id: user.id, role: profile.role as "officer" | "supervisor" }}
+      complaint={complaint}
+      milestones={milestones ?? []}
+      triage={triage ?? null}
+      events={events ?? []}
+      staff={staff ?? []}
+      views={views ?? []}
+    />
+  );
+}

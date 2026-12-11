@@ -1,0 +1,28 @@
+{
+  "_note": "CONFIRM EVERY VALUE WITH THE ADVOCATES COMPLAINTS COMMISSION BEFORE LAUNCH. These are placeholders, not the official ACC timelines or categories.",
+  "complaintDueDays": 30,
+  "pauseClockWhileInfoRequested": false,
+  "noUpdateDaysThreshold": 30,
+  "categories": [
+    "Professional misconduct or negligence",
+    "Delay or failure to act",
+    "Fees or overcharging",
+    "Handling of client money",
+    "Failure to communicate",
+    "Conflict of interest",
+    "Failure to release client file or documents",
+    "Other"
+  ],
+  "officialGuidanceUrl": "https://www.acc.go.ke/",
+  "emergencyContacts": [
+    {
+      "label": "Police / emergency",
+      "number": "999 or 112"
+    },
+    {
+      "label": "National gender-based violence helpline",
+      "number": "1195"
+    }
+  ],
+  "lskAdvocateSearchUrl": "https://online.lsk.or.ke/"
+}
