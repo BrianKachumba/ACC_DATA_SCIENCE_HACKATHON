@@ -3,10 +3,14 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import {
-  CalendarDays, ChevronDown, ClipboardCheck, FileText, Gavel, HelpCircle, Mic, MessageSquare, Plus, Receipt, Scale, Send, Square, StickyNote,
+  ArrowUp, CalendarDays, ChevronDown, ClipboardCheck, FileText, Gavel, Mic, MessageSquare, MoreHorizontal, Plus, Receipt, Scale, Square, StickyNote,
 } from "lucide-react";
-import { Badge, Button, Card, EmptyState, ErrorBox, Input, Label, Select, Spinner, Textarea } from "@/components/ui";
-import { AiLabel, Citations, ConfidenceBadge, Disclaimer, SafetyNotice, type CitationView } from "@/components/ai";
+import { Badge, Breadcrumbs, Button, Card, EmptyState, ErrorBox, Input, Label, Select, Spinner, Textarea } from "@/components/ui";
+import { AiLabel, CitationChips, ConfidenceBadge, Disclaimer, SafetyNotice, type CitationView } from "@/components/ai";
+import { JourneyBar } from "@/components/JourneyBar";
+import { Markdown } from "@/components/Markdown";
+import { StagedProgress } from "@/components/Progress";
+import { useToast } from "@/components/Toast";
 import { AdviceCard, type AnalysisRow } from "@/components/AdviceCard";
 import { type StageCode } from "@/lib/config/stages";
 import { useT } from "@/components/LangProvider";
@@ -39,7 +43,7 @@ const KIND_META: Record<string, { label: MessageKey; icon: typeof Gavel }> = {
   other: { label: "kind.other", icon: StickyNote },
 };
 
-const CHIP_KEYS: MessageKey[] = ["chat.chip1", "chat.chip2", "chat.chip3"];
+const CHIP_KEYS: MessageKey[] = ["chat.chip1", "chat.chip2", "chat.chip4", "chat.chip3"];
 
 export default function Workspace(props: {
   caseRow: { id: string; title: string; stage: StageCode; case_type: string; advocate_name: string | null };
@@ -50,24 +54,33 @@ export default function Workspace(props: {
 }) {
   const { caseRow } = props;
   const t = useT();
+  const toast = useToast();
   const [milestones, setMilestones] = useState(props.initialMilestones);
   const [analyses, setAnalyses] = useState(props.initialAnalyses);
-  const [panel, setPanel] = useState<"chat" | "add" | "process" | "analysis">("chat");
+  const [view, setView] = useState<View>("chat");
+  // On phones the timeline is its own tab; on larger screens it is always visible on the left.
+  const [mobileTimeline, setMobileTimeline] = useState(false);
   const [activeAnalysis, setActiveAnalysis] = useState<AnalysisRow | null>(null);
   const [analyzing, setAnalyzing] = useState<string | null>(null);
   const [analysisError, setAnalysisError] = useState<{ id: string; msg: string } | null>(null);
   const [safety, setSafety] = useState(false);
   const [chatPrefill, setChatPrefill] = useState<string | null>(null);
 
+  function go(v: View) {
+    setView(v);
+    setMobileTimeline(false);
+  }
+
   async function analyse(milestoneId: string) {
     setAnalyzing(milestoneId);
     setAnalysisError(null);
-    setPanel("analysis");
+    go("checks");
     setActiveAnalysis(null);
     try {
       const res = await api<{ analysis: AnalysisRow }>(`/api/cases/${caseRow.id}/analyze`, { method: "POST", json: { milestone_id: milestoneId } });
       setAnalyses((a) => [res.analysis, ...a]);
       setActiveAnalysis(res.analysis);
+      toast(t("toast.checkReady"));
     } catch (e) {
       setAnalysisError({ id: milestoneId, msg: (e as Error).message });
     } finally {
@@ -78,34 +91,73 @@ export default function Workspace(props: {
   if (safety) return <SafetyNotice onContinue={() => setSafety(false)} />;
 
   const filed = props.complaint && props.complaint.status !== "draft";
+  const complaintHref = `/cases/${caseRow.id}/complaint`;
+  const milestoneDate = (id: string | null) => {
+    const m = milestones.find((x) => x.id === id);
+    return m ? fmtDate(m.occurred_on) : "";
+  };
+
+  const tabs: { id: View; label: string; icon: typeof Gavel; count?: number }[] = [
+    { id: "chat", label: t("ws.tabAsk"), icon: MessageSquare },
+    { id: "checks", label: t("ws.tabChecks"), icon: Scale, count: analyses.length },
+    { id: "gaps", label: t("ws.tabGaps"), icon: ClipboardCheck },
+  ];
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs uppercase tracking-wide text-muted">{t(`caseType.${caseRow.case_type}` as MessageKey)} · {t(`stage.${caseRow.stage}.name`)}</p>
-          <h1 className="font-serif text-2xl font-semibold sm:text-3xl">{caseRow.title}</h1>
-        </div>
-        <div className="flex flex-wrap gap-2 text-sm">
-          <Link href={`/cases/${caseRow.id}/summary`} className="rounded-lg border border-line bg-card px-3 py-1.5 hover:bg-paper">{t("ws.summary")}</Link>
-          <Link href={`/cases/${caseRow.id}/stage-form`} className="rounded-lg border border-line bg-card px-3 py-1.5 hover:bg-paper">{t("ws.stageAnswers")}</Link>
+    <div className="space-y-5 pb-24 lg:pb-0">
+      <div>
+        <Breadcrumbs items={[{ label: t("nav.myCases"), href: "/cases" }, { label: caseRow.title }]} />
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs uppercase tracking-wide text-muted">{t(`caseType.${caseRow.case_type}` as MessageKey)}</p>
+            <h1 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">{caseRow.title}</h1>
+          </div>
+          <MoreMenu
+            label={t("ws.more")}
+            items={[
+              { href: `/cases/${caseRow.id}/summary`, label: t("ws.summary") },
+              { href: `/cases/${caseRow.id}/stage-form`, label: t("ws.stageAnswers") },
+              { href: complaintHref, label: filed ? t("ws.viewComplaint") : t("ws.prepareComplaint") },
+            ]}
+          />
         </div>
       </div>
 
-      {filed && (
-        <Link href={`/cases/${caseRow.id}/complaint`} className="block rounded-lg border border-brand/30 bg-brand-soft px-4 py-2 text-sm">
-          Complaint <strong>{props.complaint!.reference_number}</strong>: {STATUS_LABELS[props.complaint!.status as ComplaintStatus]}. View status →
+      <JourneyBar stage={caseRow.stage} />
+
+      {filed ? (
+        <Link href={complaintHref} className="flex items-center justify-between gap-3 rounded-xl bg-brand-soft px-4 py-3 text-sm text-ink ring-1 ring-brand/20 hover:ring-brand/40">
+          <span>
+            Complaint <strong className="tabular">{props.complaint!.reference_number}</strong>: {STATUS_LABELS[props.complaint!.status as ComplaintStatus]}
+          </span>
+          <span className="shrink-0 font-medium text-brand">View status →</span>
         </Link>
+      ) : (
+        caseRow.stage === "S6" && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-accent-soft px-4 py-3 text-sm ring-1 ring-accent/30">
+            <span className="max-w-prose text-ink">{t("ws.complaintBanner")}</span>
+            <Link href={complaintHref} className="shrink-0 rounded-lg bg-card px-3 py-2 font-medium text-accent ring-1 ring-accent/40 hover:bg-paper">
+              {t("ws.prepareComplaint")} →
+            </Link>
+          </div>
+        )
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[300px_1fr_220px]">
+      <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
         {/* Timeline */}
-        <section className="order-2 lg:order-1">
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">{t("ws.timeline")}</h2>
+        <section aria-labelledby="tl-h" className={clsx("lg:block", mobileTimeline ? "block" : "hidden")}>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 id="tl-h" className="text-sm font-semibold text-ink">
+              {t("ws.timeline")} <span className="font-normal text-muted tabular">· {milestones.length}</span>
+            </h2>
+          </div>
+          <Button className="mb-4 w-full" onClick={() => go("add")}>
+            <Plus className="h-4 w-4" aria-hidden /> {t("ws.addWhatHappened")}
+          </Button>
           {milestones.length === 0 ? (
             <EmptyState title={t("ws.noEntries")}>{t("ws.noEntriesText")}</EmptyState>
           ) : (
-            <ol className="space-y-2">
+            <ol className="relative space-y-3 before:absolute before:bottom-2 before:left-[11px] before:top-2 before:w-px before:bg-line">
               {milestones.map((m) => (
                 <TimelineItem
                   key={m.id}
@@ -115,7 +167,7 @@ export default function Workspace(props: {
                   onAnalyse={() => analyse(m.id)}
                   onOpenAnalysis={(a) => {
                     setActiveAnalysis(a);
-                    setPanel("analysis");
+                    go("checks");
                   }}
                 />
               ))}
@@ -123,68 +175,152 @@ export default function Workspace(props: {
           )}
         </section>
 
-        {/* Centre */}
-        <section className="order-1 min-w-0 lg:order-2">
-          <div className="mb-3 flex gap-1 overflow-x-auto rounded-lg bg-card p-1 ring-1 ring-line lg:hidden">
-            {(["chat", "add", "process"] as const).map((p) => (
-              <button key={p} onClick={() => setPanel(p)} className={clsx("flex-1 whitespace-nowrap rounded-md px-3 py-1.5 text-sm", panel === p ? "bg-brand text-on-brand" : "text-muted")}>
-                {p === "chat" ? t("ws.tabAsk") : p === "add" ? t("ws.tabAdd") : t("ws.tabProcess")}
-              </button>
-            ))}
-          </div>
-          {panel === "chat" && <Chat caseId={caseRow.id} initial={props.initialMessages} prefill={chatPrefill} onPrefillUsed={() => setChatPrefill(null)} onSafety={() => setSafety(true)} />}
-          {panel === "add" && (
+        {/* Main area */}
+        <section className={clsx("min-w-0 lg:block", mobileTimeline ? "hidden" : "block")}>
+          {view !== "add" && (
+            <div role="tablist" aria-label={t("ws.actions")} className="mb-4 hidden gap-6 border-b border-line lg:flex">
+              {tabs.map((tb) => (
+                <button
+                  key={tb.id}
+                  role="tab"
+                  aria-selected={view === tb.id}
+                  onClick={() => go(tb.id)}
+                  className={clsx(
+                    "-mb-px flex items-center gap-2 border-b-2 px-1 pb-2.5 text-sm transition",
+                    view === tb.id ? "border-brand font-semibold text-ink" : "border-transparent text-muted hover:text-ink",
+                  )}
+                >
+                  {tb.label}
+                  {!!tb.count && <span className="rounded-full bg-paper px-1.5 text-xs text-muted ring-1 ring-line tabular">{tb.count}</span>}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {view === "chat" && (
+            <Chat caseId={caseRow.id} initial={props.initialMessages} prefill={chatPrefill} onPrefillUsed={() => setChatPrefill(null)} onSafety={() => setSafety(true)} />
+          )}
+          {view === "add" && (
             <AddMilestone
               caseId={caseRow.id}
+              onCancel={() => go("chat")}
               onSafety={() => setSafety(true)}
               onSaved={(m, analyseNow) => {
                 setMilestones((ms) => [m, ...ms].sort((a, b) => b.occurred_on.localeCompare(a.occurred_on)));
                 if (analyseNow) analyse(m.id);
-                else setPanel("chat");
+                else {
+                  toast(t("toast.savedTimeline"));
+                  go("chat");
+                }
               }}
             />
           )}
-          {panel === "process" && <ProcessCheck caseId={caseRow.id} onAsk={(q) => { setChatPrefill(q); setPanel("chat"); }} />}
-          {panel === "analysis" && (
+          {view === "gaps" && <ProcessCheck caseId={caseRow.id} onAsk={(q) => { setChatPrefill(q); go("chat"); }} />}
+          {view === "checks" && (
             <div className="space-y-3">
-              <button className="text-sm text-brand" onClick={() => setPanel("chat")}>{t("ws.backToChat")}</button>
-              {analyzing && <Card><Spinner label={t("ws.analysingLong")} /></Card>}
+              {analyzing && (
+                <Card>
+                  <StagedProgress steps={[t("ws.checkStep1"), t("ws.checkStep2"), t("ws.checkStep3"), t("ws.checkStep4")]} every={6000} />
+                </Card>
+              )}
               {analysisError && <ErrorBox message={analysisError.msg} onRetry={() => analyse(analysisError.id)} />}
-              {activeAnalysis && <AdviceCard a={activeAnalysis} />}
+              {activeAnalysis ? (
+                <>
+                  {analyses.length > 1 && (
+                    <button className="text-sm font-medium text-brand hover:underline" onClick={() => setActiveAnalysis(null)}>
+                      ← {t("ws.tabChecks")}
+                    </button>
+                  )}
+                  <AdviceCard a={activeAnalysis} />
+                </>
+              ) : (
+                !analyzing &&
+                (analyses.length === 0 ? (
+                  <EmptyState title={t("ws.noChecks")}>{t("ws.noChecksText")}</EmptyState>
+                ) : (
+                  <ul className="space-y-2">
+                    {analyses.map((a) => (
+                      <li key={a.id}>
+                        <button
+                          onClick={() => setActiveAnalysis(a)}
+                          className="block w-full rounded-xl bg-card p-4 text-left ring-1 ring-line/80 transition hover:ring-brand/50"
+                        >
+                          <span className="flex items-center justify-between gap-2 text-xs text-muted">
+                            <span>{t("ws.checkFor", { date: milestoneDate(a.milestone_id) || fmtDate(a.created_at) })}</span>
+                            <ConfidenceBadge level={a.confidence} />
+                          </span>
+                          <span className="mt-1 line-clamp-2 block text-sm text-ink">{a.output_json.meaning}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ))
+              )}
             </div>
           )}
         </section>
+      </div>
 
-        {/* Actions */}
-        <aside className="order-3 hidden lg:block">
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">{t("ws.actions")}</h2>
-          <div className="flex flex-col gap-2">
-            <ActionBtn icon={Plus} label={t("ws.addMilestone")} onClick={() => setPanel("add")} active={panel === "add"} />
-            <ActionBtn icon={Scale} label={t("ws.checkAdvice")} onClick={() => setPanel("add")} hint={t("ws.checkAdviceHint")} />
-            <ActionBtn icon={HelpCircle} label={t("ws.questionsToAsk")} onClick={() => { setChatPrefill(t("chat.chip1")); setPanel("chat"); }} />
-            <ActionBtn icon={ClipboardCheck} label={t("ws.processCheck")} onClick={() => setPanel("process")} active={panel === "process"} />
-            <ActionBtn icon={MessageSquare} label={t("ws.askQuestion")} onClick={() => setPanel("chat")} active={panel === "chat"} />
-            <Link href={`/cases/${caseRow.id}/complaint`} className={clsx("mt-2 rounded-lg border px-3 py-2 text-sm", caseRow.stage === "S6" ? "border-accent bg-accent-soft text-accent" : "border-line bg-card text-muted hover:text-ink")}>
-              {filed ? t("ws.viewComplaint") : t("ws.prepareComplaint")}
-              {caseRow.stage === "S6" && !filed && <span className="mt-0.5 block text-xs">{t("ws.recommended")}</span>}
-            </Link>
-          </div>
-        </aside>
-      </div>
-      <div className="lg:hidden">
-        <Link href={`/cases/${caseRow.id}/complaint`} className="block rounded-lg border border-line bg-card px-3 py-2 text-center text-sm">
-          {filed ? t("ws.viewComplaint") : t("ws.prepareComplaint")}
-        </Link>
-      </div>
+      {/* Phones: bottom tab bar, the standard mobile navigation pattern. */}
+      <nav aria-label={t("ws.actions")} className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+        <div className="mx-auto grid max-w-md grid-cols-4">
+          {[{ id: "timeline" as const, label: t("ws.tabTimeline"), icon: CalendarDays }, ...tabs].map((tb) => {
+            const active = tb.id === "timeline" ? mobileTimeline : !mobileTimeline && view === tb.id;
+            const Icon = tb.icon;
+            return (
+              <button
+                key={tb.id}
+                onClick={() => (tb.id === "timeline" ? setMobileTimeline(true) : go(tb.id))}
+                aria-current={active ? "page" : undefined}
+                className={clsx("flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px]", active ? "font-semibold text-brand" : "text-muted")}
+              >
+                <Icon className="h-5 w-5" aria-hidden />
+                <span className="max-w-full truncate px-1">{tb.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }
 
-function ActionBtn({ icon: Icon, label, onClick, active, hint }: { icon: typeof Plus; label: string; onClick: () => void; active?: boolean; hint?: string }) {
+type View = "chat" | "add" | "gaps" | "checks";
+
+function fmtDate(d: string) {
+  return new Date(d).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" });
+}
+
+/** A small "More" menu for secondary actions, built on <details> so it works without JavaScript. */
+function MoreMenu({ label, items }: { label: string; items: { href: string; label: string }[] }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const close = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) ref.current.open = false;
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && ref.current) ref.current.open = false;
+    };
+    document.addEventListener("click", close);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("click", close);
+      document.removeEventListener("keydown", esc);
+    };
+  }, []);
   return (
-    <button onClick={onClick} title={hint} className={clsx("flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm transition", active ? "border-brand bg-brand-soft text-brand" : "border-line bg-card hover:border-brand/50")}>
-      <Icon className="h-4 w-4 shrink-0" /> {label}
-    </button>
+    <details ref={ref} className="relative shrink-0">
+      <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1 rounded-lg px-3 text-sm text-ink ring-1 ring-line hover:bg-card [&::-webkit-details-marker]:hidden">
+        <MoreHorizontal className="h-4 w-4" aria-hidden /> {label}
+      </summary>
+      <div className="absolute right-0 z-20 mt-1 w-56 overflow-hidden rounded-xl bg-card py-1 shadow-lg ring-1 ring-line">
+        {items.map((it) => (
+          <Link key={it.href} href={it.href} className="block px-4 py-2.5 text-sm hover:bg-paper">
+            {it.label}
+          </Link>
+        ))}
+      </div>
+    </details>
   );
 }
 
@@ -195,35 +331,44 @@ function TimelineItem({ m, analyses, analyzing, onAnalyse, onOpenAnalysis }: { m
   const Icon = meta.icon;
   const isAdvice = m.kind === "advocate_advice" || m.kind === "decision" || !!m.advocate_advice_text;
   return (
-    <li className="rounded-lg border border-line bg-card p-3">
-      <button className="flex w-full items-start gap-2 text-left" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <Icon className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-        <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-2 text-xs text-muted">
-            {new Date(m.occurred_on).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })} · {t(meta.label)}
-            {m.source === "audio" && <Mic className="h-3 w-3" />}
+    <li className="relative pl-9">
+      <span className="absolute left-0 top-3 grid h-6 w-6 place-items-center rounded-full bg-card text-brand ring-1 ring-line">
+        <Icon className="h-3.5 w-3.5" aria-hidden />
+      </span>
+      <div className="rounded-xl bg-card p-3 ring-1 ring-line/80">
+        <button className="flex w-full items-start gap-2 text-left" onClick={() => setOpen(!open)} aria-expanded={open}>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-1.5 text-xs text-muted">
+              <span className="tabular">{fmtDate(m.occurred_on)}</span> · {t(meta.label)}
+              {m.source === "audio" && <Mic className="h-3 w-3" aria-label="Recorded" />}
+            </span>
+            <span className={clsx("mt-0.5 block text-sm text-ink", !open && "line-clamp-2")}>{m.raw_text}</span>
           </span>
-          <span className={clsx("block text-sm", !open && "line-clamp-2")}>{m.raw_text}</span>
-        </span>
-        <ChevronDown className={clsx("h-4 w-4 shrink-0 text-muted transition", open && "rotate-180")} />
-      </button>
-      {open && (
-        <div className="mt-2 space-y-2 pl-6 text-sm">
-          {m.advocate_advice_text && (
-            <p className="rounded-md bg-paper p-2"><span className="font-medium">{t("ws.advocateAdvised")}</span> {m.advocate_advice_text}</p>
-          )}
-          {analyses.map((a) => (
-            <button key={a.id} onClick={() => onOpenAnalysis(a)} className="block text-brand underline">
-              {t("ws.viewCheck")} ({new Date(a.created_at).toLocaleDateString("en-KE")})
-            </button>
-          ))}
-        </div>
-      )}
-      {isAdvice && (
-        <Button size="sm" variant="ghost" className="mt-1 w-full" onClick={onAnalyse} disabled={analyzing}>
-          {analyzing ? t("ws.analysing") : analyses.length ? t("ws.analyseAgain") : t("ws.analyse")}
-        </Button>
-      )}
+          <ChevronDown className={clsx("mt-1 h-4 w-4 shrink-0 text-muted transition", open && "rotate-180")} aria-hidden />
+        </button>
+        {open && (
+          <div className="mt-2 space-y-2 text-sm">
+            {m.advocate_advice_text && (
+              <p className="rounded-lg bg-paper p-2"><span className="font-medium">{t("ws.advocateAdvised")}</span> {m.advocate_advice_text}</p>
+            )}
+            {analyses.map((a) => (
+              <button key={a.id} onClick={() => onOpenAnalysis(a)} className="block text-brand underline underline-offset-2">
+                {t("ws.viewCheck")} ({fmtDate(a.created_at)})
+              </button>
+            ))}
+          </div>
+        )}
+        {isAdvice && (
+          <button
+            className="mt-2 inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-brand hover:underline disabled:text-muted disabled:no-underline"
+            onClick={onAnalyse}
+            disabled={analyzing}
+          >
+            <Scale className="h-3.5 w-3.5" aria-hidden />
+            {analyzing ? t("ws.analysing") : analyses.length ? t("ws.analyseAgain") : t("ws.analyse")}
+          </button>
+        )}
+      </div>
     </li>
   );
 }
@@ -240,87 +385,175 @@ function Chat({ caseId, initial, prefill, onPrefillUsed, onSafety }: { caseId: s
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const endRef = useRef<HTMLDivElement>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     if (prefill) {
       setText(prefill);
       onPrefillUsed();
+      inputRef.current?.focus();
     }
   }, [prefill, onPrefillUsed]);
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), [messages.length]);
+
+  // Keep the newest message in view.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }, [messages.length, sending]);
+
+  // The box grows with what you type, up to about 8 lines, then scrolls.
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
+  }, [text]);
 
   async function send(msg = text) {
-    if (!msg.trim()) return;
+    if (!msg.trim() || sending) return;
     setSending(true);
     setError(null);
+    setNotice(null);
     const optimistic: ChatMsg = { id: `tmp-${Date.now()}`, role: "user", content: msg, citations_json: [] };
     setMessages((m) => [...m, optimistic]);
     setText("");
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
     try {
-      const res = await api<{ messages?: ChatMsg[]; safety?: boolean }>(`/api/cases/${caseId}/chat`, { method: "POST", json: { message: msg } });
+      const res = await api<{ messages?: ChatMsg[]; safety?: boolean }>(`/api/cases/${caseId}/chat`, { method: "POST", json: { message: msg }, signal: ctrl.signal });
       if (res.safety) {
         onSafety();
         return;
       }
       setMessages((m) => [...m.filter((x) => x.id !== optimistic.id), ...[...(res.messages ?? [])].sort((a, b) => (a.role === "user" ? 0 : 1) - (b.role === "user" ? 0 : 1))]);
     } catch (e) {
-      setMessages((m) => m.filter((x) => x.id !== optimistic.id));
-      setText(msg);
-      setError((e as Error).message);
+      if (ctrl.signal.aborted) {
+        setNotice(t("chat.stopped"));
+      } else {
+        setMessages((m) => m.filter((x) => x.id !== optimistic.id));
+        setText(msg);
+        setError((e as Error).message);
+      }
     } finally {
+      abortRef.current = null;
       setSending(false);
+      inputRef.current?.focus();
     }
   }
 
+  function stop() {
+    abortRef.current?.abort();
+  }
+
+  function onKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+    // Enter sends, Shift+Enter adds a new line. Do not send while composing (e.g. IME input).
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      send();
+    }
+  }
+
+  const chips = CHIP_KEYS.map((k) => t(k));
+
   return (
-    <Card className="flex min-h-[28rem] flex-col p-0">
-      <div className="flex items-center justify-between border-b border-line px-4 py-2">
-        <p className="text-sm font-medium">{t("chat.title")}</p>
-        <AiLabel />
-      </div>
-      <div className="flex-1 space-y-3 overflow-y-auto p-4" style={{ maxHeight: "60vh" }}>
-        {messages.length === 0 && (
-          <p className="text-sm text-muted">{t("chat.empty")}</p>
-        )}
-        {messages.map((m) => {
-          const meta = citationsOf(m);
-          return (
-            <div key={m.id} className={clsx("max-w-[90%] rounded-xl px-3 py-2 text-sm", m.role === "user" ? "ml-auto bg-brand text-on-brand" : "bg-paper")}>
-              <p className="whitespace-pre-wrap">{m.content}</p>
-              {m.role === "assistant" && (
-                <div className="mt-2 space-y-2 border-t border-line pt-2">
-                  {meta.confidence && <ConfidenceBadge level={meta.confidence} />}
-                  <Citations items={meta.citations ?? []} />
-                  {!!meta.missing_facts?.length && <p className="text-xs text-muted">{t("chat.wouldHelp")} {meta.missing_facts.join("; ")}</p>}
-                </div>
-              )}
+    <div className="flex h-[calc(100dvh-21rem)] min-h-[24rem] flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-line/80 lg:h-[calc(100dvh-20rem)]">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+        {messages.length === 0 && !sending ? (
+          <div className="mx-auto flex h-full max-w-xl flex-col justify-center">
+            <h2 className="text-center font-serif text-xl font-semibold">{t("chat.emptyTitle")}</h2>
+            <p className="mx-auto mt-2 max-w-md text-center text-sm text-muted">{t("chat.empty")}</p>
+            <div className="mt-6 grid gap-2 sm:grid-cols-2">
+              {chips.map((c) => (
+                <button
+                  key={c}
+                  onClick={() => (c.endsWith(": ") ? (setText(c), inputRef.current?.focus()) : send(c))}
+                  className="rounded-xl bg-paper px-4 py-3 text-left text-sm text-ink ring-1 ring-line transition hover:ring-brand/50"
+                >
+                  {c.replace(/: $/, "…")}
+                </button>
+              ))}
             </div>
-          );
-        })}
-        {sending && <Spinner label={t("chat.thinking")} />}
-        <div ref={endRef} />
+          </div>
+        ) : (
+          <div className="mx-auto max-w-2xl space-y-6">
+            {messages.map((m) => {
+              const meta = citationsOf(m);
+              if (m.role === "user")
+                return (
+                  <div key={m.id} className="flex justify-end">
+                    <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-brand-soft px-4 py-2.5 text-sm text-ink">{m.content}</p>
+                  </div>
+                );
+              return (
+                <div key={m.id} className="flex gap-3">
+                  <span aria-hidden className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand font-serif text-sm font-bold text-on-brand">H</span>
+                  <div className="min-w-0 flex-1 space-y-3 text-sm text-ink">
+                    <Markdown text={m.content} />
+                    <CitationChips items={meta.citations ?? []} />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <AiLabel />
+                      {meta.confidence && <ConfidenceBadge level={meta.confidence} />}
+                      {!!meta.missing_facts?.length && <span className="text-xs text-muted">{t("chat.wouldHelp")} {meta.missing_facts.join("; ")}</span>}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+            {sending && (
+              <div className="flex gap-3">
+                <span aria-hidden className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand font-serif text-sm font-bold text-on-brand">H</span>
+                <StagedProgress steps={[t("chat.step1"), t("chat.step2"), t("chat.step3")]} every={3500} />
+              </div>
+            )}
+          </div>
+        )}
       </div>
-      <div className="space-y-2 border-t border-line p-3">
-        <div className="flex flex-wrap gap-1.5">
-          {CHIP_KEYS.map((k) => t(k)).map((c) => (
-            <button key={c} onClick={() => (c.endsWith(": ") ? setText(c) : send(c))} disabled={sending} className="rounded-full border border-line bg-white px-3 py-1 text-xs hover:border-brand">
-              {c.replace(": ", "…")}
-            </button>
-          ))}
+
+      <div className="border-t border-line/70 bg-card px-3 pb-3 pt-3 sm:px-6">
+        <div className="mx-auto max-w-2xl space-y-2">
+          {error && <ErrorBox message={error} onRetry={() => send()} />}
+          {notice && <p role="status" className="text-xs text-muted">{notice}</p>}
+          <form
+            onSubmit={(e) => { e.preventDefault(); send(); }}
+            className="flex items-end gap-2 rounded-2xl bg-paper p-2 ring-1 ring-line transition focus-within:ring-2 focus-within:ring-brand/40"
+          >
+            <label htmlFor="chat-input" className="sr-only">{t("chat.title")}</label>
+            <textarea
+              id="chat-input"
+              ref={inputRef}
+              rows={1}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={onKeyDown}
+              placeholder={t("chat.placeholder")}
+              maxLength={3000}
+              aria-describedby="chat-keys"
+              className="max-h-[200px] min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-base text-ink placeholder:text-muted focus:outline-none sm:text-sm"
+            />
+            {sending ? (
+              <button type="button" onClick={stop} aria-label={t("chat.stop")} title={t("chat.stop")} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-paper hover:opacity-90">
+                <Square className="h-3.5 w-3.5 fill-current" aria-hidden />
+              </button>
+            ) : (
+              <button type="submit" disabled={!text.trim()} aria-label={t("chat.send")} title={t("chat.send")} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand text-on-brand transition hover:bg-brand-dark disabled:bg-line disabled:text-muted">
+                <ArrowUp className="h-4 w-4" aria-hidden />
+              </button>
+            )}
+          </form>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <Disclaimer compact />
+            <span id="chat-keys" className="hidden text-xs text-muted sm:inline">{t("chat.keys")}</span>
+          </div>
         </div>
-        {error && <ErrorBox message={error} onRetry={() => send()} />}
-        <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex gap-2">
-          <Input value={text} onChange={(e) => setText(e.target.value)} placeholder={t("chat.placeholder")} maxLength={3000} />
-          <Button type="submit" disabled={sending || !text.trim()} aria-label="Send"><Send className="h-4 w-4" /></Button>
-        </form>
-        <Disclaimer compact />
       </div>
-    </Card>
+    </div>
   );
 }
 
-function AddMilestone({ caseId, onSaved, onSafety }: { caseId: string; onSaved: (m: Milestone, analyseNow: boolean) => void; onSafety: () => void }) {
+function AddMilestone({ caseId, onSaved, onSafety, onCancel }: { caseId: string; onSaved: (m: Milestone, analyseNow: boolean) => void; onSafety: () => void; onCancel: () => void }) {
   const today = new Date().toISOString().slice(0, 10);
   const t = useT();
   const [f, setF] = useState({ occurred_on: today, kind: "event", raw_text: "", advocate_advice_text: "" });
@@ -440,7 +673,8 @@ function AddMilestone({ caseId, onSaved, onSafety }: { caseId: string; onSaved: 
           <Textarea id="m_adv" rows={3} value={f.advocate_advice_text} onChange={(e) => setF({ ...f, advocate_advice_text: e.target.value })} />
         </div>
         {error && <ErrorBox message={error} />}
-        <div className="flex justify-end">
+        <div className="flex items-center justify-end gap-2">
+          <Button type="button" variant="ghost" onClick={onCancel}>{t("ws.cancel")}</Button>
           <Button type="submit" disabled={saving || recording || transcribing}>{saving ? t("intake.saving") : t("add.save")}</Button>
         </div>
       </form>
