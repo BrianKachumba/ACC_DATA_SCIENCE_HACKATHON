@@ -123,7 +123,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
     <button
       onClick={onClick}
       aria-pressed={active}
-      className={clsx("rounded-full px-3 py-1 text-xs ring-1 transition", active ? "bg-brand text-white ring-brand" : "bg-card text-muted ring-line hover:text-ink")}
+      className={clsx("rounded-full px-3 py-1 text-xs ring-1 transition", active ? "bg-brand text-on-brand ring-brand" : "bg-card text-muted ring-line hover:text-ink")}
     >
       {children}
     </button>

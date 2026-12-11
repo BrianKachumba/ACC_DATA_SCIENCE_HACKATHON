@@ -23,7 +23,7 @@ export default function LangToggle({ lang }: { lang: Lang }) {
           key={l}
           onClick={() => set(l)}
           aria-pressed={lang === l}
-          className={clsx("px-2 py-1 font-medium", lang === l ? "bg-brand text-white" : "bg-card text-muted hover:text-ink")}
+          className={clsx("px-2 py-1 font-medium", lang === l ? "bg-brand text-on-brand" : "bg-card text-muted hover:text-ink")}
           title={l === "en" ? "English" : "Kiswahili"}
         >
           {l.toUpperCase()}

@@ -101,7 +101,7 @@ export default async function AccDashboard({ searchParams }: { searchParams: Pro
       <Card className="space-y-4 p-4">
         <div className="flex flex-wrap items-center gap-2">
           {[["all", "All"], ["unassigned", "Unassigned"], ["mine", "My cases"]].map(([k, l]) => (
-            <Link key={k} href={qs({ tab: k })} className={`rounded-md px-3 py-1.5 text-sm ${tab === k ? "bg-brand text-white" : "bg-paper text-muted hover:text-ink"}`}>{l}</Link>
+            <Link key={k} href={qs({ tab: k })} className={`rounded-md px-3 py-1.5 text-sm ${tab === k ? "bg-brand text-on-brand" : "bg-paper text-muted hover:text-ink"}`}>{l}</Link>
           ))}
         </div>
         <form className="grid gap-2 sm:grid-cols-4 lg:grid-cols-8" action="/acc">
@@ -132,7 +132,7 @@ export default async function AccDashboard({ searchParams }: { searchParams: Pro
             <option value="completeness">Least complete</option>
             <option value="reference">Reference</option>
           </select>
-          <button className="rounded-lg bg-brand px-3 py-2 text-sm font-medium text-white">Apply</button>
+          <button className="rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand">Apply</button>
           <Link href="/acc" className="px-2 py-2 text-sm text-muted underline">Clear</Link>
         </form>
 

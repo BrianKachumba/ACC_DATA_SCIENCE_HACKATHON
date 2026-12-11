@@ -7,13 +7,15 @@ export function Button({
   size = "md",
   className,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "danger"; size?: "sm" | "md" }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "danger"; size?: "sm" | "md" | "lg" }) {
   return (
     <button
       className={clsx(
         "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
-        size === "sm" ? "px-3 py-1.5 text-sm" : "px-4 py-2.5 text-sm",
-        variant === "primary" && "bg-brand text-white hover:bg-brand-dark",
+        size === "sm" && "min-h-9 px-3 py-1.5 text-sm",
+        size === "md" && "min-h-11 px-4 py-2.5 text-sm sm:min-h-10",
+        size === "lg" && "min-h-12 px-5 py-3 text-base",
+        variant === "primary" && "bg-brand text-on-brand shadow-sm hover:bg-brand-dark",
         variant === "secondary" && "border border-line bg-card text-ink hover:bg-paper",
         variant === "ghost" && "text-brand hover:bg-brand-soft",
         variant === "danger" && "bg-danger text-white hover:opacity-90",
@@ -25,7 +27,7 @@ export function Button({
 }
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={clsx("rounded-xl border border-line bg-card p-5 shadow-sm", className)}>{children}</div>;
+  return <div className={clsx("rounded-2xl bg-card p-5 ring-1 ring-line/80 sm:p-6", className)}>{children}</div>;
 }
 
 export function Label({ children, htmlFor, hint }: { children: ReactNode; htmlFor?: string; hint?: string }) {
@@ -37,7 +39,8 @@ export function Label({ children, htmlFor, hint }: { children: ReactNode; htmlFo
   );
 }
 
-const field = "w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none";
+const field =
+  "w-full rounded-lg border border-line bg-card px-3 py-2.5 text-base text-ink placeholder:text-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 aria-[invalid=true]:border-danger sm:text-sm";
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={clsx(field, props.className)} />;
@@ -92,8 +95,8 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="font-serif text-2xl font-semibold text-ink sm:text-3xl">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
+        <h1 className="font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{title}</h1>
+        {subtitle && <p className="mt-1.5 max-w-prose text-sm text-muted">{subtitle}</p>}
       </div>
       {action}
     </div>
@@ -102,9 +105,62 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-line bg-card px-6 py-10 text-center">
+    <div className="rounded-2xl border border-dashed border-line bg-card px-6 py-10 text-center">
       <p className="font-medium text-ink">{title}</p>
       {children && <div className="mt-2 text-sm text-muted">{children}</div>}
     </div>
+  );
+}
+
+/** Error shown right under a form field (GOV.UK pattern): says what to do, not just what is wrong. */
+export function FieldError({ id, message }: { id: string; message?: string | null }) {
+  if (!message) return null;
+  return (
+    <p id={id} className="mt-1 text-sm font-medium text-danger">
+      {message}
+    </p>
+  );
+}
+
+/** List of problems at the top of a form when there is more than one. Links jump to each field. */
+export function ErrorSummary({ errors }: { errors: { field: string; message: string }[] }) {
+  if (errors.length < 2) return null;
+  return (
+    <div role="alert" tabIndex={-1} className="rounded-xl border-2 border-danger bg-card p-4" id="error-summary">
+      <p className="font-semibold text-ink">There is a problem</p>
+      <ul className="mt-2 space-y-1 text-sm">
+        {errors.map((e) => (
+          <li key={e.field}>
+            <a href={`#${e.field}`} className="font-medium text-danger underline underline-offset-2">
+              {e.message}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** "My cases › Plot dispute › Complaint" */
+export function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
+  return (
+    <nav aria-label="Breadcrumb" className="no-print mb-3 text-sm text-muted">
+      <ol className="flex flex-wrap items-center gap-1">
+        {items.map((it, i) => (
+          <li key={i} className="flex items-center gap-1">
+            {i > 0 && <span aria-hidden>›</span>}
+            {it.href ? (
+              <a href={it.href} className="max-w-[14rem] truncate rounded hover:text-ink hover:underline">
+                {it.label}
+              </a>
+            ) : (
+              <span aria-current="page" className="max-w-[14rem] truncate text-ink">
+                {it.label}
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }
