@@ -4,8 +4,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
-import { Plus, Trash2 } from "lucide-react";
-import { Badge, Button, Card, ErrorBox, PageHeader, Spinner, Textarea } from "@/components/ui";
+import { Check, Pencil, Plus, Trash2 } from "lucide-react";
+import { Badge, Button, Card, ErrorBox, PageHeader, Textarea } from "@/components/ui";
+import { StagedProgress } from "@/components/Progress";
+import { useToast } from "@/components/Toast";
 import { AiLabel, Disclaimer } from "@/components/ai";
 import { api } from "@/lib/fetcher";
 import type { ConfirmedSummary, SummaryItem } from "@/lib/ai/schemas";
@@ -39,6 +41,7 @@ export default function SummaryReview({ caseId, caseTitle, initial, alreadyConfi
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [showRegen, setShowRegen] = useState(false);
+  const toast = useToast();
 
   const generate = useCallback(async (regenNote?: string) => {
     setLoading(true);
@@ -73,6 +76,7 @@ export default function SummaryReview({ caseId, caseTitle, initial, alreadyConfi
       for (const s of ITEM_SECTIONS) cleaned[s.key] = draft[s.key].filter((i) => i.text.trim());
       cleaned.unclear_or_missing = draft.unclear_or_missing.filter((x) => x.trim());
       await api(`/api/cases/${caseId}/summary`, { method: "PUT", json: { summaryId, edited: cleaned } });
+      toast("Summary confirmed");
       router.push(alreadyConfirmed ? `/cases/${caseId}` : `/cases/${caseId}/stage-form`);
       router.refresh();
     } catch (e) {
@@ -89,13 +93,18 @@ export default function SummaryReview({ caseId, caseTitle, initial, alreadyConfi
   }
 
   const assumedCount = draft ? ITEM_SECTIONS.reduce((n, s) => n + draft[s.key].filter((i) => i.source === "assumed").length, 0) : 0;
+  const toCheck = draft
+    ? ITEM_SECTIONS.flatMap((s) => draft[s.key].map((item, i) => ({ section: s, item, i })).filter((x) => x.item.source === "assumed"))
+    : [];
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <PageHeader title="Check your summary" subtitle={`Step 2 of 3 · ${caseTitle}. This becomes your case record once you confirm it.`} />
 
       {loading && (
-        <Card><Spinner label="Reading your description and writing a summary…" /></Card>
+        <Card>
+          <StagedProgress steps={["Reading your description…", "Picking out facts, people and dates…", "Marking anything that is assumed…", "Writing your summary…"]} every={4000} />
+        </Card>
       )}
       {error && <ErrorBox message={error} onRetry={() => generate()} />}
 
@@ -107,12 +116,39 @@ export default function SummaryReview({ caseId, caseTitle, initial, alreadyConfi
           </div>
           <Disclaimer />
 
+          {toCheck.length > 0 && (
+            <Card className="bg-warn-soft/60 ring-warn/40">
+              <h2 className="font-serif text-lg font-semibold">
+                {toCheck.length === 1 ? "1 thing to check first" : `${toCheck.length} things to check first`}
+              </h2>
+              <p className="mt-1 text-sm text-muted">HakiLens assumed these. Confirm each one, or edit it so it matches what really happened.</p>
+              <ul className="mt-3 space-y-2">
+                {toCheck.map(({ section, item, i }) => (
+                  <li key={`${section.key}-${i}`} className="flex flex-wrap items-start gap-3 rounded-xl bg-card p-3 ring-1 ring-line">
+                    <span className="min-w-0 flex-1 text-sm">
+                      <span className="block text-xs text-muted">{section.title}</span>
+                      {item.text}
+                    </span>
+                    <span className="flex shrink-0 gap-1">
+                      <Button size="sm" variant="secondary" onClick={() => updateItem(section.key, i, { source: "user_said" })}>
+                        <Check className="h-4 w-4" aria-hidden /> Looks right
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => { const el = document.getElementById(`item-${section.key}-${i}`); el?.scrollIntoView({ behavior: "smooth", block: "center" }); el?.focus(); }}>
+                        <Pencil className="h-4 w-4" aria-hidden /> Edit
+                      </Button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+
           {ITEM_SECTIONS.map((s) => (
             <Card key={s.key}>
               <h2 className="font-serif text-lg font-semibold">{s.title}</h2>
               <ul className="mt-3 space-y-2">
                 {draft[s.key].map((item, i) => (
-                  <li key={i} className={clsx("rounded-lg border p-2", item.source === "assumed" ? "border-warn/40 bg-warn-soft" : "border-line")}>
+                  <li key={i} className={clsx("rounded-xl p-2", item.source === "assumed" ? "bg-warn-soft ring-1 ring-warn/40" : "bg-paper/60")}>
                     <div className="mb-1 flex items-center justify-between">
                       <button
                         type="button"
@@ -126,6 +162,7 @@ export default function SummaryReview({ caseId, caseTitle, initial, alreadyConfi
                       </button>
                     </div>
                     <Textarea
+                      id={`item-${s.key}-${i}`}
                       value={item.text}
                       onChange={(e) => updateItem(s.key, i, { text: e.target.value, source: "user_said" })}
                       className="min-h-0 border-0 bg-transparent p-1"
@@ -164,8 +201,9 @@ export default function SummaryReview({ caseId, caseTitle, initial, alreadyConfi
             </Card>
           )}
 
-          <div className="sticky bottom-0 -mx-4 flex flex-wrap justify-end gap-2 border-t border-line bg-paper/95 px-4 py-3 backdrop-blur">
-            <Button type="button" variant="secondary" onClick={() => setShowRegen(true)}>Regenerate</Button>
+          <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t border-line bg-paper/95 px-4 py-3 backdrop-blur">
+            {assumedCount > 0 && <span className="mr-auto text-xs text-warn">{assumedCount} still to check</span>}
+            <Button type="button" variant="ghost" onClick={() => setShowRegen(true)}>Regenerate</Button>
             <Button type="button" onClick={confirm} disabled={saving}>{saving ? "Saving…" : "Confirm summary"}</Button>
           </div>
         </>
