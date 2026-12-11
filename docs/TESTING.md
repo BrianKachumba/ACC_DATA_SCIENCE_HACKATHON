@@ -126,7 +126,7 @@ Log in as `amina.demo@example.com` → **New case**:
 - [ ] KPI cards show numbers; **Overdue** ≥ 1 (Chebet's complaint, red badge).
 - [ ] Default order: overdue first, then urgency, then oldest.
 - [ ] Tabs: *Unassigned* shows Odhiambo; *My cases* shows Kiprono, Njoroge, Nyambura.
-- [ ] Search `Chebet` and filter Urgency = high → results update.
+- [ ] Search `Chebet` and filter Urgency = high → results update. Press `?` on the queue for keyboard shortcuts (j / k, Enter, /).
 - [ ] Open **Odhiambo** → **Assign to me** → **Move to: Under review**.
 - [ ] AI triage tab → **Override** → category *Professional misconduct or negligence*, reason `Testing override` → saved; Activity shows *AI triage overridden … Reason: Testing override*.
 - [ ] Click **Move to: Resolved** → the **Confirm** button stays disabled until you write an outcome note.
@@ -150,7 +150,7 @@ Log in as `amina.demo@example.com` → **New case**:
 ## 5. Automated checks
 
 ```bash
-npm test          # 51 unit tests (rules, workflow, schemas, safety, seed data)
+npm test          # 76 unit tests (rules, workflow, schemas, safety, seed data, chat formatting)
 npm run ai:check  # AI key, models, embeddings, search
 npm run evals     # 42 AI evaluation cases (uses quota: run once before the demo)
 ```
