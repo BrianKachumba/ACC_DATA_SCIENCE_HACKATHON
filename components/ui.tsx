@@ -164,3 +164,6 @@ export function Breadcrumbs({ items }: { items: { label: string; href?: string }
     </nav>
   );
 }
+
+/** Password field with a Show / Hide toggle, so people can check what they typed. */
+export { default as PasswordInput } from "./PasswordInput";
