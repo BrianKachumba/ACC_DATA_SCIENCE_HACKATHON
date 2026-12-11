@@ -4,8 +4,9 @@ import { requirePageRole } from "@/lib/auth/roles";
 import ComplaintFlow from "./ComplaintFlow";
 import ComplaintStatusView from "./ComplaintStatusView";
 
-export default async function ComplaintPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ComplaintPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ submitted?: string }> }) {
   const { id } = await params;
+  const { submitted } = await searchParams;
   const { supabase } = await requirePageRole(["complainant"]);
   const { data: c } = await supabase.from("cases").select("id, title, stage, confirmed_summary_id").eq("id", id).single();
   if (!c) notFound();
@@ -15,7 +16,7 @@ export default async function ComplaintPage({ params }: { params: Promise<{ id: 
 
   if (complaint && complaint.status !== "draft") {
     const { data: events } = await supabase.from("complaint_events").select("id, event_type, payload_json, created_at").eq("complaint_id", complaint.id).order("created_at", { ascending: true });
-    return <ComplaintStatusView complaint={complaint} events={events ?? []} caseId={id} />;
+    return <ComplaintStatusView complaint={complaint} events={events ?? []} caseId={id} caseTitle={c.title} justSubmitted={submitted === "1"} />;
   }
 
   const { data: milestones } = await supabase
