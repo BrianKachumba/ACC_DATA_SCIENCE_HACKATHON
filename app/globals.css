@@ -20,6 +20,47 @@
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
 }
 
+/* Dark mode follows the phone or computer setting. Every colour is a token, so only the
+   tokens change. Steps were checked for contrast (text >= 4.5:1 on its background). */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-ink: #e8ece9;
+    --color-muted: #a3ada8;
+    --color-line: #2f3934;
+    --color-paper: #121614;
+    --color-card: #1a201d;
+    --color-brand: #5cc3a0;
+    --color-brand-dark: #7dd3b4;
+    --color-brand-soft: #183a30;
+    --color-on-brand: #0b1210;
+    --color-accent: #e3a15f;
+    --color-accent-soft: #3a2a18;
+    --color-warn: #e8c15a;
+    --color-warn-soft: #3a3014;
+    --color-danger: #f08a78;
+    --color-danger-soft: #3d1f1a;
+  }
+  /* The printable complaint pack is a paper document: keep it light on screen too. */
+  .print-doc {
+    color-scheme: light;
+    --color-ink: #1c2321;
+    --color-muted: #5b6662;
+    --color-line: #dde3df;
+    --color-paper: #f7f6f2;
+    --color-card: #ffffff;
+    --color-brand: #0f5c4a;
+    --color-brand-soft: #e3efe9;
+    --color-on-brand: #ffffff;
+    --color-accent: #9a5216;
+    --color-accent-soft: #f8ecdf;
+    --color-warn: #8a5a00;
+    --color-warn-soft: #fff4d6;
+    --color-danger: #a23a2a;
+    --color-danger-soft: #fbe7e3;
+  }
+}
+
 body {
   background: var(--color-paper);
   color: var(--color-ink);
