@@ -20,10 +20,11 @@
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
 }
 
-/* Dark mode follows the phone or computer setting. Every colour is a token, so only the
-   tokens change. Steps were checked for contrast (text >= 4.5:1 on its background). */
-@media screen and (prefers-color-scheme: dark) {
-  :root {
+/* Light is the default. Dark mode is switched on with the sun/moon button in the header,
+   which puts class="dark" on <html> (remembered in a cookie). Every colour is a token, so
+   only the tokens change. Steps were checked for contrast (text >= 4.5:1 on its background). */
+@media screen {
+  html.dark {
     color-scheme: dark;
     --color-ink: #e8ece9;
     --color-muted: #a3ada8;
@@ -42,7 +43,7 @@
     --color-danger-soft: #3d1f1a;
   }
   /* The printable complaint pack is a paper document: keep it light on screen too. */
-  .print-doc {
+  html.dark .print-doc {
     color-scheme: light;
     --color-ink: #1c2321;
     --color-muted: #5b6662;

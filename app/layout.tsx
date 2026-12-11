@@ -6,16 +6,15 @@ import { getT } from "@/lib/i18n-server";
 import { LangProvider } from "@/components/LangProvider";
 import LangToggle from "@/components/LangToggle";
 import { ToastProvider } from "@/components/Toast";
+import ThemeToggle from "@/components/ThemeToggle";
+import { THEME_COOKIE } from "@/lib/theme";
+import { cookies } from "next/headers";
 
 export const metadata: Metadata = {
   title: "HakiLens: a second pair of eyes on your case",
   description: "Understand your legal case, ask better questions, and keep a clear record. Legal information, not legal advice.",
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#1a201d" },
-  ],
-};
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   let role: string | null = null;
@@ -31,9 +30,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   }
   const staff = role === "officer" || role === "supervisor";
   const { lang, t } = await getT(profileLang);
+  // Light by default; dark only if the person chose it with the header button.
+  const dark = (await cookies()).get(THEME_COOKIE)?.value === "dark";
 
   return (
-    <html lang={lang}>
+    <html lang={lang} className={dark ? "dark" : undefined}>
       <body className="flex min-h-screen flex-col">
         <a href="#main" className="sr-only z-50 rounded-lg bg-card px-4 py-2 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
         <header className="no-print sticky top-0 z-30 border-b border-line/80 bg-card/90 backdrop-blur">
@@ -45,6 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </span>
             </Link>
             <nav className="flex items-center gap-1 text-sm sm:gap-3">
+              <ThemeToggle dark={dark} />
               {!staff && role !== "admin" && <LangToggle lang={lang} />}
               {role === "complainant" && (
                 <>

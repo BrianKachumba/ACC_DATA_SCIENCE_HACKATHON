@@ -220,6 +220,8 @@ const en = {
   "landing.how.3.text": "Get plain-language explanations with the law they come from, and questions to ask your advocate. If needed, prepare a complaint to the ACC.",
   "landing.how.shotAlt": "The HakiLens case workspace, showing a timeline on the left and an answer with legal sources on the right. Example data.",
   "landing.how.shotCaption": "Example case with made-up details.",
+  "ws.adviceOnTimeline": "Advice already on your timeline",
+  "ws.checksFormIntro": "No advice checks yet. Write down what your advocate advised or decided, save it, then choose \"Analyse this advice\".",
   "common.tryAgain": "Try again",
   "common.loading": "Loading",
 } as const;
@@ -442,6 +444,8 @@ const sw: Record<MessageKey, string> = {
   "landing.how.3.text": "Pata maelezo rahisi pamoja na sheria yanakotoka, na maswali ya kumuuliza wakili wako. Ikihitajika, andaa malalamiko kwa ACC.",
   "landing.how.shotAlt": "Eneo la kazi la kesi la HakiLens, likionyesha mfuatano wa matukio kushoto na jibu lenye vyanzo vya sheria kulia. Data ya mfano.",
   "landing.how.shotCaption": "Kesi ya mfano yenye taarifa za kubuni.",
+  "ws.adviceOnTimeline": "Ushauri ulio tayari kwenye matukio yako",
+  "ws.checksFormIntro": "Bado hakuna ukaguzi wa ushauri. Andika kile wakili wako alishauri au aliamua, kihifadhi, kisha uchague \"Chambua ushauri huu\".",
   "common.tryAgain": "Jaribu tena",
   "common.loading": "Inapakia",
 };
