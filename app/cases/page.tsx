@@ -19,7 +19,7 @@ export default async function CasesPage() {
         title={`${t("cases.hello")}${profile.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""}`}
         subtitle={t("cases.private")}
         action={
-          <Link href="/cases/new" className="rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-dark">
+          <Link href="/cases/new" className="rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-on-brand hover:bg-brand-dark">
             {t("cases.new")}
           </Link>
         }

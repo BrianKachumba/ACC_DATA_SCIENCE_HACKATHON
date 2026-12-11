@@ -127,7 +127,7 @@ export default function Workspace(props: {
         <section className="order-1 min-w-0 lg:order-2">
           <div className="mb-3 flex gap-1 overflow-x-auto rounded-lg bg-card p-1 ring-1 ring-line lg:hidden">
             {(["chat", "add", "process"] as const).map((p) => (
-              <button key={p} onClick={() => setPanel(p)} className={clsx("flex-1 whitespace-nowrap rounded-md px-3 py-1.5 text-sm", panel === p ? "bg-brand text-white" : "text-muted")}>
+              <button key={p} onClick={() => setPanel(p)} className={clsx("flex-1 whitespace-nowrap rounded-md px-3 py-1.5 text-sm", panel === p ? "bg-brand text-on-brand" : "text-muted")}>
                 {p === "chat" ? t("ws.tabAsk") : p === "add" ? t("ws.tabAdd") : t("ws.tabProcess")}
               </button>
             ))}
@@ -286,7 +286,7 @@ function Chat({ caseId, initial, prefill, onPrefillUsed, onSafety }: { caseId: s
         {messages.map((m) => {
           const meta = citationsOf(m);
           return (
-            <div key={m.id} className={clsx("max-w-[90%] rounded-xl px-3 py-2 text-sm", m.role === "user" ? "ml-auto bg-brand text-white" : "bg-paper")}>
+            <div key={m.id} className={clsx("max-w-[90%] rounded-xl px-3 py-2 text-sm", m.role === "user" ? "ml-auto bg-brand text-on-brand" : "bg-paper")}>
               <p className="whitespace-pre-wrap">{m.content}</p>
               {m.role === "assistant" && (
                 <div className="mt-2 space-y-2 border-t border-line pt-2">

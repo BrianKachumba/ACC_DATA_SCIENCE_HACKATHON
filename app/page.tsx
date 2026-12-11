@@ -22,7 +22,7 @@ export default async function Landing() {
             {t("landing.subtitle")}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/signup" className="rounded-lg bg-brand px-5 py-3 font-medium text-white hover:bg-brand-dark">
+            <Link href="/signup" className="rounded-lg bg-brand px-5 py-3 font-medium text-on-brand hover:bg-brand-dark">
               {t("nav.start")}
             </Link>
             <Link href="/login" className="rounded-lg border border-line bg-card px-5 py-3 font-medium hover:bg-paper">

@@ -9,7 +9,8 @@
   --color-brand: #0f5c4a;
   --color-brand-dark: #0a4537;
   --color-brand-soft: #e3efe9;
-  --color-accent: #b5651d;
+  --color-on-brand: #ffffff;
+  --color-accent: #9a5216;
   --color-accent-soft: #f8ecdf;
   --color-warn: #8a5a00;
   --color-warn-soft: #fff4d6;
@@ -29,7 +30,27 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
+  border-radius: 4px;
 }
+
+/* Numbers that line up in tables and counters. */
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Respect people who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.animate-toast-in { animation: toast-in 180ms ease-out; }
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.animate-fade-in { animation: fade-in 200ms ease-out; }
 
 /* Printing (complaint pack): only the document, black on white, A4. */
 @media print {

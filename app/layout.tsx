@@ -5,6 +5,7 @@ import { getSession, homeFor } from "@/lib/auth/roles";
 import { getT } from "@/lib/i18n-server";
 import { LangProvider } from "@/components/LangProvider";
 import LangToggle from "@/components/LangToggle";
+import { ToastProvider } from "@/components/Toast";
 
 export const metadata: Metadata = {
   title: "HakiLens: a second pair of eyes on your case",
@@ -30,10 +31,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={lang}>
       <body className="flex min-h-screen flex-col">
-        <header className="no-print border-b border-line bg-card">
+        <a href="#main" className="sr-only z-50 rounded-lg bg-card px-4 py-2 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
+        <header className="no-print sticky top-0 z-30 border-b border-line/80 bg-card/90 backdrop-blur">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
             <Link href={role ? homeFor(role as never) : "/"} className="flex items-center gap-2">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand font-serif text-lg font-bold text-white">H</span>
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand font-serif text-lg font-bold text-on-brand">H</span>
               <span className="font-serif text-lg font-semibold">
                 HakiLens{staff && <span className="ml-1 text-sm font-normal text-muted">ACC</span>}
               </span>
@@ -42,31 +44,33 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               {!staff && role !== "admin" && <LangToggle lang={lang} />}
               {role === "complainant" && (
                 <>
-                  <Link className="rounded-md px-2 py-1 hover:bg-paper" href="/cases">{t("nav.myCases")}</Link>
-                  <Link className="rounded-md px-2 py-1 hover:bg-paper" href="/settings">{t("nav.settings")}</Link>
+                  <Link className="rounded-md px-2.5 py-2 hover:bg-paper" href="/cases">{t("nav.myCases")}</Link>
+                  <Link className="rounded-md px-2.5 py-2 hover:bg-paper" href="/settings">{t("nav.settings")}</Link>
                 </>
               )}
               {staff && (
                 <>
-                  <Link className="rounded-md px-2 py-1 hover:bg-paper" href="/acc">Queue</Link>
-                  {role === "supervisor" && <Link className="rounded-md px-2 py-1 hover:bg-paper" href="/acc/analytics">Analytics</Link>}
+                  <Link className="rounded-md px-2.5 py-2 hover:bg-paper" href="/acc">Queue</Link>
+                  {role === "supervisor" && <Link className="rounded-md px-2.5 py-2 hover:bg-paper" href="/acc/analytics">Analytics</Link>}
                 </>
               )}
-              {role === "admin" && <Link className="rounded-md px-2 py-1 hover:bg-paper" href="/admin">Admin</Link>}
+              {role === "admin" && <Link className="rounded-md px-2.5 py-2 hover:bg-paper" href="/admin">Admin</Link>}
               {role ? (
                 <form action="/auth/signout" method="post">
-                  <button className="rounded-md px-2 py-1 text-muted hover:bg-paper" title={name ?? undefined}>{t("nav.logout")}</button>
+                  <button className="rounded-md px-2.5 py-2 text-muted hover:bg-paper" title={name ?? undefined}>{t("nav.logout")}</button>
                 </form>
               ) : (
                 <>
-                  <Link className="rounded-md px-2 py-1 hover:bg-paper" href="/login">{t("nav.login")}</Link>
-                  <Link className="rounded-lg bg-brand px-3 py-1.5 font-medium text-white hover:bg-brand-dark" href="/signup">{t("nav.start")}</Link>
+                  <Link className="rounded-md px-2.5 py-2 hover:bg-paper" href="/login">{t("nav.login")}</Link>
+                  <Link className="rounded-lg bg-brand px-3 py-1.5 font-medium text-on-brand hover:bg-brand-dark" href="/signup">{t("nav.start")}</Link>
                 </>
               )}
             </nav>
           </div>
         </header>
-        <main className="print-main mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-10"><LangProvider lang={lang}>{children}</LangProvider></main>
+        <main id="main" className="print-main mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-10">
+          <LangProvider lang={lang}><ToastProvider>{children}</ToastProvider></LangProvider>
+        </main>
         <footer className="no-print border-t border-line bg-card">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted">
             <p>{t("footer.notAdvice")}</p>
