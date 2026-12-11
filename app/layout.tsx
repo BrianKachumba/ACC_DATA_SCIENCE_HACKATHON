@@ -11,7 +11,11 @@ export const metadata: Metadata = {
   title: "HakiLens: a second pair of eyes on your case",
   description: "Understand your legal case, ask better questions, and keep a clear record. Legal information, not legal advice.",
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0f5c4a" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#1a201d" },
+  ],
+};
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   let role: string | null = null;

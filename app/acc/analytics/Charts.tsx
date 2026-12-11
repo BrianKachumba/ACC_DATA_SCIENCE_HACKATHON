@@ -35,19 +35,19 @@ function ChartCard({ s }: { s: Set }) {
         <ResponsiveContainer width="100%" height={height}>
           {s.horizontal ? (
             <BarChart data={s.data} layout="vertical" margin={{ left: 8, right: 16 }}>
-              <CartesianGrid horizontal={false} stroke="#e8ece9" />
-              <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: "#5b6662" }} axisLine={false} tickLine={false} />
-              <YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 11, fill: "#1c2321" }} axisLine={false} tickLine={false} />
-              <Tooltip cursor={{ fill: "#f2f4f2" }} contentStyle={{ fontSize: 12, borderRadius: 8 }} />
-              <Bar dataKey="value" name="Complaints" fill="#0f5c4a" radius={[0, 4, 4, 0]} barSize={16} />
+              <CartesianGrid horizontal={false} stroke="var(--color-line)" />
+              <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: "var(--color-muted)" }} axisLine={false} tickLine={false} />
+              <YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 11, fill: "var(--color-ink)" }} axisLine={false} tickLine={false} />
+              <Tooltip cursor={{ fill: "var(--color-paper)" }} contentStyle={{ fontSize: 12, borderRadius: 8, background: "var(--color-card)", border: "1px solid var(--color-line)", color: "var(--color-ink)" }} />
+              <Bar dataKey="value" name="Complaints" fill="var(--color-brand)" radius={[0, 4, 4, 0]} barSize={16} />
             </BarChart>
           ) : (
             <BarChart data={s.data} margin={{ top: 8 }}>
-              <CartesianGrid vertical={false} stroke="#e8ece9" />
-              <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#5b6662" }} axisLine={false} tickLine={false} />
-              <YAxis allowDecimals={false} width={28} tick={{ fontSize: 11, fill: "#5b6662" }} axisLine={false} tickLine={false} />
-              <Tooltip cursor={{ fill: "#f2f4f2" }} contentStyle={{ fontSize: 12, borderRadius: 8 }} />
-              <Bar dataKey="value" name="Complaints" fill="#0f5c4a" radius={[4, 4, 0, 0]} maxBarSize={36} />
+              <CartesianGrid vertical={false} stroke="var(--color-line)" />
+              <XAxis dataKey="name" tick={{ fontSize: 11, fill: "var(--color-muted)" }} axisLine={false} tickLine={false} />
+              <YAxis allowDecimals={false} width={28} tick={{ fontSize: 11, fill: "var(--color-muted)" }} axisLine={false} tickLine={false} />
+              <Tooltip cursor={{ fill: "var(--color-paper)" }} contentStyle={{ fontSize: 12, borderRadius: 8, background: "var(--color-card)", border: "1px solid var(--color-line)", color: "var(--color-ink)" }} />
+              <Bar dataKey="value" name="Complaints" fill="var(--color-brand)" radius={[4, 4, 0, 0]} maxBarSize={36} />
             </BarChart>
           )}
         </ResponsiveContainer>
