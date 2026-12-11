@@ -2,7 +2,8 @@
 // Default sort: overdue first, then urgency, then oldest.
 import Link from "next/link";
 import { requirePageRole } from "@/lib/auth/roles";
-import { Badge, Card, PageHeader } from "@/components/ui";
+import { Card, PageHeader } from "@/components/ui";
+import QueueTable, { type QueueRow } from "./QueueTable";
 import { COMPLAINT_CATEGORIES, isOverdue } from "@/lib/config/acc";
 import { COMPLAINT_STATUSES, STATUS_LABELS, type ComplaintStatus } from "@/lib/workflow/status";
 import { KENYA_COUNTIES } from "@/lib/config/stages";
@@ -42,11 +43,11 @@ export default async function AccDashboard({ searchParams }: { searchParams: Pro
   const today = new Date();
   const monthStart = today.toISOString().slice(0, 7);
   const kpis = [
-    { label: "New (unassigned)", value: rows.filter((r) => !r.assigned_officer_id && r.status === "submitted").length },
-    { label: "In review", value: rows.filter((r) => r.status === "under_review").length },
-    { label: "Awaiting information", value: rows.filter((r) => r.status === "info_requested").length },
-    { label: "Overdue", value: rows.filter((r) => isOverdue(r, today)).length, tone: "danger" },
-    { label: "Resolved this month", value: rows.filter((r) => r.status === "resolved" && r.submitted_at.slice(0, 7) === monthStart).length },
+    { label: "New (unassigned)", value: rows.filter((r) => !r.assigned_officer_id && r.status === "submitted").length, href: "/acc?tab=unassigned&status=submitted" },
+    { label: "In review", value: rows.filter((r) => r.status === "under_review").length, href: "/acc?status=under_review" },
+    { label: "Awaiting information", value: rows.filter((r) => r.status === "info_requested").length, href: "/acc?status=info_requested" },
+    { label: "Overdue", value: rows.filter((r) => isOverdue(r, today)).length, tone: "danger", href: "/acc?sort=due" },
+    { label: "Resolved this month", value: rows.filter((r) => r.status === "resolved" && r.submitted_at.slice(0, 7) === monthStart).length, href: "/acc?status=resolved" },
   ];
 
   const tab = sp.tab ?? "all";
@@ -85,97 +86,92 @@ export default async function AccDashboard({ searchParams }: { searchParams: Pro
     return `/acc?${p.toString()}`;
   };
 
+  const tableRows: QueueRow[] = list.map((r) => {
+    const t = latestTriage.get(r.id);
+    return {
+      id: r.id,
+      reference: r.reference_number,
+      category: r.category ?? t?.suggested_category ?? "—",
+      categoryIsAi: !r.category && !!t,
+      submitted: new Date(r.submitted_at).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" }),
+      urgency: t?.urgency ?? null,
+      completeness: t ? t.completeness_score : null,
+      status: STATUS_LABELS[r.status],
+      officer: r.assigned_officer_id ? (staffName.get(r.assigned_officer_id) ?? "Staff") : null,
+      due: r.due_date,
+      overdue: isOverdue(r, today),
+    };
+  });
+  const moreFilters = !!(sp.category || sp.county || sp.from || sp.to);
+  const ctl = "min-h-10 rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink";
+
   return (
     <div className="space-y-6">
       <PageHeader title="Complaints queue" subtitle="Complaints arrive structured, with a timeline and an AI triage suggestion for human review." />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {kpis.map((k) => (
-          <Card key={k.label} className="p-4">
+          <Link key={k.label} href={k.href} className="rounded-2xl bg-card p-4 ring-1 ring-line/80 transition hover:ring-brand/50">
             <p className="text-xs text-muted">{k.label}</p>
-            <p className={`mt-1 text-3xl font-semibold ${k.tone === "danger" && k.value > 0 ? "text-danger" : ""}`}>{k.value}</p>
-          </Card>
+            <p className={`mt-1 text-3xl font-semibold tabular ${k.tone === "danger" && k.value > 0 ? "text-danger" : ""}`}>{k.value}</p>
+          </Link>
         ))}
       </div>
 
-      <Card className="space-y-4 p-4">
-        <div className="flex flex-wrap items-center gap-2">
+      <Card className="space-y-4 p-4 sm:p-5">
+        <div role="tablist" aria-label="Queue" className="flex gap-6 border-b border-line">
           {[["all", "All"], ["unassigned", "Unassigned"], ["mine", "My cases"]].map(([k, l]) => (
-            <Link key={k} href={qs({ tab: k })} className={`rounded-md px-3 py-1.5 text-sm ${tab === k ? "bg-brand text-on-brand" : "bg-paper text-muted hover:text-ink"}`}>{l}</Link>
+            <Link
+              key={k}
+              href={qs({ tab: k })}
+              role="tab"
+              aria-selected={tab === k}
+              className={`-mb-px border-b-2 px-1 pb-2.5 text-sm ${tab === k ? "border-brand font-semibold text-ink" : "border-transparent text-muted hover:text-ink"}`}
+            >
+              {l}
+            </Link>
           ))}
         </div>
-        <form className="grid gap-2 sm:grid-cols-4 lg:grid-cols-8" action="/acc">
+        <form className="space-y-2" action="/acc">
           <input type="hidden" name="tab" value={tab} />
-          <input name="q" defaultValue={sp.q} placeholder="Reference or name" className="rounded-lg border border-line px-3 py-2 text-sm sm:col-span-2" />
-          <select name="status" defaultValue={sp.status ?? ""} className="rounded-lg border border-line px-2 py-2 text-sm">
-            <option value="">Any status</option>
-            {COMPLAINT_STATUSES.filter((s) => s !== "draft").map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
-          </select>
-          <select name="category" defaultValue={sp.category ?? ""} className="rounded-lg border border-line px-2 py-2 text-sm">
-            <option value="">Any category</option>
-            {COMPLAINT_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-          </select>
-          <select name="urgency" defaultValue={sp.urgency ?? ""} className="rounded-lg border border-line px-2 py-2 text-sm">
-            <option value="">Any urgency</option>
-            <option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option>
-          </select>
-          <select name="county" defaultValue={sp.county ?? ""} className="rounded-lg border border-line px-2 py-2 text-sm">
-            <option value="">Any county</option>
-            {KENYA_COUNTIES.map((c) => <option key={c}>{c}</option>)}
-          </select>
-          <input type="date" name="from" defaultValue={sp.from} aria-label="Submitted from" className="rounded-lg border border-line px-2 py-2 text-sm" />
-          <input type="date" name="to" defaultValue={sp.to} aria-label="Submitted to" className="rounded-lg border border-line px-2 py-2 text-sm" />
-          <select name="sort" defaultValue={sort} className="rounded-lg border border-line px-2 py-2 text-sm">
-            <option value="default">Overdue, urgency, oldest</option>
-            <option value="submitted">Newest first</option>
-            <option value="due">Due date</option>
-            <option value="completeness">Least complete</option>
-            <option value="reference">Reference</option>
-          </select>
-          <button className="rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand">Apply</button>
-          <Link href="/acc" className="px-2 py-2 text-sm text-muted underline">Clear</Link>
+          <div className="flex flex-wrap gap-2">
+            <input name="q" defaultValue={sp.q} placeholder="Search reference or name  ( / )" aria-label="Search by reference or name" className={`${ctl} min-w-56 flex-1`} />
+            <select name="status" defaultValue={sp.status ?? ""} aria-label="Status" className={ctl}>
+              <option value="">Any status</option>
+              {COMPLAINT_STATUSES.filter((s) => s !== "draft").map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
+            </select>
+            <select name="urgency" defaultValue={sp.urgency ?? ""} aria-label="Urgency" className={ctl}>
+              <option value="">Any urgency</option>
+              <option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option>
+            </select>
+            <select name="sort" defaultValue={sort} aria-label="Sort" className={ctl}>
+              <option value="default">Sort: overdue, urgency, oldest</option>
+              <option value="submitted">Sort: newest first</option>
+              <option value="due">Sort: due date</option>
+              <option value="completeness">Sort: least complete</option>
+              <option value="reference">Sort: reference</option>
+            </select>
+            <button className="min-h-10 rounded-lg bg-brand px-4 text-sm font-medium text-on-brand hover:bg-brand-dark">Apply</button>
+            <Link href="/acc" className="inline-flex min-h-10 items-center px-2 text-sm text-muted underline">Clear</Link>
+          </div>
+          <details open={moreFilters} className="text-sm">
+            <summary className="cursor-pointer text-muted hover:text-ink">More filters</summary>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <select name="category" defaultValue={sp.category ?? ""} aria-label="Category" className={ctl}>
+                <option value="">Any category</option>
+                {COMPLAINT_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+              </select>
+              <select name="county" defaultValue={sp.county ?? ""} aria-label="County" className={ctl}>
+                <option value="">Any county</option>
+                {KENYA_COUNTIES.map((c) => <option key={c}>{c}</option>)}
+              </select>
+              <label className="flex items-center gap-2 text-muted">From <input type="date" name="from" defaultValue={sp.from} className={ctl} /></label>
+              <label className="flex items-center gap-2 text-muted">To <input type="date" name="to" defaultValue={sp.to} className={ctl} /></label>
+            </div>
+          </details>
         </form>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-left text-sm">
-            <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
-              <tr>
-                <th className="py-2 pr-3">Reference</th>
-                <th className="py-2 pr-3">Category</th>
-                <th className="py-2 pr-3">Submitted</th>
-                <th className="py-2 pr-3">Urgency</th>
-                <th className="py-2 pr-3">Complete</th>
-                <th className="py-2 pr-3">Status</th>
-                <th className="py-2 pr-3">Officer</th>
-                <th className="py-2 pr-3">Due</th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.length === 0 && (
-                <tr><td colSpan={8} className="py-8 text-center text-muted">No complaints match.</td></tr>
-              )}
-              {list.map((r) => {
-                const t = latestTriage.get(r.id);
-                const overdue = isOverdue(r, today);
-                return (
-                  <tr key={r.id} className="border-b border-line/70 hover:bg-paper">
-                    <td className="py-2 pr-3 font-mono"><Link href={`/acc/complaints/${r.id}`} className="text-brand underline">{r.reference_number}</Link></td>
-                    <td className="py-2 pr-3">
-                      {r.category ?? t?.suggested_category ?? "—"}
-                      {!r.category && t && <span className="ml-1 text-xs text-accent">(AI)</span>}
-                    </td>
-                    <td className="py-2 pr-3">{new Date(r.submitted_at).toLocaleDateString("en-KE")}</td>
-                    <td className="py-2 pr-3">{t ? <Badge tone={t.urgency === "high" ? "danger" : t.urgency === "medium" ? "warn" : "neutral"}>{t.urgency}</Badge> : <span className="text-xs text-muted">pending</span>}</td>
-                    <td className="py-2 pr-3">{t ? `${t.completeness_score}%` : "—"}</td>
-                    <td className="py-2 pr-3">{STATUS_LABELS[r.status]}</td>
-                    <td className="py-2 pr-3">{r.assigned_officer_id ? staffName.get(r.assigned_officer_id) : <span className="text-muted">Unassigned</span>}</td>
-                    <td className="py-2 pr-3">{r.due_date ?? "—"} {overdue && <Badge tone="danger">Overdue</Badge>}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <QueueTable rows={tableRows} />
       </Card>
     </div>
   );
