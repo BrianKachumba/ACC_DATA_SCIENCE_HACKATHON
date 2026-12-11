@@ -109,3 +109,44 @@ export function SafetyNotice({ onContinue }: { onContinue?: () => void }) {
     </div>
   );
 }
+
+/** Compact citations under a chat answer: small chips; tapping one opens the exact text. */
+export function CitationChips({ items }: { items: CitationView[] }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const t = useT();
+  if (!items?.length) return <p className="text-xs text-muted">{t("ai.noSource")}</p>;
+  const active = items.find((c) => c.source_id === open);
+  return (
+    <div>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-xs text-muted">{t("ai.sources")}</span>
+        {items.map((c) => (
+          <button
+            key={c.source_id}
+            type="button"
+            onClick={() => setOpen(open === c.source_id ? null : c.source_id)}
+            aria-expanded={open === c.source_id}
+            title={`${c.document_title}, ${c.section_label}`}
+            className={
+              "max-w-[16rem] truncate rounded-full px-2.5 py-1 text-xs ring-1 transition " +
+              (open === c.source_id ? "bg-brand-soft text-brand ring-brand/40" : "bg-card text-ink ring-line hover:ring-brand/50")
+            }
+          >
+            {c.section_label} · {c.document_title}
+          </button>
+        ))}
+      </div>
+      {active && (
+        <blockquote className="animate-fade-in mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-lg border-l-4 border-brand bg-brand-soft/50 px-3 py-2 text-xs text-ink">
+          <span className="mb-1 block font-semibold">{active.document_title}, {active.section_label}</span>
+          {active.excerpt}
+          {active.source_url && (
+            <a href={active.source_url} target="_blank" rel="noreferrer" className="mt-2 block text-brand underline">
+              Open the original source
+            </a>
+          )}
+        </blockquote>
+      )}
+    </div>
+  );
+}
