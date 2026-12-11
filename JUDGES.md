@@ -2,7 +2,7 @@
 
 Thank you for testing HakiLens. Everything below runs on the live site. There is nothing to install.
 
-**Live site:** https://YOUR-LIVE-URL.vercel.app
+**Live site:** [https://YOUR-LIVE-URL.vercel.app](https://acc-data-science-hackathon.vercel.app/)
 **Password for every demo account:** `HakiLens-Demo-2026`
 
 All people, advocates and cases are **fictional**. Demo LSK numbers start with `DEMO/`.
