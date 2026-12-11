@@ -4,7 +4,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
-import { Badge, Button, Card, ErrorBox, Input, Label, PageHeader, Select, Spinner, Textarea } from "@/components/ui";
+import clsx from "clsx";
+import { Badge, Breadcrumbs, Button, Card, ErrorBox, Input, Label, PageHeader, Select, Textarea } from "@/components/ui";
+import { StagedProgress } from "@/components/Progress";
+import { useToast } from "@/components/Toast";
 import { AiLabel, ConfidenceBadge, Disclaimer, MissingFacts } from "@/components/ai";
 import { COMPLAINT_CATEGORIES, ACC_CONFIG } from "@/lib/config/acc";
 import type { ComplaintPack } from "@/lib/ai/schemas";
@@ -24,6 +27,7 @@ export default function ComplaintFlow({ caseId, caseTitle, stage, milestones, dr
   const [truth, setTruth] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
 
   async function draftPack() {
     setLoading(true);
@@ -49,6 +53,7 @@ export default function ComplaintFlow({ caseId, caseTitle, stage, milestones, dr
     setError(null);
     try {
       await api(`/api/cases/${caseId}/complaint/draft`, { method: "PATCH", json: { complaint_id: complaintId, pack, shared_milestone_ids: shared } });
+      toast("Draft saved");
       window.open(`/cases/${caseId}/complaint/print`, "_blank");
     } catch (e) {
       setError((e as Error).message);
@@ -57,7 +62,7 @@ export default function ComplaintFlow({ caseId, caseTitle, stage, milestones, dr
 
   async function submit() {
     if (!pack || !complaintId) return;
-    if (!truth) return setError("Please confirm the truth declaration.");
+    if (!truth) return setError("Tick the declaration to confirm the information is true, then submit.");
     setLoading(true);
     setError(null);
     try {
@@ -68,6 +73,7 @@ export default function ComplaintFlow({ caseId, caseTitle, stage, milestones, dr
         documents_list: pack.documents_list.filter((x) => x.trim()),
       };
       await api("/api/complaints", { method: "POST", json: { complaint_id: complaintId, pack: cleaned, shared_milestone_ids: shared, truth_declaration: true } });
+      router.replace(`/cases/${caseId}/complaint?submitted=1`);
       router.refresh();
     } catch (e) {
       setError((e as Error).message);
@@ -79,7 +85,18 @@ export default function ComplaintFlow({ caseId, caseTitle, stage, milestones, dr
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
+      <Breadcrumbs items={[{ label: "My cases", href: "/cases" }, { label: caseTitle, href: `/cases/${caseId}` }, { label: "Complaint" }]} />
       <PageHeader title="Prepare a complaint to the ACC" subtitle={caseTitle} />
+      <ol className="flex gap-2 text-xs" aria-label="Steps">
+        {["Before you start", "Choose what to share", "Review and submit"].map((label, i) => (
+          <li key={label} aria-current={step === i + 1 ? "step" : undefined} className="flex-1">
+            <span className={clsx("block h-1.5 rounded-full", step >= i + 1 ? "bg-brand" : "bg-line")} />
+            <span className={clsx("mt-1.5 block", step === i + 1 ? "font-semibold text-ink" : "text-muted")}>
+              <span className="tabular">{i + 1}.</span> {label}
+            </span>
+          </li>
+        ))}
+      </ol>
 
       {step === 1 && (
         <Card className="space-y-3 text-sm">
@@ -112,8 +129,8 @@ export default function ComplaintFlow({ caseId, caseTitle, stage, milestones, dr
             <ul className="space-y-2">
               {milestones.map((m) => (
                 <li key={m.id}>
-                  <label className="flex items-start gap-3 rounded-lg border border-line p-3 text-sm">
-                    <input type="checkbox" className="mt-1" checked={shared.includes(m.id)} onChange={(e) => setShared(e.target.checked ? [...shared, m.id] : shared.filter((x) => x !== m.id))} />
+                  <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-card p-3 text-sm ring-1 ring-line hover:ring-brand/50">
+                    <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-brand" checked={shared.includes(m.id)} onChange={(e) => setShared(e.target.checked ? [...shared, m.id] : shared.filter((x) => x !== m.id))} />
                     <span>
                       <span className="text-xs text-muted">{m.occurred_on} · {m.kind.replace("_", " ")}</span>
                       <span className="block">{m.raw_text}</span>
@@ -125,10 +142,16 @@ export default function ComplaintFlow({ caseId, caseTitle, stage, milestones, dr
           )}
           {error && <ErrorBox message={error} onRetry={draftPack} />}
           <div className="flex justify-between">
-            <Button variant="secondary" onClick={() => setStep(1)}>Back</Button>
+            <Button variant="ghost" onClick={() => setStep(1)}>← Back</Button>
             <Button onClick={draftPack} disabled={loading}>{loading ? "Drafting…" : `Draft my complaint (${shared.length} shared)`}</Button>
           </div>
-          {loading && <Spinner label="Writing a facts-only draft from your confirmed case…" />}
+          {loading && (
+            <StagedProgress
+              className="rounded-xl bg-paper p-4"
+              steps={["Reading your confirmed case…", "Putting the shared entries in date order…", "Writing a facts-only draft…", "Checking the wording is neutral…"]}
+              every={5000}
+            />
+          )}
         </Card>
       )}
 
@@ -189,19 +212,20 @@ export default function ComplaintFlow({ caseId, caseTitle, stage, milestones, dr
             </Card>
           )}
 
-          <Card className="space-y-3">
-            <label className="flex items-start gap-2 text-sm">
-              <input type="checkbox" className="mt-1" checked={truth} onChange={(e) => setTruth(e.target.checked)} />
+          <Card className="space-y-4">
+            <h2 className="font-serif text-lg font-semibold">Declaration</h2>
+            <label className="flex items-start gap-3 rounded-lg bg-paper p-3 text-sm ring-1 ring-line">
+              <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-brand" checked={truth} onChange={(e) => setTruth(e.target.checked)} />
               I declare that the information in this complaint is true to the best of my knowledge. I understand ACC staff will see this
               complaint and the {shared.length} timeline entr{shared.length === 1 ? "y" : "ies"} I chose to share.
             </label>
             {error && <ErrorBox message={error} />}
-            <div className="flex flex-wrap justify-between gap-2">
-              <div className="flex flex-wrap gap-2">
-                <Button variant="secondary" onClick={() => setStep(2)}>Change what I share</Button>
-                <Button variant="secondary" onClick={saveAndPrint}>Save draft and print</Button>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-1">
+                <Button variant="ghost" onClick={() => setStep(2)}>Change what I share</Button>
+                <Button variant="ghost" onClick={saveAndPrint}>Save draft and print</Button>
               </div>
-              <Button onClick={submit} disabled={loading || !truth}>{loading ? "Submitting…" : "Submit complaint"}</Button>
+              <Button size="lg" onClick={submit} disabled={loading}>{loading ? "Submitting…" : "Submit complaint"}</Button>
             </div>
           </Card>
         </>
