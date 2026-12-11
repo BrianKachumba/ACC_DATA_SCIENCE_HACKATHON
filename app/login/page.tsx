@@ -4,7 +4,7 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/db/browser";
-import { Button, Card, ErrorBox, Input, Label } from "@/components/ui";
+import { Button, Card, ErrorBox, Input, Label, PasswordInput } from "@/components/ui";
 
 function LoginForm() {
   const params = useSearchParams();
@@ -22,8 +22,8 @@ function LoginForm() {
     if (error) {
       return setError(
         error.message.includes("Email not confirmed")
-          ? "Please verify your email first. Check your inbox for the link."
-          : "Email or password is incorrect.",
+          ? "Verify your email first. Open the link we sent to your inbox, then log in."
+          : "The email or password is not right. Check them and try again.",
       );
     }
     const next = params.get("next");
@@ -31,8 +31,9 @@ function LoginForm() {
   }
 
   return (
-    <Card className="mx-auto max-w-md">
+    <Card className="mx-auto mt-4 max-w-md sm:mt-10">
       <h1 className="font-serif text-2xl font-semibold">Log in</h1>
+      <p className="mt-1 text-sm text-muted">Welcome back. Your cases are private to you.</p>
       <form onSubmit={submit} className="mt-5 space-y-4">
         <div>
           <Label htmlFor="email">Email</Label>
@@ -40,7 +41,7 @@ function LoginForm() {
         </div>
         <div>
           <Label htmlFor="password">Password</Label>
-          <Input id="password" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <PasswordInput id="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
         {error && <ErrorBox message={error} />}
         <Button type="submit" className="w-full" disabled={loading}>

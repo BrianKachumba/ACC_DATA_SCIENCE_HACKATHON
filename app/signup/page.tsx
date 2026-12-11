@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/db/browser";
-import { Button, Card, ErrorBox, Input, Label, Select } from "@/components/ui";
+import { Button, Card, ErrorBox, ErrorSummary, FieldError, Input, Label, PasswordInput, Select } from "@/components/ui";
 import { CONSENT_VERSION } from "@/lib/consent";
 
 export default function SignupPage() {
@@ -12,12 +12,22 @@ export default function SignupPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [errs, setErrs] = useState<Record<string, string>>({});
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (form.password.length < 10) return setError("Please use a password of at least 10 characters.");
-    if (!consent) return setError("Please read and accept the privacy policy and the not-legal-advice statement.");
+    const v: Record<string, string> = {};
+    if (!form.full_name.trim()) v.full_name = "Enter your full name";
+    if (!/^\S+@\S+\.\S+$/.test(form.email)) v.email = "Enter an email address like name@example.com";
+    if (form.password.length < 10) v.password = "Use a password of at least 10 characters";
+    if (!consent) v.consent = "Tick the box to confirm you have read the privacy policy and understand this is not legal advice";
+    setErrs(v);
+    const first = Object.keys(v)[0];
+    if (first) {
+      document.getElementById(first)?.focus();
+      return;
+    }
     setLoading(true);
     const supabase = createClient();
     const { error } = await supabase.auth.signUp({
@@ -50,21 +60,25 @@ export default function SignupPage() {
   }
 
   return (
-    <Card className="mx-auto max-w-md">
+    <Card className="mx-auto mt-4 max-w-md sm:mt-10">
       <h1 className="font-serif text-2xl font-semibold">Create your account</h1>
       <p className="mt-1 text-sm text-muted">Your case stays private to you unless you choose to file a complaint.</p>
-      <form onSubmit={submit} className="mt-5 space-y-4">
+      <form onSubmit={submit} noValidate className="mt-5 space-y-4">
+        <ErrorSummary errors={Object.entries(errs).filter(([, m]) => m).map(([field, message]) => ({ field, message }))} />
         <div>
           <Label htmlFor="full_name">Full name</Label>
-          <Input id="full_name" required value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
+          <FieldError id="full_name_err" message={errs.full_name} />
+          <Input id="full_name" aria-invalid={!!errs.full_name} aria-describedby={errs.full_name ? "full_name_err" : undefined} required value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
         </div>
         <div>
           <Label htmlFor="email">Email</Label>
-          <Input id="email" type="email" required autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <FieldError id="email_err" message={errs.email} />
+          <Input id="email" aria-invalid={!!errs.email} aria-describedby={errs.email ? "email_err" : undefined} type="email" required autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
         </div>
         <div>
           <Label htmlFor="password" hint="At least 10 characters.">Password</Label>
-          <Input id="password" type="password" required minLength={10} autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+          <FieldError id="password_err" message={errs.password} />
+          <PasswordInput id="password" aria-invalid={!!errs.password} aria-describedby={errs.password ? "password_err" : undefined} required minLength={10} autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
         </div>
         <div>
           <Label htmlFor="phone" hint="Optional.">Phone</Label>
@@ -77,8 +91,9 @@ export default function SignupPage() {
             <option value="sw">Kiswahili</option>
           </Select>
         </div>
-        <label className="flex items-start gap-2 rounded-lg bg-paper p-3 text-sm">
-          <input type="checkbox" className="mt-1" checked={consent} onChange={(e) => setConsent(e.target.checked)} required />
+        <FieldError id="consent_err" message={errs.consent} />
+        <label className={"flex items-start gap-3 rounded-lg bg-paper p-3 text-sm ring-1 " + (errs.consent ? "ring-danger" : "ring-line")}>
+          <input type="checkbox" id="consent" className="mt-0.5 h-4 w-4 shrink-0 accent-brand" checked={consent} onChange={(e) => setConsent(e.target.checked)} aria-describedby={errs.consent ? "consent_err" : undefined} />
           <span>
             I have read the <Link href="/privacy" target="_blank" className="text-brand underline">privacy policy</Link>. I understand
             HakiLens gives <strong>legal information, not legal advice</strong>, does not replace an advocate, and that my case text is
