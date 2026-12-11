@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { Check, Pencil, Plus, Trash2 } from "lucide-react";
-import { Badge, Button, Card, ErrorBox, PageHeader, Textarea } from "@/components/ui";
+import { Badge, Breadcrumbs, Button, Card, ErrorBox, PageHeader, Textarea } from "@/components/ui";
 import { StagedProgress } from "@/components/Progress";
 import { useToast } from "@/components/Toast";
 import { AiLabel, Disclaimer } from "@/components/ai";
@@ -99,6 +99,7 @@ export default function SummaryReview({ caseId, caseTitle, initial, alreadyConfi
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
+      <Breadcrumbs items={[{ label: "My cases", href: "/cases" }, { label: caseTitle, href: alreadyConfirmed ? `/cases/${caseId}` : undefined }, { label: "Summary" }]} />
       <PageHeader title="Check your summary" subtitle={`Step 2 of 3 · ${caseTitle}. This becomes your case record once you confirm it.`} />
 
       {loading && (
