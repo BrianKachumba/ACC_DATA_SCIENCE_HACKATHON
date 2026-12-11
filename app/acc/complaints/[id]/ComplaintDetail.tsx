@@ -3,7 +3,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
-import { Badge, Button, Card, ErrorBox, Label, Select, Spinner, Textarea } from "@/components/ui";
+import { Badge, Breadcrumbs, Button, Card, ErrorBox, Label, Select, Spinner, Textarea } from "@/components/ui";
+import { useToast } from "@/components/Toast";
 import { Citations, type CitationView } from "@/components/ai";
 import { COMPLAINT_CATEGORIES, isOverdue } from "@/lib/config/acc";
 import { STATUS_LABELS, allowedNextStatuses, type ComplaintStatus } from "@/lib/workflow/status";
@@ -60,6 +61,7 @@ export default function ComplaintDetail(props: {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Overview");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const name = (id: string | null) => props.staff.find((s) => s.id === id)?.full_name ?? (id ? "Complainant" : "System");
   const pack = c.structured_json;
 
@@ -68,6 +70,7 @@ export default function ComplaintDetail(props: {
     setError(null);
     try {
       await fn();
+      toast("Updated");
       router.refresh();
     } catch (e) {
       setError((e as Error).message);
@@ -82,10 +85,11 @@ export default function ComplaintDetail(props: {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <Link href="/acc" className="text-sm text-brand">← Queue</Link>
-        <Link href={`/acc/complaints/${c.id}/print`} className="text-sm text-brand underline">Print complaint pack</Link>
+        <Breadcrumbs items={[{ label: "Queue", href: "/acc" }, { label: c.reference_number }]} />
+        <Link href={`/acc/complaints/${c.id}/print`} className="mb-3 text-sm text-brand underline">Print complaint pack</Link>
       </div>
-      <Card className="flex flex-wrap items-center gap-x-6 gap-y-2">
+      {/* Stays at the top while scrolling, so the reference and main actions are always in reach. */}
+      <Card className="sticky top-16 z-20 flex flex-wrap items-center gap-x-6 gap-y-2 shadow-sm">
         <div>
           <p className="text-xs text-muted">Reference</p>
           <p className="font-mono text-xl font-semibold">{c.reference_number}</p>
@@ -117,7 +121,7 @@ export default function ComplaintDetail(props: {
 
       <div className="flex gap-1 overflow-x-auto border-b border-line">
         {TABS.map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={clsx("whitespace-nowrap border-b-2 px-3 py-2 text-sm", tab === t ? "border-brand text-brand" : "border-transparent text-muted hover:text-ink")}>
+          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={clsx("-mb-px whitespace-nowrap border-b-2 px-3 py-2.5 text-sm", tab === t ? "border-brand font-semibold text-ink" : "border-transparent text-muted hover:text-ink")}>
             {t}
             {t === "AI triage" && triage && !triage.officer_overrode && <span className="ml-1 inline-block h-2 w-2 rounded-full bg-accent" />}
           </button>
