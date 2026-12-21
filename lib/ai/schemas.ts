@@ -122,8 +122,20 @@ export const ComplaintDraftOutput = z.object({
 });
 export type ComplaintDraftOutput = z.infer<typeof ComplaintDraftOutput>;
 
-/** The full pack stored in complaints.structured_json after the user reviews it. */
+/** Where a chronology fact came from: the complainant in the portal, or a complaint the ACC received. */
+export const FactSource = z.enum(["user_stated", "from_email", "from_letter", "officer_noted"]);
+export type FactSource = z.infer<typeof FactSource>;
+
+/** The full pack stored in complaints.structured_json after the user (or, for intake, the officer) reviews it. */
 export const ComplaintPack = ComplaintDraftOutput.omit({ confidence: true, missing_facts: true }).extend({
+  chronology: z.array(
+    z.object({
+      date: z.string(),
+      fact: z.string(),
+      milestone_id: z.string().nullable(),
+      source: FactSource,
+    }),
+  ),
   complainant_details: z.object({
     name: z.string().nullable(),
     phone: z.string().nullable(),
@@ -133,8 +145,50 @@ export const ComplaintPack = ComplaintDraftOutput.omit({ confidence: true, missi
   case_type: z.string().nullable(),
   /** Set when the complaint was prepared with a Huduma Centre desk officer. */
   assisted: z.object({ centre: z.string(), desk_officer: z.string() }).nullable().optional(),
+  /** Set when an ACC officer registered a complaint received by email, letter, walk-in or phone. */
+  intake: z
+    .object({
+      channel: z.enum(["email", "letter", "walk_in", "phone"]),
+      received_on: z.string(),
+      officer_name: z.string().nullable(),
+      read_back: z.boolean(),
+      facts_verified: z.number().int().min(0),
+      facts_total: z.number().int().min(0),
+    })
+    .nullable()
+    .optional(),
 });
 export type ComplaintPack = z.infer<typeof ComplaintPack>;
+
+// ---------- Pipeline G: officer intake extraction ----------
+/** A value the AI extracted, with the exact words in the source that support it. */
+export const Quoted = z.object({ value: z.string().min(1), quote: z.string().min(1) });
+export type Quoted = z.infer<typeof Quoted>;
+
+export const OTHER_BODY_KEYS = ["judiciary", "police", "public_corruption", "public_service"] as const;
+
+export const IntakeExtractionOutput = z.object({
+  language: z.enum(["en", "sw", "mixed"]),
+  is_advocate_complaint: z.boolean(),
+  enquiry_only: z.boolean(),
+  multiple_complaints: z.boolean(),
+  wrong_body: z.enum(OTHER_BODY_KEYS).nullable(),
+  complainant_name: Quoted.nullable(),
+  complainant_county: Quoted.nullable(),
+  advocate_name: Quoted.nullable(),
+  advocate_lsk_number: Quoted.nullable(),
+  advocate_firm: Quoted.nullable(),
+  case_type: z.string().nullable(),
+  suggested_category: Category,
+  chronology: z.array(z.object({ date: z.string().nullable(), fact: z.string().min(1), quote: z.string().min(1) })).max(20),
+  amounts: z.array(Quoted).max(10),
+  issues_raised: z.array(Quoted).max(10),
+  documents_list: z.array(Quoted).max(15),
+  outcome_sought: Quoted.nullable(),
+  missing_information: z.array(z.string()).max(10),
+  confidence: Confidence,
+});
+export type IntakeExtractionOutput = z.infer<typeof IntakeExtractionOutput>;
 
 // ---------- Pipeline F: ACC triage ----------
 export const TriageOutput = z.object({

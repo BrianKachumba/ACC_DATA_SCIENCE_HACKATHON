@@ -7,6 +7,7 @@ import QueueTable, { type QueueRow } from "./QueueTable";
 import { COMPLAINT_CATEGORIES, isOverdue } from "@/lib/config/acc";
 import { COMPLAINT_STATUSES, STATUS_LABELS, type ComplaintStatus } from "@/lib/workflow/status";
 import { KENYA_COUNTIES } from "@/lib/config/stages";
+import { CHANNEL_LABELS } from "@/lib/analytics";
 
 type Row = {
   id: string;
@@ -16,6 +17,8 @@ type Row = {
   submitted_at: string;
   due_date: string | null;
   assigned_officer_id: string | null;
+  intake_channel: string | null;
+  received_at: string | null;
   structured_json: { complainant_details?: { name?: string | null; county?: string | null }; advocate_details?: { name?: string | null } };
 };
 type Triage = { complaint_id: string; urgency: "low" | "medium" | "high"; completeness_score: number; suggested_category: string; created_at: string };
@@ -29,7 +32,7 @@ export default async function AccDashboard({ searchParams }: { searchParams: Pro
   const [{ data: complaints }, { data: triage }, { data: staff }] = await Promise.all([
     supabase
       .from("complaints")
-      .select("id, reference_number, category, status, submitted_at, due_date, assigned_officer_id, structured_json")
+      .select("id, reference_number, category, status, submitted_at, due_date, assigned_officer_id, intake_channel, received_at, structured_json")
       .neq("status", "draft")
       .limit(1000),
     supabase.from("triage_results").select("complaint_id, urgency, completeness_score, suggested_category, created_at").order("created_at", { ascending: true }),
@@ -59,6 +62,7 @@ export default async function AccDashboard({ searchParams }: { searchParams: Pro
     if (sp.category && (r.category ?? latestTriage.get(r.id)?.suggested_category) !== sp.category) return false;
     if (sp.urgency && latestTriage.get(r.id)?.urgency !== sp.urgency) return false;
     if (sp.county && r.structured_json?.complainant_details?.county !== sp.county) return false;
+    if (sp.channel && (r.intake_channel ?? "portal") !== sp.channel) return false;
     if (sp.from && r.submitted_at.slice(0, 10) < sp.from) return false;
     if (sp.to && r.submitted_at.slice(0, 10) > sp.to) return false;
     if (q) {
@@ -93,21 +97,26 @@ export default async function AccDashboard({ searchParams }: { searchParams: Pro
       reference: r.reference_number,
       category: r.category ?? t?.suggested_category ?? "—",
       categoryIsAi: !r.category && !!t,
-      submitted: new Date(r.submitted_at).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" }),
+      submitted: new Date(r.received_at ?? r.submitted_at).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" }),
       urgency: t?.urgency ?? null,
       completeness: t ? t.completeness_score : null,
       status: STATUS_LABELS[r.status],
       officer: r.assigned_officer_id ? (staffName.get(r.assigned_officer_id) ?? "Staff") : null,
       due: r.due_date,
       overdue: isOverdue(r, today),
+      channel: CHANNEL_LABELS[r.intake_channel ?? "portal"] ?? "Portal",
     };
   });
-  const moreFilters = !!(sp.category || sp.county || sp.from || sp.to);
+  const moreFilters = !!(sp.category || sp.county || sp.from || sp.to || sp.channel);
   const ctl = "min-h-10 rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink";
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Complaints queue" subtitle="Complaints arrive structured, with a timeline and an AI triage suggestion for human review." />
+      <PageHeader
+        title="Complaints queue"
+        subtitle="Complaints arrive structured, with a timeline and an AI triage suggestion for human review."
+        action={<Link href="/acc/intake/new" className="inline-flex min-h-10 items-center rounded-lg bg-brand px-4 text-sm font-medium text-on-brand hover:bg-brand-dark">New intake (email, letter, walk-in)</Link>}
+      />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {kpis.map((k) => (
@@ -164,6 +173,10 @@ export default async function AccDashboard({ searchParams }: { searchParams: Pro
               <select name="county" defaultValue={sp.county ?? ""} aria-label="County" className={ctl}>
                 <option value="">Any county</option>
                 {KENYA_COUNTIES.map((c) => <option key={c}>{c}</option>)}
+              </select>
+              <select name="channel" defaultValue={sp.channel ?? ""} aria-label="Received by" className={ctl}>
+                <option value="">Any channel</option>
+                {Object.entries(CHANNEL_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
               </select>
               <label className="flex items-center gap-2 text-muted">From <input type="date" name="from" defaultValue={sp.from} className={ctl} /></label>
               <label className="flex items-center gap-2 text-muted">To <input type="date" name="to" defaultValue={sp.to} className={ctl} /></label>

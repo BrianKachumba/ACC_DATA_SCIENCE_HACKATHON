@@ -13,13 +13,16 @@ export default async function ComplaintDetailPage({ params }: { params: Promise<
   const { data: complaint } = await supabase.from("complaints").select("*").eq("id", id).single();
   if (!complaint) notFound();
 
-  const [{ data: milestones }, { data: triage }, { data: events }, { data: staff }] = await Promise.all([
+  const [{ data: milestones }, { data: triage }, { data: events }, { data: staff }, { data: sources }] = await Promise.all([
     complaint.shared_milestone_ids?.length
       ? supabase.from("milestones").select("id, occurred_on, kind, raw_text, advocate_advice_text").in("id", complaint.shared_milestone_ids).order("occurred_on")
       : Promise.resolve({ data: [] }),
     supabase.from("triage_results").select("*").eq("complaint_id", id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("complaint_events").select("*").eq("complaint_id", id).order("created_at", { ascending: false }),
     supabase.from("profiles").select("id, full_name, role").in("role", ["officer", "supervisor"]),
+    complaint.intake_channel && complaint.intake_channel !== "portal"
+      ? supabase.from("intake_sources").select("id, source_text, file_name, created_at, retain_until").eq("complaint_id", id).order("created_at")
+      : Promise.resolve({ data: [] }),
   ]);
 
   // Audit: staff viewed this complaint.
@@ -49,6 +52,7 @@ export default async function ComplaintDetailPage({ params }: { params: Promise<
       events={events ?? []}
       staff={staff ?? []}
       views={views ?? []}
+      sources={sources ?? []}
     />
   );
 }

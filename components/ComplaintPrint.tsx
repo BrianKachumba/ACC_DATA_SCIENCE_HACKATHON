@@ -4,6 +4,7 @@
 import type { ComplaintPack } from "@/lib/ai/schemas";
 import { ACC_CONFIG } from "@/lib/config/acc";
 import PrintButton from "./PrintButton";
+import { intakeAttribution } from "@/lib/intake/review";
 
 type Milestone = { id: string; occurred_on: string; kind: string; raw_text: string; advocate_advice_text: string | null };
 
@@ -62,6 +63,7 @@ export default function ComplaintPrint({
               Prepared with the assistance of {pack.assisted.desk_officer}, ACC desk, {pack.assisted.centre}.
             </p>
           )}
+          {pack.intake && <p className="mt-1 text-xs">{intakeAttribution(pack.intake)}</p>}
           {draft && <p className="mt-2 inline-block border border-ink px-2 py-0.5 text-xs font-semibold uppercase">Draft: not yet submitted</p>}
         </header>
 
@@ -114,7 +116,7 @@ export default function ComplaintPrint({
           </ul>
         </Section>
 
-        <Section n={4} title="What happened, in date order (as stated by the complainant)">
+        <Section n={4} title={pack.intake ? "What happened, in date order (as received by the ACC)" : "What happened, in date order (as stated by the complainant)"}>
           <table className="w-full">
             <thead>
               <tr className="border-b border-ink text-left text-xs uppercase tracking-wide text-muted">
@@ -194,7 +196,7 @@ export default function ComplaintPrint({
         </section>
 
         <footer className="mt-6 border-t border-line pt-2 text-[11px] text-muted">
-          The facts above are the complainant&apos;s own account and are allegations, not findings. This pack was organised with the help of
+          {pack.intake ? "The facts above are taken from what the ACC received and" : "The facts above are the complainant\u2019s own account and"} are allegations, not findings. This pack was organised with the help of
           HakiLens, which gives legal information, not legal advice, and is not part of the Advocates Complaints Commission.
         </footer>
       </article>
