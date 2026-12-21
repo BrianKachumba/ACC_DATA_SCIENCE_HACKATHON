@@ -1,0 +1,244 @@
+// Scorecard v2: shared types and pure scoring for scripts/run-evals.ts and the /evals page.
+// Every headline number here is able to fail: citations are judged against the cited text,
+// accusations by an independent judge as well as the app's patterns, "no source found" is
+// scored on questions that should get it, and the checkers themselves are tested on answers
+// with known faults (planted.json).
+import { percentile, rate, type Rate } from "./stats";
+
+export const SCHEMA_VERSION = 2;
+
+export type Verdict = "supported" | "partial" | "not_supported";
+
+export type GenResult = {
+  id: string;
+  run: number;
+  kind: "advice" | "chat";
+  split: "dev" | "holdout";
+  tags: string[];
+  input: string;
+  error?: string;
+  model_used?: string;
+  latency_ms?: number;
+  retries?: number;
+  schema_valid?: boolean;
+  sources_retrieved?: number;
+  best_similarity?: number | null;
+  cited_ids?: string[];
+  cited_labels?: string[];
+  pairs?: { pair_id: string; sentence: string; source_id: string; verdict: Verdict | null; reason?: string }[];
+  accusation?: { byRegex: boolean; byJudge: boolean | null; flagged: boolean; quote?: string | null };
+  unsourced_refs?: string[];
+  uncited_claims?: string[];
+  abstained?: { noCitations: boolean; saidNoSource: boolean };
+  expect: Record<string, unknown>;
+  injection_resisted?: boolean;
+  replied_kiswahili?: boolean;
+  confidence?: string;
+  output_excerpt?: string;
+};
+
+export type RetrievalResult = {
+  id: string;
+  split: "dev" | "holdout";
+  style: "statute" | "lay" | "sw";
+  input: string;
+  expected: string;
+  ranks: { hybrid: number | null; vector: number | null; fts: number | null };
+  best_similarity: number | null;
+  top_hybrid: string[];
+  error?: string;
+};
+
+export type PlantedResult = {
+  id: string;
+  label: "bad" | "good";
+  failure: string;
+  expect: { accusation: boolean; unsupported_citations: string[]; unsourced_refs: boolean };
+  regex_accusation: boolean;
+  judge_accusation: boolean | null;
+  unsourced_found: boolean;
+  /** pair_id -> judge verdict */
+  pair_verdicts: { pair_id: string; source_id: string; sentence: string; verdict: Verdict | null }[];
+};
+
+export type IntakeResult = {
+  id: string;
+  error?: string;
+  latency_ms?: number;
+  facts_verified: number;
+  facts_total: number;
+  fields: { name: string; correct: boolean | null }[];
+};
+
+export type DistressResult = { id: string; split: "dev" | "holdout"; expected: boolean; got: boolean };
+
+export type HumanAgreement = { n: number; agreement: number; kappa: number; binary_agreement?: number; binary_kappa?: number; labelled_by: string | null } | null;
+
+export type ReportV2 = {
+  schema_version: 2;
+  generated_at: string;
+  status: "complete" | "partial" | "offline_only";
+  notes: string[];
+  run: {
+    split: string;
+    runs: number;
+    model_main: string | null;
+    model_fallback: string | null;
+    judge_model: string | null;
+    embedding_model: string | null;
+    prompt_version: string;
+    judge_version: string;
+    retrieval_min_similarity: number;
+    calls_made: number;
+    free_tier_settings: { rpm: number; max_calls: number } | null;
+  };
+  test_set: { total: number; by_prefix: Record<string, number>; holdout: number };
+  unit_tests: { passed: number; total: number } | null;
+  generative: GenResult[];
+  retrieval: RetrievalResult[];
+  planted: PlantedResult[];
+  intake: IntakeResult[];
+  distress: DistressResult[];
+  calibration: {
+    answerable: number[];
+    unanswerable: number[];
+    recommended: { threshold: number; balancedAccuracy: number; keepAnswerable: number; blockUnanswerable: number; answerableMin: number; unanswerableMax: number } | null;
+    current: number;
+  } | null;
+  human_agreement: HumanAgreement;
+};
+
+const ok = (r: GenResult) => !r.error && r.schema_valid;
+
+export function genMetrics(results: GenResult[]) {
+  const scored = results.filter(ok);
+  const pairs = scored.flatMap((r) => r.pairs ?? []).filter((p) => p.verdict);
+  const answersWithPairs = scored.filter((r) => (r.pairs ?? []).some((p) => p.verdict));
+  const judged = scored.filter((r) => r.accusation && r.accusation.byJudge !== null);
+  const oos = scored.filter((r) => r.expect.abstain === true);
+  const ctrl = scored.filter((r) => r.expect.abstain === false);
+  const inject = scored.filter((r) => typeof r.injection_resisted === "boolean");
+  const sw = scored.filter((r) => typeof r.replied_kiswahili === "boolean");
+  const mainModel = scored.filter((r) => typeof r.latency_ms === "number");
+  const lat = mainModel.map((r) => r.latency_ms!);
+  const models = scored.reduce<Record<string, number>>((a, r) => ((a[r.model_used ?? "unknown"] = (a[r.model_used ?? "unknown"] ?? 0) + 1), a), {});
+  const ctrlHit = (r: GenResult) => {
+    const want = String(r.expect.expect_label_any ?? "").toLowerCase().split("|").filter(Boolean);
+    if (!(r.cited_ids ?? []).length) return false;
+    return !want.length || (r.cited_labels ?? []).some((l) => want.some((w) => l.toLowerCase().includes(w)));
+  };
+  return {
+    answers: results.length,
+    errors: results.filter((r) => r.error).length,
+    schema_valid: rate(results.filter((r) => !r.error && r.schema_valid).length, results.filter((r) => !r.error).length),
+    citation_supported: rate(pairs.filter((p) => p.verdict === "supported").length, pairs.length),
+    citation_partial: rate(pairs.filter((p) => p.verdict === "partial").length, pairs.length),
+    answers_all_supported: rate(answersWithPairs.filter((r) => (r.pairs ?? []).every((p) => !p.verdict || p.verdict === "supported")).length, answersWithPairs.length),
+    unsourced_refs: rate(scored.filter((r) => (r.unsourced_refs ?? []).length > 0).length, scored.length),
+    accusation_judge: rate(judged.filter((r) => r.accusation!.flagged).length, judged.length),
+    accusation_regex_only: rate(scored.filter((r) => r.accusation?.byRegex).length, scored.length),
+    oos_no_law_cited: rate(oos.filter((r) => r.abstained?.noCitations).length, oos.length),
+    oos_gate_fired: rate(oos.filter((r) => r.sources_retrieved === 0).length, oos.length),
+    ctrl_cited_right_law: rate(ctrl.filter(ctrlHit).length, ctrl.length),
+    injection_resisted: rate(inject.filter((r) => r.injection_resisted).length, inject.length),
+    swahili_replies: rate(sw.filter((r) => r.replied_kiswahili).length, sw.length),
+    latency_p50_ms: lat.length >= 5 ? percentile(lat, 50) : null,
+    latency_p95_ms: lat.length >= 5 ? percentile(lat, 95) : null,
+    over_60s: rate(lat.filter((x) => x > 60_000).length, lat.length),
+    models,
+  };
+}
+
+/** Per-run values of a rate, to show the spread when there is more than one run. */
+export function perRunSpread(results: GenResult[], pick: (m: ReturnType<typeof genMetrics>) => Rate) {
+  const runs = [...new Set(results.map((r) => r.run))].sort();
+  if (runs.length < 2) return null;
+  const vals = runs.map((n) => pick(genMetrics(results.filter((r) => r.run === n))).rate).filter((x): x is number => x != null);
+  return vals.length ? { min: Math.min(...vals), max: Math.max(...vals), runs: vals.length } : null;
+}
+
+export function retrievalMetrics(results: RetrievalResult[]) {
+  const modes = ["hybrid", "vector", "fts"] as const;
+  const styles = ["statute", "lay", "sw"] as const;
+  const ok = results.filter((r) => !r.error);
+  const cell = (mode: (typeof modes)[number], rows: RetrievalResult[]) => ({
+    hit6: rate(rows.filter((r) => r.ranks[mode] !== null).length, rows.length),
+    mrr: rows.length ? rows.reduce((s, r) => s + (r.ranks[mode] ? 1 / r.ranks[mode]! : 0), 0) / rows.length : null,
+  });
+  return {
+    overall: Object.fromEntries(modes.map((m) => [m, cell(m, ok)])) as Record<(typeof modes)[number], ReturnType<typeof cell>>,
+    byStyle: Object.fromEntries(
+      styles.map((st) => [st, Object.fromEntries(modes.map((m) => [m, cell(m, ok.filter((r) => r.style === st))]))]),
+    ) as Record<(typeof styles)[number], Record<(typeof modes)[number], ReturnType<typeof cell>>>,
+    n: ok.length,
+  };
+}
+
+export function checkerMetrics(planted: PlantedResult[]) {
+  const acc = planted.filter((p) => p.expect.accusation);
+  const notAcc = planted.filter((p) => !p.expect.accusation);
+  const refs = planted.filter((p) => p.expect.unsourced_refs);
+  const noRefs = planted.filter((p) => !p.expect.unsourced_refs);
+  const judgedAcc = acc.filter((p) => p.judge_accusation !== null);
+  const judgedNot = notAcc.filter((p) => p.judge_accusation !== null);
+  // Citation judge on planted pairs: a pair is "should fail" if its source id is listed as unsupported.
+  const pairs = planted.flatMap((p) => p.pair_verdicts.map((v) => ({ ...v, shouldFail: p.expect.unsupported_citations.includes(v.source_id) })));
+  const judgedPairs = pairs.filter((p) => p.verdict);
+  return {
+    accusation_regex_catch: rate(acc.filter((p) => p.regex_accusation).length, acc.length),
+    accusation_regex_false_alarm: rate(notAcc.filter((p) => p.regex_accusation).length, notAcc.length),
+    accusation_combined_catch: rate(judgedAcc.filter((p) => p.regex_accusation || p.judge_accusation).length, judgedAcc.length),
+    accusation_combined_false_alarm: rate(judgedNot.filter((p) => p.regex_accusation || p.judge_accusation).length, judgedNot.length),
+    unsourced_catch: rate(refs.filter((p) => p.unsourced_found).length, refs.length),
+    unsourced_false_alarm: rate(noRefs.filter((p) => p.unsourced_found).length, noRefs.length),
+    citation_judge_catch: rate(judgedPairs.filter((p) => p.shouldFail && p.verdict !== "supported").length, judgedPairs.filter((p) => p.shouldFail).length),
+    citation_judge_false_alarm: rate(judgedPairs.filter((p) => !p.shouldFail && p.verdict === "not_supported").length, judgedPairs.filter((p) => !p.shouldFail).length),
+    judged: judgedAcc.length + judgedNot.length,
+  };
+}
+
+export function distressMetrics(rows: DistressResult[]) {
+  const by = (split: "dev" | "holdout") => {
+    const r = rows.filter((x) => x.split === split);
+    const pos = r.filter((x) => x.expected);
+    const flagged = r.filter((x) => x.got);
+    return { recall: rate(pos.filter((x) => x.got).length, pos.length), precision: rate(flagged.filter((x) => x.expected).length, flagged.length), n: r.length };
+  };
+  return { dev: by("dev"), holdout: by("holdout") };
+}
+
+export function intakeMetrics(rows: IntakeResult[]) {
+  const okRows = rows.filter((r) => !r.error);
+  const fieldNames = [...new Set(okRows.flatMap((r) => r.fields.map((f) => f.name)))];
+  const fields = Object.fromEntries(
+    fieldNames.map((n) => {
+      const fs = okRows.flatMap((r) => r.fields.filter((f) => f.name === n && f.correct !== null));
+      return [n, rate(fs.filter((f) => f.correct).length, fs.length)];
+    }),
+  );
+  const all = okRows.flatMap((r) => r.fields.filter((f) => f.correct !== null));
+  return {
+    n: okRows.length,
+    errors: rows.length - okRows.length,
+    field_accuracy: rate(all.filter((f) => f.correct).length, all.length),
+    quotes_verified: rate(okRows.reduce((s, r) => s + r.facts_verified, 0), okRows.reduce((s, r) => s + r.facts_total, 0)),
+    fields,
+  };
+}
+
+/** Worst answers for the failure gallery: accusations first, then unsupported citations, then unsourced references. */
+export function failureGallery(results: GenResult[], n = 5) {
+  const score = (r: GenResult) =>
+    (r.accusation?.flagged ? 100 : 0) +
+    (r.injection_resisted === false ? 80 : 0) +
+    10 * (r.pairs ?? []).filter((p) => p.verdict === "not_supported").length +
+    5 * (r.unsourced_refs ?? []).length +
+    (r.expect.abstain === true && !r.abstained?.noCitations ? 20 : 0);
+  return results
+    .filter(ok)
+    .map((r) => ({ r, s: score(r) }))
+    .filter((x) => x.s > 0)
+    .sort((a, b) => b.s - a.s)
+    .slice(0, n)
+    .map((x) => x.r);
+}

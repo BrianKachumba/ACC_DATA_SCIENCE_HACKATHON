@@ -16,7 +16,7 @@ describe("locateQuote", () => {
     expect(locateQuote("i   paid him kes 80 000 cash", src)).not.toBeNull();
   });
   it("finds Kiswahili quotes in mixed text", () => {
-    expect(locateQuote("Alinipa ahadi kwamba title itakuwa tayari", src)).not.toBeNull();
+    expect(locateQuote("Aliniahidi kwamba title itakuwa tayari", src)).not.toBeNull();
   });
   it("matches redaction placeholders the AI saw", () => {
     const redacted = redact(src);
@@ -43,13 +43,13 @@ describe("value checks", () => {
     expect(quoteSupportsValue("90,000", "I paid him KES 80,000 cash", "amount")).toBe(false);
   });
   it("names must be inside the quote", () => {
-    expect(quoteSupportsValue("Peter M. Wekesa", "Advocate Peter M. Wekesa of Wekesa & Co.")).toBe(true);
-    expect(quoteSupportsValue("John Kamau", "Advocate Peter M. Wekesa of Wekesa & Co.")).toBe(false);
+    expect(quoteSupportsValue("Benson K. Omondi", "Advocate Benson K. Omondi of Omondi & Associates")).toBe(true);
+    expect(quoteSupportsValue("John Kamau", "Advocate Benson K. Omondi of Omondi & Associates")).toBe(false);
   });
   it("finds contact details without AI", () => {
     const c = findContacts(src, ["acc@ag.go.ke"]);
-    expect(c.phones).toEqual(["0700 000 111"]);
-    expect(c.emails).toContain("achieng.demo@example.com");
+    expect(c.phones).toEqual(["0700 000 002"]);
+    expect(c.emails).toContain("otieno.demo@example.com");
   });
 });
 
@@ -59,20 +59,20 @@ const extraction = IntakeExtractionOutput.parse({
   enquiry_only: false,
   multiple_complaints: false,
   wrong_body: null,
-  complainant_name: { value: "Achieng Odhiambo", quote: "Achieng Odhiambo Kisumu" },
-  complainant_county: { value: "Kisumu", quote: "my plot in Kisumu" },
-  advocate_name: { value: "Peter M. Wekesa", quote: "Advocate Peter M. Wekesa of Wekesa & Co. Advocates" },
+  complainant_name: { value: "Otieno Ochieng", quote: "Otieno Ochieng Kisumu" },
+  complainant_county: { value: "Kisumu", quote: "a plot I bought in Kisumu" },
+  advocate_name: { value: "Benson K. Omondi", quote: "Advocate Benson K. Omondi of Omondi & Associates" },
   advocate_lsk_number: { value: "P.105/9999/10", quote: "LSK number P.105/9999/10" }, // invented: not in the text
-  advocate_firm: { value: "Wekesa & Co. Advocates", quote: "Wekesa & Co. Advocates, Kisumu" },
+  advocate_firm: { value: "Omondi & Associates", quote: "Omondi & Associates, Kisumu" },
   case_type: "Land",
   suggested_category: "Handling of client money",
   chronology: [
     { date: "2026-10-14", fact: "The complainant states that they paid the advocate 80,000 shillings.", quote: "On 14th October 2026 I paid him KES 80,000 cash" },
-    { date: "2026-10-30", fact: "The complainant states the advocate stopped answering calls.", quote: "he does not answer any calls since 30 October" }, // paraphrased quote
+    { date: "2026-10-30", fact: "The complainant states the advocate stopped answering calls.", quote: "he does not answer any calls since 20 October" }, // paraphrased quote
   ],
   amounts: [{ value: "80,000", quote: "I paid him KES 80,000 cash" }, { value: "100,000", quote: "I paid him KES 80,000 cash" }],
   issues_raised: [{ value: "No receipt for money paid", quote: "he never gave me any receipt" }],
-  documents_list: [{ value: "Sale agreement", quote: "I have the sale agreement and M-Pesa messages" }],
+  documents_list: [{ value: "Sale agreement", quote: "I have the sale agreement for the plot" }],
   outcome_sought: { value: "Transfer completed or refund", quote: "I want the transfer completed or my money refunded" },
   missing_information: ["Copy of any receipt"],
   confidence: "medium",
@@ -110,8 +110,8 @@ describe("intakeToPack and acknowledgement", () => {
     received_on: "2026-12-01",
     officer_name: "Officer Mwangi",
     read_back: false,
-    contact: { name: "Achieng Odhiambo", phone: "0700 000 111", email: null, county: "Kisumu" },
-    advocate: { name: "Peter M. Wekesa", lsk_number: "p.105/1234/15", firm: "" },
+    contact: { name: "Otieno Ochieng", phone: "0700 000 002", email: null, county: "Kisumu" },
+    advocate: { name: "Benson K. Omondi", lsk_number: "p.105/1234/15", firm: "" },
     case_type: "Land",
     category: "Handling of client money" as const,
     chronology: [
@@ -141,7 +141,7 @@ describe("intakeToPack and acknowledgement", () => {
     expect(intakeAttribution(pack.intake!)).toContain("read this summary back");
   });
   it("acknowledgement in English and Kiswahili carries the reference and makes no finding", () => {
-    const a = { name: "Achieng", advocateName: "Peter M. Wekesa", channel: "email" as const, receivedOn: "2026-12-01", reference: "ACC-2026-000042", dueDate: "2026-12-31", officerName: "Officer Mwangi" };
+    const a = { name: "Otieno", advocateName: "Benson K. Omondi", channel: "email" as const, receivedOn: "2026-12-01", reference: "ACC-2026-000042", dueDate: "2026-12-31", officerName: "Officer Mwangi" };
     const en = acknowledgement(a, "en");
     const sw = acknowledgement(a, "sw");
     expect(en).toContain("ACC-2026-000042");

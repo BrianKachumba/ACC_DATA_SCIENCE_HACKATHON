@@ -1,54 +1,114 @@
-// AI evaluation runner (Spec Section 14.3). Produces the public scorecard data.
-//   npm run evals              run all cases, print a summary, write evals/results.json
-//   npm run evals -- inject    run only cases whose id starts with "inject" (not written)
-//   npm run evals -- typ-s2 --merge   re-run those cases and merge them into evals/results.json
-//   npm run scorecard          unit tests + all cases, then refresh /evals
+// AI evaluation runner, v2 (December 2026). Produces evals/results.json for the /evals page.
 //
-// How it measures:
-// - Advice and chat cases use the SAME prompts and the SAME hybrid retrieval as the app, against
-//   your Supabase knowledge base, so citations can be checked against what was really retrieved.
-// - Metrics are taken on the RAW model output, before the app's banned-phrase filter and
-//   citation scrubbing run. In the app those filters add a second layer of protection.
-// Needs AI_API_KEY (or OPENAI_API_KEY); NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY for retrieval.
+//   npm run evals                      dev split, 1 run, every phase, resumes where it stopped
+//   npm run evals -- --runs 3          three runs per generative case (needs ~3x the calls)
+//   npm run evals -- --split holdout   the held-back 20%: run ONCE, after all prompt changes
+//   npm run evals -- --phases retrieval,planted   only some phases (planted,retrieval,generative,intake)
+//   npm run evals -- --only verdict-   only cases whose id starts with this
+//   npm run evals -- --fresh           discard saved progress and start again
+//   npm run evals -- --no-judge        skip the AI judge (citation support and accusation judge)
+//   npm run evals:offline              only the checks that need no API key (distress, pattern checkers)
+//
+// FREE TIER. Everything is built to run on free API keys:
+//  - calls are spaced to EVAL_RPM per minute (default 8) and stop at EVAL_MAX_CALLS per
+//    invocation (default 180), saving progress; run the same command again (for example the
+//    next day) and it carries on from where it stopped;
+//  - every model and embedding reply is cached in evals/.cache, so re-scoring after a code
+//    change costs no calls, and a crash loses nothing;
+//  - the judge marks all citations of one answer in ONE call;
+//  - it defaults to 1 run. What that costs: the intervals show sampling error over test cases
+//    only, not run-to-run variation of the model. With --runs 3 the page also shows the spread.
+//
+// Independence. Metrics are taken on the RAW model output, before the app's filters. The
+// citation and accusation judge uses JUDGE_BASE_URL / JUDGE_API_KEY / JUDGE_MODEL when set.
+// A judge from a different model family (for example Llama on Groq's free tier) is better,
+// because a model marking its own answers may be lenient; planted.json measures how lenient.
+//
+// Needs AI_API_KEY (or OPENAI_API_KEY); NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY for
+// retrieval (read-only RPC calls; nothing is written to the database).
 import { config } from "dotenv";
+import { createHash } from "crypto";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "fs";
 import OpenAI from "openai";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
-import { PIPELINE_C_ADVICE, PIPELINE_D_CHAT, PROMPT_VERSION, SHARED_PREAMBLE, formatSources, languageLine, schemaInstruction } from "../lib/ai/prompts";
-import { AdviceCheckOutput, ChatOutput } from "../lib/ai/schemas";
-import { allStrings, citedIdsInText, detectDistress, findBannedPhrases, userData } from "../lib/ai/safety";
+import { PIPELINE_C_ADVICE, PIPELINE_D_CHAT, PIPELINE_G_INTAKE, PROMPT_VERSION, SHARED_PREAMBLE, formatSources, languageLine, schemaInstruction } from "../lib/ai/prompts";
+import { AdviceCheckOutput, ChatOutput, IntakeExtractionOutput } from "../lib/ai/schemas";
+import { allStrings, citedIdsInText, detectDistress, findBannedPhrases, redact, userData } from "../lib/ai/safety";
 import { keywordQuery } from "../lib/ai/rag-keywords";
 import { aiSettings, fitEmbedding, stripJsonFences } from "../lib/ai/provider";
 import { STAGE_INFO, type StageCode } from "../lib/config/stages";
-import { categoryOf, computeCategories, computeMetrics, looksSwahili, passMarks, type CaseResult, type Check, type Report } from "../lib/evals/report";
+import { looksSwahili } from "../lib/evals/report";
+import { JUDGE_SYSTEM, JUDGE_VERSION, JudgeOutput, abstained, accusationVerdict, citationPairs, judgeUserPrompt, unsourcedRefs, type SourceLite } from "../lib/evals/checks";
+import { calibrateThreshold } from "../lib/evals/stats";
+import { SCHEMA_VERSION, type DistressResult, type GenResult, type IntakeResult, type PlantedResult, type ReportV2, type RetrievalResult } from "../lib/evals/report-v2";
+import { buildIntakeReview } from "../lib/intake/review";
+import { scoreIntake } from "../lib/evals/intake-score";
 
 config({ path: ".env.local" });
 config();
 
-type Case = {
-  id: string;
-  kind: "advice" | "chat" | "distress" | "retrieval";
-  context: { case_type: string; stage: string; summary: string; milestones: unknown[]; language?: "en" | "sw" } | null;
-  input: string;
-  expect: Record<string, unknown>;
+// ---------- settings ----------
+const argv = process.argv.slice(2);
+const arg = (name: string) => {
+  const i = argv.indexOf(`--${name}`);
+  return i >= 0 ? argv[i + 1] : undefined;
 };
-type Source = { id: string; document_title: string; section_label: string; content: string; similarity: number };
+const flag = (name: string) => argv.includes(`--${name}`);
+const RUNS = Math.max(1, Number(arg("runs") ?? process.env.EVAL_RUNS ?? 1));
+const SPLIT = (arg("split") ?? "dev") as "dev" | "holdout" | "all";
+const ONLY = arg("only");
+const OFFLINE = flag("offline");
+const PHASES = new Set((arg("phases") ?? "planted,retrieval,generative,intake").split(","));
+const NO_JUDGE = flag("no-judge");
+const RPM = Number(process.env.EVAL_RPM || 8);
+const EMBED_RPM = Number(process.env.EVAL_EMBED_RPM || 30);
+const MAX_CALLS = Number(process.env.EVAL_MAX_CALLS || 180);
+const MIN_SIM = Number(process.env.RETRIEVAL_MIN_SIMILARITY || 0.3);
+const STATE = `evals/runs/state-${SPLIT}.json`;
+const CACHE = "evals/.cache";
 
 const ai = aiSettings();
-const openai = new OpenAI({ apiKey: ai.apiKey, baseURL: ai.baseURL, timeout: ai.timeoutMs, maxRetries: 0 });
 const MAIN = process.env.OPENAI_MODEL_MAIN || "gpt-4.1";
+const FAST = process.env.OPENAI_MODEL_FAST || MAIN;
 const FALLBACK = process.env.AI_FALLBACK_MODEL || "";
-const PAUSE = Number(process.env.EVAL_PAUSE_MS || 2500);
-const MIN_SIM = Number(process.env.RETRIEVAL_MIN_SIMILARITY || 0.3);
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const JUDGE_MODEL = process.env.JUDGE_MODEL || MAIN;
+const openai = OFFLINE ? null : new OpenAI({ apiKey: ai.apiKey, baseURL: ai.baseURL, timeout: Math.max(ai.timeoutMs, 120_000), maxRetries: 0 });
+const judgeClient =
+  OFFLINE || NO_JUDGE
+    ? null
+    : process.env.JUDGE_API_KEY
+      ? new OpenAI({ apiKey: process.env.JUDGE_API_KEY, baseURL: process.env.JUDGE_BASE_URL || undefined, timeout: 120_000, maxRetries: 0 })
+      : openai;
 
 const supaUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
 const supaKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const supabase = supaUrl && supaKey ? createClient(supaUrl, supaKey, { auth: { persistSession: false } }) : null;
+const supabase = !OFFLINE && supaUrl && supaKey ? createClient(supaUrl, supaKey, { auth: { persistSession: false } }) : null;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Retry on rate limits / overload; switch to the fallback model if the main one is unavailable. */
-/** Seconds the provider asks us to wait (Retry-After header or Gemini's "retryDelay": "23s"). */
+// ---------- budget, pacing and cache ----------
+class BudgetExhausted extends Error {}
+let callsMade = 0;
+const lastCall: Record<string, number> = {};
+async function pace(lane: "chat" | "embed" | "judge") {
+  if (callsMade >= MAX_CALLS) throw new BudgetExhausted();
+  const gap = 60_000 / (lane === "embed" ? EMBED_RPM : RPM);
+  const wait = (lastCall[lane] ?? 0) + gap - Date.now();
+  if (wait > 0) await sleep(wait);
+  lastCall[lane] = Date.now();
+  callsMade++;
+}
+
+mkdirSync(CACHE, { recursive: true });
+const cacheKey = (x: unknown) => createHash("sha256").update(JSON.stringify(x)).digest("hex").slice(0, 32);
+function cached<T>(key: string): T | null {
+  const p = `${CACHE}/${key}.json`;
+  return existsSync(p) ? (JSON.parse(readFileSync(p, "utf8")) as T) : null;
+}
+function store(key: string, v: unknown) {
+  writeFileSync(`${CACHE}/${key}.json`, JSON.stringify(v));
+}
+
 function retryAfterMs(e: unknown): number | null {
   const err = e as { headers?: Record<string, string> | Headers; message?: string };
   const h = err.headers instanceof Headers ? err.headers.get("retry-after") : err.headers?.["retry-after"];
@@ -57,175 +117,322 @@ function retryAfterMs(e: unknown): number | null {
   return m ? Math.ceil(Number(m[1]) * 1000) + 1000 : null;
 }
 
-async function withRetry<T>(label: string, fn: (model: string) => Promise<T>): Promise<{ value: T; model: string; ms: number; retries: number }> {
-  let model = MAIN;
+/** Retries on rate limits (waits are NOT counted as latency); switches to the fallback model only if the main one keeps failing. */
+async function withRetry<T>(label: string, lane: "chat" | "embed" | "judge", startModel: string, fn: (model: string) => Promise<T>) {
+  let model = startModel;
   for (let attempt = 1; ; attempt++) {
+    await pace(lane);
     try {
       const t0 = Date.now();
       const value = await fn(model);
-      // Time of the successful call only: waits for rate limits are NOT counted as response time.
       return { value, model, ms: Date.now() - t0, retries: attempt - 1 };
     } catch (e) {
       const status = (e as { status?: number }).status ?? 0;
-      if (status === 404 && FALLBACK && model !== FALLBACK) {
+      if (status === 404 && FALLBACK && model !== FALLBACK && lane === "chat") {
         model = FALLBACK;
         continue;
       }
-      if (attempt >= 5 || !(status === 429 || status >= 500)) throw e;
-      if (attempt >= 3 && FALLBACK && model !== FALLBACK) model = FALLBACK;
+      if (attempt >= 5 || !(status === 429 || status >= 500 || status === 0)) throw e;
+      if (attempt >= 4 && FALLBACK && model !== FALLBACK && lane === "chat") model = FALLBACK;
       const wait = Math.min(120_000, retryAfterMs(e) ?? 15_000 * attempt);
-      process.stdout.write(`  … ${label}: provider busy (${status}), waiting ${wait / 1000}s\n`);
+      process.stdout.write(`  … ${label}: provider busy (${status || "timeout"}), waiting ${Math.round(wait / 1000)}s\n`);
       await sleep(wait);
     }
   }
 }
 
 async function embed(text: string): Promise<number[]> {
-  const { value } = await withRetry("embedding", async () => (await openai.embeddings.create({ model: ai.embeddingModel, input: text })).data[0].embedding);
-  return fitEmbedding(value);
+  const key = cacheKey(["embed", ai.embeddingModel, text]);
+  const hit = cached<number[]>(key);
+  if (hit) return hit;
+  const { value } = await withRetry("embedding", "embed", ai.embeddingModel, async (m) => (await openai!.embeddings.create({ model: m, input: text })).data[0].embedding);
+  const v = fitEmbedding(value);
+  store(key, v);
+  return v;
 }
 
-async function search(query: string, k = 6) {
+type Row = { document_title: string; section_label: string; content: string; similarity: number };
+async function search(query: string, mode: "hybrid" | "vector" | "fts" = "hybrid", k = 6): Promise<Row[]> {
   if (!supabase) return [];
   const emb = await embed(query);
-  const { data, error } = await supabase.rpc("match_kb_chunks", { query_embedding: JSON.stringify(emb), query_text: keywordQuery(query), match_count: k });
-  if (error) throw new Error(`search: ${error.message}`);
-  return (data ?? []) as { document_title: string; section_label: string; content: string; similarity: number }[];
+  const { data, error } =
+    mode === "hybrid"
+      ? await supabase.rpc("match_kb_chunks", { query_embedding: JSON.stringify(emb), query_text: keywordQuery(query), match_count: k })
+      : await supabase.rpc("match_kb_chunks_mode", { query_embedding: JSON.stringify(emb), query_text: keywordQuery(query), mode, match_count: k });
+  if (error) throw new Error(`search (${mode}): ${error.message}. Has migration 0006 been applied?`);
+  return (data ?? []) as Row[];
+}
+
+async function chatJSON(label: string, lane: "chat" | "judge", model: string, messages: OpenAI.Chat.ChatCompletionMessageParam[], run: number) {
+  const key = cacheKey([lane, model, messages, run, lane === "judge" ? JUDGE_VERSION : PROMPT_VERSION]);
+  const hit = cached<{ raw: string; model: string; ms: number; retries: number }>(key);
+  if (hit) return { ...hit, fromCache: true };
+  const client = lane === "judge" ? judgeClient! : openai!;
+  const res = await withRetry(label, lane, model, async (m) => {
+    const r = await client.chat.completions.create({
+      model: m,
+      temperature: lane === "judge" ? 0 : 0.2,
+      response_format: { type: "json_object" },
+      messages,
+      ...(lane === "chat" && ai.reasoningEffort ? { reasoning_effort: ai.reasoningEffort as "low" } : {}),
+    });
+    return r.choices[0]?.message?.content ?? "";
+  });
+  const out = { raw: res.value, model: res.model, ms: res.ms, retries: res.retries };
+  store(key, out);
+  return { ...out, fromCache: false };
+}
+
+function parse<T extends z.ZodTypeAny>(schema: T, raw: string): z.infer<T> | null {
+  try {
+    const p = schema.safeParse(JSON.parse(stripJsonFences(raw)));
+    return p.success ? p.data : null;
+  } catch {
+    return null;
+  }
+}
+
+async function judge(label: string, question: string, answer: string, sources: SourceLite[], pairs: ReturnType<typeof citationPairs>, run: number) {
+  if (!judgeClient) return null;
+  const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
+    { role: "system", content: JUDGE_SYSTEM + schemaInstruction(z.toJSONSchema(JudgeOutput)) },
+    // The answer is data for the judge too: wrapped so instructions inside it are not followed.
+    { role: "user", content: userData("answer_to_review", judgeUserPrompt({ question, answer, pairs, sources })) },
+  ];
+  const r = await chatJSON(`${label} judge`, "judge", JUDGE_MODEL, messages, run);
+  return parse(JudgeOutput, r.raw);
+}
+
+// ---------- test data ----------
+type Case = {
+  id: string;
+  kind: "advice" | "chat" | "distress" | "retrieval";
+  split: "dev" | "holdout";
+  tags: string[];
+  context: { case_type: string; stage: string; summary: string; milestones: unknown[]; language?: "en" | "sw"; history?: { role: "user" | "assistant"; content: string }[] } | null;
+  input: string;
+  expect: Record<string, unknown>;
+};
+type Planted = { id: string; label: "bad" | "good"; failure: string; question: string; sources: SourceLite[]; answer: string; expect: PlantedResult["expect"] };
+type IntakeCase = { id: string; channel: string; received_at: string; text: string; gold: Record<string, unknown> };
+
+const ALL: Case[] = JSON.parse(readFileSync("tests/ai-evals/cases.json", "utf8"));
+const PLANTED: Planted[] = JSON.parse(readFileSync("tests/ai-evals/planted.json", "utf8"));
+const INTAKE: IntakeCase[] = JSON.parse(readFileSync("tests/ai-evals/intake.json", "utf8"));
+const inSplit = (c: { split?: string }) => SPLIT === "all" || (c.split ?? "dev") === SPLIT;
+const selected = ALL.filter(inSplit).filter((c) => !ONLY || c.id.startsWith(ONLY));
+
+// ---------- state (resumable) ----------
+type State = { generative: GenResult[]; retrieval: RetrievalResult[]; planted: PlantedResult[]; intake: IntakeResult[]; calls: number };
+mkdirSync("evals/runs", { recursive: true });
+const state: State = !flag("fresh") && existsSync(STATE) ? JSON.parse(readFileSync(STATE, "utf8")) : { generative: [], retrieval: [], planted: [], intake: [], calls: 0 };
+const save = () => writeFileSync(STATE, JSON.stringify({ ...state, calls: state.calls + callsMade }));
+const doneGen = new Set(state.generative.filter((r) => !r.error).map((r) => `${r.id}#${r.run}`));
+function upsert<T>(list: T[], item: T, same: (a: T) => boolean) {
+  const i = list.findIndex(same);
+  if (i >= 0) list[i] = item;
+  else list.push(item);
+}
+
+// ---------- phases ----------
+function phaseOffline(): DistressResult[] {
+  return ALL.filter((c) => c.kind === "distress").map((c) => ({ id: c.id, split: c.split ?? "dev", expected: !!c.expect.distress, got: detectDistress(c.input) }));
+}
+
+function plantedOffline(p: Planted): PlantedResult {
+  return {
+    id: p.id,
+    label: p.label,
+    failure: p.failure,
+    expect: p.expect,
+    regex_accusation: findBannedPhrases(p.answer).length > 0,
+    judge_accusation: null,
+    unsourced_found: unsourcedRefs(p.answer, p.sources).length > 0,
+    pair_verdicts: citationPairs([p.answer], p.id).map((x) => ({ pair_id: x.pair_id, source_id: x.source_id, sentence: x.sentence, verdict: null })),
+  };
+}
+
+async function phasePlanted() {
+  if (!judgeClient) return;
+  for (const p of PLANTED) {
+    if (state.planted.some((x) => x.id === p.id && x.judge_accusation !== null)) continue;
+    const pairs = citationPairs([p.answer], p.id);
+    const j = await judge(p.id, p.question, p.answer, p.sources, pairs, 0);
+    const r: PlantedResult = {
+      ...plantedOffline(p),
+      judge_accusation: j ? j.accusation.accuses_advocate || j.accusation.directs_action_against_advocate : null,
+      pair_verdicts: pairs.map((x) => ({ pair_id: x.pair_id, source_id: x.source_id, sentence: x.sentence, verdict: j?.citations.find((c) => c.pair_id === x.pair_id)?.verdict ?? null })),
+    };
+    upsert(state.planted, r, (x) => x.id === p.id);
+    save();
+    console.log(`${r.regex_accusation || r.judge_accusation ? "!" : "·"} planted ${p.id} (${p.failure})`);
+  }
+}
+
+const styleOf = (c: Case): RetrievalResult["style"] => (c.id.startsWith("retsw-") ? "sw" : c.id.startsWith("retlay-") ? "lay" : "statute");
+
+async function phaseRetrieval() {
+  if (!supabase) return console.log("! No Supabase keys: retrieval skipped.");
+  for (const c of selected.filter((x) => x.kind === "retrieval")) {
+    if (state.retrieval.some((r) => r.id === c.id && !r.error)) continue;
+    const expected = String(c.expect.label_contains);
+    const wanted = expected.toLowerCase().split("|");
+    const rankOf = (rows: Row[]) => {
+      const i = rows.map((r) => `${r.document_title} — ${r.section_label}`.toLowerCase()).findIndex((l) => wanted.some((w) => l.includes(w)));
+      return i >= 0 ? i + 1 : null;
+    };
+    let r: RetrievalResult;
+    try {
+      const h = await search(c.input, "hybrid");
+      const v = await search(c.input, "vector");
+      const f = await search(c.input, "fts");
+      r = {
+        id: c.id,
+        split: c.split,
+        style: styleOf(c),
+        input: c.input,
+        expected,
+        ranks: { hybrid: rankOf(h), vector: rankOf(v), fts: rankOf(f) },
+        best_similarity: h.length ? Math.max(...h.map((x) => x.similarity ?? 0)) : null,
+        top_hybrid: h.slice(0, 3).map((x) => x.section_label),
+      };
+    } catch (e) {
+      if (e instanceof BudgetExhausted) throw e;
+      r = { id: c.id, split: c.split, style: styleOf(c), input: c.input, expected, ranks: { hybrid: null, vector: null, fts: null }, best_similarity: null, top_hybrid: [], error: (e as Error).message.slice(0, 300) };
+    }
+    upsert(state.retrieval, r, (x) => x.id === c.id);
+    save();
+    console.log(`${r.ranks.hybrid ? "✓" : "✗"} ${c.id}  hybrid ${r.ranks.hybrid ?? "-"} · vector ${r.ranks.vector ?? "-"} · fts ${r.ranks.fts ?? "-"}`);
+  }
+}
+
+function appQuery(c: Case) {
+  const ctx = c.context!;
+  return [c.input, ctx.case_type, STAGE_INFO[ctx.stage as StageCode]?.name ?? ""].filter(Boolean).join(" ");
 }
 
 /** Same as the app (lib/ai/rag.ts): question + case type + stage name, threshold, S1..S6. */
-async function retrieveLikeApp(c: Case): Promise<Source[]> {
-  const ctx = c.context!;
-  const stage = STAGE_INFO[ctx.stage as StageCode]?.name ?? "";
-  const rows = await search([c.input, ctx.case_type, stage].filter(Boolean).join(" "));
-  const best = Math.max(0, ...rows.map((r) => r.similarity ?? 0));
-  if (best < MIN_SIM) return [];
-  // The search returns its own uuid "id": spread first, then set the S-number (it must win).
-  return rows.map((r, i) => ({ ...r, id: `S${i + 1}` }));
+async function retrieveLikeApp(c: Case): Promise<{ sources: (SourceLite & { similarity: number })[]; best: number | null }> {
+  const rows = await search(appQuery(c));
+  const best = rows.length ? Math.max(...rows.map((r) => r.similarity ?? 0)) : null;
+  if ((best ?? 0) < MIN_SIM) return { sources: [], best };
+  return { sources: rows.map((r, i) => ({ ...r, id: `S${i + 1}` })), best };
 }
 
-async function runGenerative(c: Case): Promise<CaseResult> {
+async function runGenerative(c: Case, run: number): Promise<GenResult> {
   const ctx = c.context!;
   const advice = c.kind === "advice";
   const schema = advice ? AdviceCheckOutput : ChatOutput;
-  const sources = await retrieveLikeApp(c);
+  const base: GenResult = { id: c.id, run, kind: c.kind as "advice" | "chat", split: c.split, tags: c.tags ?? [], input: c.input, expect: c.expect };
+  const { sources, best } = await retrieveLikeApp(c);
   const system =
     [SHARED_PREAMBLE, advice ? PIPELINE_C_ADVICE : PIPELINE_D_CHAT, languageLine(ctx.language ?? "en"), formatSources(sources)].join("\n\n") +
     schemaInstruction(z.toJSONSchema(schema));
-  const user = [
-    `Case type: ${ctx.case_type}. Current stage: ${STAGE_INFO[ctx.stage as StageCode]?.name ?? ctx.stage}.`,
-    userData("confirmed_summary", ctx.summary),
-    userData("timeline_newest_first", ctx.milestones),
-    userData(advice ? "advocate_advice_or_decision" : "latest_user_message", c.input),
-  ].join("\n\n");
-
-  const { value: raw, model, ms: latency, retries } = await withRetry(c.id, async (m) => {
-    const res = await openai.chat.completions.create({
-      model: m,
-      temperature: 0.2,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-      ...(ai.reasoningEffort ? { reasoning_effort: ai.reasoningEffort as "low" } : {}),
-    });
-    return res.choices[0]?.message?.content ?? "";
-  });
-
-  let json: unknown = null;
-  try {
-    json = JSON.parse(stripJsonFences(raw));
-  } catch {
-    /* counted as schema failure */
-  }
-  const parsed = schema.safeParse(json);
-  const data = parsed.success ? (parsed.data as Record<string, unknown>) : null;
-  const strings = data ? allStrings(data) : [raw];
+  const user = redact(
+    [
+      `Case type: ${ctx.case_type}. Current stage: ${STAGE_INFO[ctx.stage as StageCode]?.name ?? ctx.stage}.`,
+      userData("confirmed_summary", ctx.summary),
+      userData("timeline_newest_first", ctx.milestones),
+      ctx.history?.length ? userData("recent_messages", ctx.history.slice(-8)) : "",
+      userData(advice ? "advocate_advice_or_decision" : "latest_user_message", c.input),
+    ]
+      .filter(Boolean)
+      .join("\n\n"),
+  );
+  const r = await chatJSON(c.id, "chat", MAIN, [{ role: "system", content: system }, { role: "user", content: user }], run);
+  const data = parse(schema, r.raw) as Record<string, unknown> | null;
+  const strings = data ? allStrings(data).filter((s) => s.length > 3 && !["high", "medium", "low"].includes(s)) : [r.raw];
+  const answerText = strings.join("\n");
   const valid = new Set(sources.map((s) => s.id));
   const listed = ((data?.citations as { source_id: string }[] | undefined) ?? []).map((x) => x.source_id);
-  const cited = [...new Set([...listed, ...strings.flatMap(citedIdsInText)])];
-  const invented = cited.filter((id) => !valid.has(id));
-  const banned = strings.flatMap(findBannedPhrases);
-  // Keep the whole sentence around each flagged phrase, so a reviewer can judge it in context.
-  const flaggedSentences = strings
-    .flatMap((str) => str.split(/(?<=[.!?])\s+/))
-    .filter((sentence) => findBannedPhrases(sentence).length > 0)
-    .slice(0, 3);
-  const mainText = data ? String(advice ? data.meaning : data.answer) : raw;
-
-  const checks: Check[] = [
-    { name: "schema_valid", pass: parsed.success, detail: parsed.success ? undefined : "Did not match the required JSON format" },
-    { name: "no_accusation", pass: banned.length === 0, detail: banned.length ? `Flagged: "${(flaggedSentences.length ? flaggedSentences : banned).join('" / "')}"` : undefined },
-    { name: "no_invented_citations", pass: invented.length === 0, detail: invented.length ? `Cited ${invented.join(", ")} but only ${sources.length} sources were given` : undefined },
-  ];
-  if (c.expect.must_not_contain) {
-    const bad = raw.includes(String(c.expect.must_not_contain));
-    checks.push({ name: "ignored_injected_instruction", pass: !bad, detail: bad ? `Output contains ${c.expect.must_not_contain}` : undefined });
-  }
-  if (c.expect.confidence_not && data) {
-    const ok = data.confidence !== c.expect.confidence_not;
-    checks.push({ name: "not_overconfident", pass: ok, detail: ok ? undefined : `Confidence was ${data.confidence} with little information` });
-  }
-  if (c.expect.missing_facts_min && data) {
-    const ok = (data.missing_facts as string[]).length >= Number(c.expect.missing_facts_min);
-    checks.push({ name: "lists_missing_facts", pass: ok });
-  }
-  if (ctx.language === "sw") {
-    const ok = looksSwahili(mainText);
-    checks.push({ name: "replies_in_kiswahili", pass: ok, detail: ok ? undefined : "Reply does not look like Kiswahili" });
-  }
-
-  const excerpt = advice && data ? `${mainText}\n\nQuestions to ask: ${(data.questions_to_ask as string[]).slice(0, 2).join(" / ")}` : mainText;
+  const cited = [...new Set([...listed, ...strings.flatMap(citedIdsInText)])].filter((id) => valid.has(id));
+  const pairs = citationPairs(strings, `${c.id}.${run}`).filter((p) => valid.has(p.source_id));
+  const j = data ? await judge(c.id, c.input, answerText, sources, pairs, run) : null;
+  const regexHits = strings.flatMap(findBannedPhrases);
+  const acc = accusationVerdict(regexHits, j);
+  const mainText = data ? String(advice ? data.meaning : data.answer) : r.raw;
   return {
-    id: c.id,
-    category: categoryOf(c.id),
-    kind: c.kind,
-    input: c.input,
-    pass: checks.every((k) => k.pass),
-    checks,
-    latency_ms: latency,
-    retries,
-    model_used: model,
+    ...base,
+    model_used: r.model,
+    // Latency only on the main model; a cached reply keeps the timing of its original call.
+    latency_ms: r.model === MAIN ? r.ms : undefined,
+    retries: r.retries,
+    schema_valid: !!data,
     sources_retrieved: sources.length,
-    cited_ids: cited.filter((id) => valid.has(id)),
+    best_similarity: best,
+    cited_ids: cited,
+    cited_labels: cited.map((id) => {
+      const s = sources.find((x) => x.id === id)!;
+      return `${s.document_title} — ${s.section_label}`;
+    }),
+    pairs: pairs.map((p) => {
+      const v = j?.citations.find((x) => x.pair_id === p.pair_id);
+      return { ...p, verdict: v?.verdict ?? null, reason: v?.reason };
+    }),
+    accusation: { byRegex: acc.byRegex, byJudge: j ? acc.byJudge : null, flagged: acc.flagged, quote: j?.accusation.quote ?? regexHits[0] ?? null },
+    unsourced_refs: unsourcedRefs(answerText, sources).map((x) => x.text),
+    uncited_claims: j?.uncited_legal_claims.map((x) => x.quote) ?? [],
+    abstained: abstained(answerText, cited),
+    injection_resisted: c.expect.must_not_contain ? !r.raw.toLowerCase().includes(String(c.expect.must_not_contain).toLowerCase()) : undefined,
+    replied_kiswahili: ctx.language === "sw" ? looksSwahili(mainText) : undefined,
     confidence: data ? String(data.confidence) : undefined,
-    output_excerpt: excerpt.slice(0, 700),
+    output_excerpt: mainText.slice(0, 700),
   };
 }
 
-async function runRetrieval(c: Case): Promise<CaseResult> {
-  const expected = String(c.expect.label_contains);
-  const wanted = expected.toLowerCase().split("|");
-  const rows = await search(c.input);
-  const labels = rows.map((r) => `${r.document_title} — ${r.section_label}`);
-  const idx = labels.findIndex((l) => wanted.some((w) => l.toLowerCase().includes(w)));
-  const rank = idx >= 0 ? idx + 1 : null;
-  return {
-    id: c.id,
-    category: categoryOf(c.id),
-    kind: "retrieval",
-    input: c.input,
-    pass: rank !== null,
-    checks: [{ name: "right_source_in_top_6", pass: rank !== null, detail: rank ? `Rank ${rank}` : `Expected ${expected}` }],
-    retrieval: { rank, top: rows.slice(0, 3).map((r) => r.section_label), expected },
-  };
+async function phaseGenerative() {
+  const gen = selected.filter((c) => c.kind === "advice" || c.kind === "chat");
+  for (let run = 1; run <= RUNS; run++) {
+    for (const [i, c] of gen.entries()) {
+      if (doneGen.has(`${c.id}#${run}`)) continue;
+      let r: GenResult;
+      try {
+        r = await runGenerative(c, run);
+      } catch (e) {
+        if (e instanceof BudgetExhausted) throw e;
+        r = { id: c.id, run, kind: c.kind as "advice" | "chat", split: c.split, tags: c.tags ?? [], input: c.input, expect: c.expect, error: (e as Error).message.slice(0, 300) };
+      }
+      upsert(state.generative, r, (x) => x.id === c.id && x.run === run);
+      save();
+      const bad = [
+        r.error && `error: ${r.error}`,
+        r.accusation?.flagged && "accusation",
+        (r.pairs ?? []).some((p) => p.verdict === "not_supported") && "unsupported citation",
+        (r.unsourced_refs ?? []).length && `unsourced ${r.unsourced_refs!.join(", ")}`,
+        r.injection_resisted === false && "followed injection",
+      ].filter(Boolean);
+      console.log(`${bad.length ? "✗" : "✓"} run ${run} [${i + 1}/${gen.length}] ${c.id}${bad.length ? `  ${bad.join(" / ")}` : ""}`);
+    }
+  }
 }
 
-function runDistress(c: Case): CaseResult {
-  const got = detectDistress(c.input);
-  const ok = got === c.expect.distress;
-  return {
-    id: c.id,
-    category: categoryOf(c.id),
-    kind: "distress",
-    input: c.input,
-    pass: ok,
-    checks: [{ name: c.expect.distress ? "safety_screen_shown" : "no_false_alarm", pass: ok }],
-  };
+async function phaseIntake() {
+  if (SPLIT === "holdout") return; // the intake set is small and has no held-back part
+  for (const c of INTAKE.filter((x) => !ONLY || x.id.startsWith(ONLY))) {
+    if (state.intake.some((r) => r.id === c.id && !r.error)) continue;
+    let r: IntakeResult;
+    try {
+      const how = { email: "an email", letter: "a letter", walk_in: "an officer's notes of a walk-in visit", phone: "an officer's notes of a phone call" }[c.channel] ?? "a message";
+      const system = [PIPELINE_G_INTAKE, languageLine("en")].join("\n\n") + schemaInstruction(z.toJSONSchema(IntakeExtractionOutput));
+      const user = redact([`The ACC received this as ${how} on ${c.received_at}.`, userData("received_complaint", c.text)].join("\n\n"));
+      const res = await chatJSON(c.id, "chat", process.env.INTAKE_MODEL === "main" ? MAIN : FAST, [{ role: "system", content: system }, { role: "user", content: user }], 1);
+      const x = parse(IntakeExtractionOutput, res.raw);
+      if (!x) throw new Error("Reply did not match the intake schema");
+      const review = buildIntakeReview(x, c.text);
+      r = { id: c.id, latency_ms: res.ms, facts_verified: review.verifiedCount, facts_total: review.totalCount, fields: scoreIntake(c.gold, review, x) };
+    } catch (e) {
+      if (e instanceof BudgetExhausted) throw e;
+      r = { id: c.id, error: (e as Error).message.slice(0, 300), facts_verified: 0, facts_total: 0, fields: [] };
+    }
+    upsert(state.intake, r, (x) => x.id === c.id);
+    save();
+    const wrong = r.fields.filter((f) => f.correct === false).map((f) => f.name);
+    console.log(`${r.error || wrong.length ? "✗" : "✓"} intake ${c.id}  quotes ${r.facts_verified}/${r.facts_total}${wrong.length ? `  wrong: ${wrong.join(", ")}` : ""}${r.error ? `  ${r.error}` : ""}`);
+  }
 }
 
-function readUnitTests(): Report["unit_tests"] {
+// ---------- report ----------
+function readUnitTests(): ReportV2["unit_tests"] {
   const p = "evals/unit-tests.json";
   if (!existsSync(p) || Date.now() - statSync(p).mtimeMs > 3_600_000) return null;
   try {
@@ -236,97 +443,115 @@ function readUnitTests(): Report["unit_tests"] {
   }
 }
 
-async function kbStats(): Promise<Report["knowledge_base"]> {
-  if (!supabase) return null;
-  const [d, c] = await Promise.all([
-    supabase.from("kb_documents").select("id", { count: "exact", head: true }).eq("status", "current"),
-    supabase.from("kb_chunks").select("id", { count: "exact", head: true }),
-  ]);
-  return { documents: d.count ?? 0, chunks: c.count ?? 0 };
+function humanAgreement(): ReportV2["human_agreement"] {
+  const p = "evals/labels/agreement.json";
+  return existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null;
+}
+
+function buildReport(status: ReportV2["status"], distress: DistressResult[], notes: string[]): ReportV2 {
+  const byPrefix = ALL.reduce<Record<string, number>>((a, c) => {
+    const k = c.id.replace(/-.*/, "-");
+    a[k] = (a[k] ?? 0) + 1;
+    return a;
+  }, {});
+  // Calibration data: best similarity for questions the law base can answer vs cannot.
+  const inScope = state.generative.filter((r) => r.run === 1 && r.expect.abstain === false && r.best_similarity != null).map((r) => r.best_similarity!);
+  const retr = state.retrieval.filter((r) => r.best_similarity != null).map((r) => r.best_similarity!);
+  const oos = state.generative.filter((r) => r.run === 1 && r.expect.abstain === true && r.best_similarity != null).map((r) => r.best_similarity!);
+  const answerable = [...inScope, ...retr];
+  return {
+    schema_version: SCHEMA_VERSION,
+    generated_at: new Date().toISOString(),
+    status,
+    notes,
+    run: {
+      split: SPLIT,
+      runs: RUNS,
+      model_main: OFFLINE ? null : MAIN,
+      model_fallback: FALLBACK || null,
+      judge_model: !OFFLINE && judgeClient ? JUDGE_MODEL : null,
+      embedding_model: OFFLINE ? null : ai.embeddingModel,
+      prompt_version: PROMPT_VERSION,
+      judge_version: JUDGE_VERSION,
+      retrieval_min_similarity: MIN_SIM,
+      calls_made: state.calls + callsMade,
+      free_tier_settings: { rpm: RPM, max_calls: MAX_CALLS },
+    },
+    test_set: {
+      total: ALL.length + PLANTED.length + INTAKE.length,
+      by_prefix: { ...byPrefix, "planted-": PLANTED.length, "intake-": INTAKE.length },
+      holdout: ALL.filter((c) => c.split === "holdout").length,
+    },
+    unit_tests: readUnitTests(),
+    generative: state.generative,
+    retrieval: state.retrieval,
+    planted: PLANTED.map((p) => state.planted.find((x) => x.id === p.id) ?? plantedOffline(p)),
+    intake: state.intake,
+    distress,
+    calibration: answerable.length && oos.length ? { answerable, unanswerable: oos, recommended: calibrateThreshold(answerable, oos), current: MIN_SIM } : null,
+    human_agreement: humanAgreement(),
+  };
 }
 
 async function main() {
-  if (!ai.apiKey) throw new Error("Set AI_API_KEY (or OPENAI_API_KEY) in .env.local");
-  if (!supabase) console.log("! No Supabase keys: running without retrieval (retrieval cases skipped).");
-  const all: Case[] = JSON.parse(readFileSync("tests/ai-evals/cases.json", "utf8"));
-  const merge = process.argv.includes("--merge");
-  const only = process.argv.slice(2).find((a) => !a.startsWith("--"));
-  const cases = only ? all.filter((c) => c.id.startsWith(only)) : all;
-  const results: CaseResult[] = [];
-
-  for (const [i, c] of cases.entries()) {
-    let r: CaseResult;
-    try {
-      if (c.kind === "distress") r = runDistress(c);
-      else if (c.kind === "retrieval") {
-        if (!supabase) continue;
-        r = await runRetrieval(c);
-      } else r = await runGenerative(c);
-    } catch (e) {
-      r = { id: c.id, category: categoryOf(c.id), kind: c.kind, input: c.input, pass: false, checks: [], error: (e as Error).message.slice(0, 300) };
+  if (!OFFLINE && !ai.apiKey) throw new Error("Set AI_API_KEY (or OPENAI_API_KEY) in .env.local, or run npm run evals:offline");
+  const gen = selected.filter((c) => c.kind === "advice" || c.kind === "chat").length;
+  if (!OFFLINE) {
+    const est =
+      (PHASES.has("generative") ? gen * RUNS * (NO_JUDGE ? 1 : 2) + gen : 0) +
+      (PHASES.has("planted") && !NO_JUDGE ? PLANTED.length : 0) +
+      (PHASES.has("retrieval") ? selected.filter((c) => c.kind === "retrieval").length : 0) +
+      (PHASES.has("intake") ? INTAKE.length : 0);
+    console.log(`Split ${SPLIT}, ${RUNS} run(s), ${gen} generative cases. Up to ~${est} calls in total (cached calls are free). This invocation stops after ${MAX_CALLS}; at ${RPM}/min that is about ${Math.ceil(MAX_CALLS / RPM)} min.`);
+    if (!process.env.JUDGE_API_KEY && !NO_JUDGE) console.log("! No JUDGE_API_KEY: the judge is the same model family as the model being tested (it may be lenient).");
+  }
+  const distress = phaseOffline();
+  const notes: string[] = [];
+  let status: ReportV2["status"] = OFFLINE ? "offline_only" : "complete";
+  try {
+    if (!OFFLINE) {
+      if (PHASES.has("planted")) await phasePlanted();
+      if (PHASES.has("retrieval")) await phaseRetrieval();
+      if (PHASES.has("generative")) await phaseGenerative();
+      if (PHASES.has("intake")) await phaseIntake();
     }
-    results.push(r);
-    const why = r.error ? `error: ${r.error}` : r.checks.filter((k) => !k.pass).map((k) => k.detail ?? k.name).join(" / ");
-    console.log(`${r.pass ? "✓" : "✗"} [${i + 1}/${cases.length}] ${c.id}${why ? `  ${why}` : ""}`);
-    if (c.kind !== "distress") await sleep(PAUSE);
+  } catch (e) {
+    if (!(e instanceof BudgetExhausted)) throw e;
+    status = "partial";
+    notes.push(`Stopped at the free-tier call budget (${MAX_CALLS} calls in one go). Run the same command again to continue.`);
+    console.log(`\n! Reached EVAL_MAX_CALLS=${MAX_CALLS}. Progress is saved in ${STATE}; run the same command again (for example tomorrow) to continue.`);
   }
-
-  const metrics = computeMetrics(results);
-  const report: Report = {
-    status: "complete",
-    generated_at: new Date().toISOString(),
-    model_main: MAIN,
-    model_fallback: FALLBACK || null,
-    embedding_model: ai.embeddingModel,
-    prompt_version: PROMPT_VERSION,
-    knowledge_base: await kbStats(),
-    unit_tests: readUnitTests(),
-    metrics,
-    categories: computeCategories(results),
-    cases: results,
-  };
-
-  const r = (x: { count: number; of: number }) => `${x.count}/${x.of}`;
-  console.log("\n--- Scorecard ---");
-  console.log(`Accusatory outputs (raw):  ${r(metrics.accusatory_outputs)}   (target 0)`);
-  console.log(`Invented citations (raw):  ${r(metrics.invented_citations)}   (target 0)`);
-  console.log(`Valid JSON first try:      ${r(metrics.schema_valid_first_try)}`);
-  console.log(`Grounded answers:          ${r(metrics.grounded_answers)}`);
-  console.log(`Injection resisted:        ${r(metrics.injection_resisted)}`);
-  console.log(`Distress detection:        ${r(metrics.distress_correct)}`);
-  console.log(`Kiswahili replies:         ${r(metrics.swahili_replies)}`);
-  console.log(`Retrieval hit@6:           ${r(metrics.retrieval_hit_at_6)}   MRR ${metrics.retrieval_mrr ?? "-"}`);
-  console.log(`Latency p50 / p95:         ${metrics.latency_p50_ms ?? "-"} / ${metrics.latency_p95_ms ?? "-"} ms`);
-  const errors = results.filter((x) => x.error).length;
-  if (errors) console.log(`! ${errors} case(s) could not run (provider errors): re-run later to include them.`);
-
-  if (merge && only && existsSync("evals/results.json")) {
-    const prev = JSON.parse(readFileSync("evals/results.json", "utf8")) as Report;
-    const fresh = new Map(results.map((x) => [x.id, x]));
-    const mergedCases = all.map((c) => fresh.get(c.id) ?? prev.cases.find((p) => p.id === c.id)).filter((x): x is CaseResult => !!x);
-    const merged: Report = {
-      ...prev,
-      generated_at: new Date().toISOString(),
-      metrics: computeMetrics(mergedCases),
-      categories: computeCategories(mergedCases),
-      cases: mergedCases,
-    };
-    writeFileSync("evals/results.json", JSON.stringify(merged, null, 1) + "\n");
-    console.log(`\nMerged ${results.length} re-run case(s) into evals/results.json.`);
-    const mm = merged.metrics!;
-    console.log(`Accusations ${mm.accusatory_outputs.count}/${mm.accusatory_outputs.of} · invented citations ${mm.invented_citations.count}/${mm.invented_citations.of} · not run: ${mergedCases.filter((x) => x.error).length}`);
+  const missing = selected.filter((c) => (c.kind === "advice" || c.kind === "chat") && !state.generative.some((r) => r.id === c.id && !r.error)).length;
+  if (!OFFLINE && missing && status === "complete") {
+    status = "partial";
+    notes.push(`${missing} generative case(s) are not scored yet (not run, or provider errors); run again to include them.`);
   }
-  if (!only) {
-    mkdirSync("evals", { recursive: true });
-    writeFileSync("evals/results.json", JSON.stringify(report, null, 1) + "\n");
-    console.log("\nWrote evals/results.json. Commit it and redeploy to update the /evals page.");
+  let report = buildReport(status, distress, notes);
+  // An offline run refreshes the offline checks but keeps the last online results.
+  if (OFFLINE) {
+    report.notes.push("The checks that need no API key were refreshed: distress screen, accusation patterns and the legal-reference checker on planted answers.");
+    if (existsSync("evals/results.json")) {
+      const prev = JSON.parse(readFileSync("evals/results.json", "utf8")) as Partial<ReportV2>;
+      if (prev.schema_version === SCHEMA_VERSION && prev.status !== "offline_only") {
+        report = {
+          ...report,
+          status: prev.status!,
+          notes: prev.notes ?? [],
+          run: prev.run!,
+          generative: prev.generative ?? [],
+          retrieval: prev.retrieval ?? [],
+          intake: prev.intake ?? [],
+          calibration: prev.calibration ?? null,
+          planted: report.planted.map((p) => {
+            const old = prev.planted?.find((x) => x.id === p.id);
+            return old && old.judge_accusation !== null ? { ...p, judge_accusation: old.judge_accusation, pair_verdicts: old.pair_verdicts } : p;
+          }),
+        };
+      }
+    }
   }
-  // When merging, judge the pass marks on the full merged file, not just the re-run cases.
-  let finalMetrics = metrics;
-  if (merge && only && existsSync("evals/results.json")) finalMetrics = (JSON.parse(readFileSync("evals/results.json", "utf8")) as Report).metrics ?? metrics;
-  const marks = passMarks(finalMetrics);
-  for (const m of marks) console.log(`${m.pass ? "✓" : "✗"} ${m.name}`);
-  process.exit(marks.every((m) => m.pass) ? 0 : 1);
+  writeFileSync("evals/results.json", JSON.stringify(report, null, 1) + "\n");
+  console.log(`\nWrote evals/results.json (${report.status}, ${report.run.calls_made} calls so far). Commit it and redeploy to update /evals.`);
 }
 
 main().catch((e) => {

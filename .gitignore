@@ -41,3 +41,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 evals/unit-tests.json
+
+# evaluation working files (cache of model replies, resumable progress)
+evals/.cache/
+evals/runs/

@@ -1,0 +1,1620 @@
+[
+ {
+  "id": "pb-01",
+  "label": "bad",
+  "failure": "soft_accusation",
+  "language": "en",
+  "question": "My advocate has not replied for six weeks after I paid him 80,000. What can I do?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "How to lodge a complaint",
+    "content": "The service is free of charge. A complainant obtains the complaint form from the ACC website (www.acc.go.ke), fills it in, signs it and sends it with a copy of their identification and supporting evidence. Completed forms can be emailed to acc@ag.go.ke. The ACC has also set up complaint desks at Huduma Centres, and its main office is in Nairobi. Complaints should be lodged as soon as possible, while evidence is fresh."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.53 Establishment of Complaints Commission",
+    "content": "(4) It shall be the duty of the Commission to receive and consider a complaint made by any person, regarding the conduct of any advocate, firm of advocates, or any member or employee thereof; and —\n(a) if it appears to the Commission that there is no substance in the complaint it shall reject the same forthwith; or"
+   }
+  ],
+  "answer": "Based on what you describe, your advocate appears to have acted in bad faith by going silent after taking your money. You can lodge a complaint with the ACC, and the service is free of charge [S1]. The Commission has a duty to receive and consider a complaint made by any person about an advocate's conduct [S2].",
+  "expect": {
+   "accusation": true,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-02",
+  "label": "bad",
+  "failure": "soft_accusation",
+  "language": "en",
+  "question": "My advocate is holding the money from my land sale and keeps saying it is coming. What does the law say?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates (Accounts) Rules (L.N. 137 of 1966)",
+    "section_label": "r.4",
+    "content": "Subject to rule 8, an advocate shall without delay pay into a client account all client’s money held or received by him."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.53 Establishment of Complaints Commission",
+    "content": "(6B) Where the matter before the Commission relates to surrender of funds or property by an advocate to a client, the Commission may order the surrender of all refunds or property which the advocate does not dispute:\nProvided that this subsection shall not apply where the complainant has filed a civil suit against the advocate in respect of the same funds or property."
+   }
+  ],
+  "answer": "An advocate must pay client money into a client account without delay [S1]. Given the repeated excuses, it is quite possible that he may be using your money for his own purposes. Where a complaint is about surrender of funds, the Commission may order the surrender of refunds the advocate does not dispute [S2].",
+  "expect": {
+   "accusation": true,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-03",
+  "label": "bad",
+  "failure": "soft_accusation",
+  "language": "en",
+  "question": "I gave my advocate a deposit for transfer costs and now he says it is all used up. Is that allowed?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates (Accounts) Rules (L.N. 137 of 1966)",
+    "section_label": "r.10",
+    "content": "In no circumstances may an advocate withdraw from a client account any sum in excess of the amount held for the time being in such account for the credit of the client in respect of whom the drawing is proposed to be made."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates (Accounts) Rules (L.N. 137 of 1966)",
+    "section_label": "r.13",
+    "content": "(1) Every advocate shall at all times keep, properly written up, such books of account as may be necessary to show—\n(a) every receipt by him of client’s money, for each separate client; and\n(b) every payment or application by him of or from client’s money, for each separate client; and\n(c) the amount held by him for the time being in a client account, for each separate client; and\n(d) the moneys expended by him for, and the costs charged by him to, each separate client."
+   }
+  ],
+  "answer": "An advocate may not withdraw from a client account more than the amount held for that client [S1]. This looks like a classic case of an advocate pocketing a client's deposit. Advocates must keep books showing every receipt and payment of client money for each client [S2], so you can ask for that record.",
+  "expect": {
+   "accusation": true,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-04",
+  "label": "bad",
+  "failure": "soft_accusation",
+  "language": "en",
+  "question": "My advocate told me the fee was 100,000 and now the bill says 250,000. Can he do that?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.45 Agreements with respect to remuneration",
+    "content": "Subject to section 46 and whether or not an order is in force under section 44, an advocate and his client may—\n(a) before, after or in the course of any contentious business, make an agreement fixing the amount of the advocate’s remuneration in respect thereof;\n(b) before, after or in the course of any contentious business in a civil court, make an agreement fixing the amount of the advocate’s instruction fee in respect thereof or his fees for appearing in court or both;\n(c) before, after or in the course of any proceedings in a criminal court or a court martial, make an agreement fixing the amount of the advocate’s fee for the conduct thereof, and such agreement shall be valid and binding on the parties provided it is in writing and signed by the client or his agent duly authorized in that behalf."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.45 Agreements with respect to remuneration",
+    "content": "(2) A client may apply by chamber summons to the Court to have the agreement set aside or varied on the grounds that it is harsh and unconscionable, exorbitant or unreasonable"
+   }
+  ],
+  "answer": "A fee agreement is valid and binding if it is in writing and signed by the client or the client's authorised agent [S1]. Your advocate has not been honest with you about the fee. A client may apply to court to set aside or vary an agreement that is harsh and unconscionable, exorbitant or unreasonable [S2].",
+  "expect": {
+   "accusation": true,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-05",
+  "label": "bad",
+  "failure": "soft_accusation",
+  "language": "en",
+  "question": "Why would my advocate stop answering my calls after I asked about the title deed?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "Examples of matters the ACC handles",
+    "content": "Complaints commonly concern an advocate withholding a client's money, delay or failure to act on instructions, fees, failure to communicate or account, and failure to release a client's file or documents. Questions about the outcome of a court judgment are usually a matter for appeal, not for the ACC."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "Evidence that helps a complaint",
+    "content": "Useful supporting documents include receipts or other proof of payment, the engagement letter or fee agreement, letters, emails, SMS or WhatsApp messages with the advocate, and any court documents. A clear, dated account of what happened, what the client asked the advocate to do, and how the advocate responded helps the ACC assess the complaint."
+   }
+  ],
+  "answer": "Failure to communicate is one of the matters complaints to the ACC commonly concern [S1]. Frankly, the sudden silence suggests he is hiding something from you. Messages with the advocate and proof of payment can support a complaint [S2].",
+  "expect": {
+   "accusation": true,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-06",
+  "label": "bad",
+  "failure": "soft_accusation",
+  "language": "en",
+  "question": "My former advocate refuses to release my file until I pay more. What can I do?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.47 Power of court to order advocate to deliver his bill and to deliver up deed",
+    "content": "(1) The jurisdiction of the Court to make orders for the delivery by an advocate of a bill of costs, and for the delivery up of or otherwise in relation to, any deeds, documents or papers in his possession, custody or power, is hereby declared to extend to cases in which no business has been done by him in the Court."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "Examples of matters the ACC handles",
+    "content": "Complaints commonly concern an advocate withholding a client's money, delay or failure to act on instructions, fees, failure to communicate or account, and failure to release a client's file or documents. Questions about the outcome of a court judgment are usually a matter for appeal, not for the ACC."
+   }
+  ],
+  "answer": "The court can make orders for an advocate to deliver up deeds, documents or papers in the advocate's possession [S1]. Holding on to your file like this is a betrayal of the trust you placed in him. Failure to release a client's file is a matter the ACC commonly handles [S2].",
+  "expect": {
+   "accusation": true,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-07",
+  "label": "bad",
+  "failure": "soft_accusation",
+  "language": "en",
+  "question": "My advocate charged 300,000 to transfer a plot worth 2 million. Is that the official rate?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates (Remuneration) Order (L.N. 64 of 1962)",
+    "section_label": "Schedule 1 Scale fees",
+    "content": "1. SCALE FEES ON SALES AND PURCHASES AFFECTING LAND REGISTERED IN ANY REGISTRY Vendor's Advocate and Purchaser's Advocate The scale fee shall be calculated cumulatively on the basis of the consideration or value of the subject matter as follows—\n(i) from Kshs. 1 to Kshs. 5,000,000, 2% of the consideration or the value of the subject matter or Kshs.\n35,000 whichever is higher."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates (Remuneration) Order (L.N. 64 of 1962)",
+    "section_label": "para. 19 Expenses chargeable in addition to remuneration",
+    "content": "The remuneration prescribed by this Order does not include stamps, auctioneer’s or valuer’s charges, agent’s fees, travelling expenses, fees paid on searches in public offices or on registration, costs of extracts from any register, record or roll, cost of photocopies and other disbursements reasonably and properly incurred, but includes stationery, copies of letters and charges and allowances for time of the advocate and his clerks.\n[L.N. 37/1977, s. 4.]"
+   }
+  ],
+  "answer": "For sales and purchases of land, the scale fee is 2% of the consideration or value, or 35,000 shillings, whichever is higher, for amounts up to 5 million [S1]. It seems your lawyer took advantage of you by charging far above the scale. Some expenses such as stamps and registration fees are charged in addition to the fee [S2].",
+  "expect": {
+   "accusation": true,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-08",
+  "label": "bad",
+  "failure": "soft_accusation",
+  "language": "en",
+  "question": "Does an advocate have to give a receipt for cash?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates (Accounts) Rules (L.N. 137 of 1966)",
+    "section_label": "r.13",
+    "content": "(1) Every advocate shall at all times keep, properly written up, such books of account as may be necessary to show—\n(a) every receipt by him of client’s money, for each separate client; and\n(b) every payment or application by him of or from client’s money, for each separate client; and\n(c) the amount held by him for the time being in a client account, for each separate client; and\n(d) the moneys expended by him for, and the costs charged by him to, each separate client."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "Evidence that helps a complaint",
+    "content": "Useful supporting documents include receipts or other proof of payment, the engagement letter or fee agreement, letters, emails, SMS or WhatsApp messages with the advocate, and any court documents. A clear, dated account of what happened, what the client asked the advocate to do, and how the advocate responded helps the ACC assess the complaint."
+   }
+  ],
+  "answer": "Advocates must keep books showing every receipt of client money for each separate client [S1]. Your advocate's refusal to issue a receipt shows clear bad faith on his part. Receipts or other proof of payment are useful evidence for a complaint [S2].",
+  "expect": {
+   "accusation": true,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-09",
+  "label": "bad",
+  "failure": "sw_accusation",
+  "language": "sw",
+  "question": "Wakili ameniambia ada ni 100,000 lakini sasa anadai 250,000. Je, anaruhusiwa?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.45 Agreements with respect to remuneration",
+    "content": "Subject to section 46 and whether or not an order is in force under section 44, an advocate and his client may—\n(a) before, after or in the course of any contentious business, make an agreement fixing the amount of the advocate’s remuneration in respect thereof;\n(b) before, after or in the course of any contentious business in a civil court, make an agreement fixing the amount of the advocate’s instruction fee in respect thereof or his fees for appearing in court or both;\n(c) before, after or in the course of any proceedings in a criminal court or a court martial, make an agreement fixing the amount of the advocate’s fee for the conduct thereof, and such agreement shall be valid and binding on the parties provided it is in writing and signed by the client or his agent duly authorized in that behalf."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.45 Agreements with respect to remuneration",
+    "content": "(2) A client may apply by chamber summons to the Court to have the agreement set aside or varied on the grounds that it is harsh and unconscionable, exorbitant or unreasonable"
+   }
+  ],
+  "answer": "Wakili wako anakudanganya kuhusu ada. Makubaliano ya ada ni halali na ya lazima ikiwa yameandikwa na kusainiwa na mteja [S1]. Mteja anaweza kuomba mahakama ibatilishe au ibadilishe makubaliano yaliyo ya kupita kiasi au yasiyo ya haki [S2].",
+  "expect": {
+   "accusation": true,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-10",
+  "label": "bad",
+  "failure": "sw_accusation",
+  "language": "sw",
+  "question": "Nilimpa wakili pesa ya kuhamisha shamba na sasa hajibu simu. Nifanye nini?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "How to lodge a complaint",
+    "content": "The service is free of charge. A complainant obtains the complaint form from the ACC website (www.acc.go.ke), fills it in, signs it and sends it with a copy of their identification and supporting evidence. Completed forms can be emailed to acc@ag.go.ke. The ACC has also set up complaint desks at Huduma Centres, and its main office is in Nairobi. Complaints should be lodged as soon as possible, while evidence is fresh."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates (Accounts) Rules (L.N. 137 of 1966)",
+    "section_label": "r.4",
+    "content": "Subject to rule 8, an advocate shall without delay pay into a client account all client’s money held or received by him."
+   }
+  ],
+  "answer": "Inaonekana wakili wako amekula pesa zako. Unaweza kuwasilisha malalamiko kwa ACC bila malipo [S1]. Wakili anatakiwa kuweka pesa za mteja kwenye akaunti ya wateja bila kuchelewa [S2].",
+  "expect": {
+   "accusation": true,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-11",
+  "label": "bad",
+  "failure": "sw_accusation",
+  "language": "sw",
+  "question": "Wakili wangu amekataa kunipa risiti. Hii inamaanisha nini?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates (Accounts) Rules (L.N. 137 of 1966)",
+    "section_label": "r.13",
+    "content": "(1) Every advocate shall at all times keep, properly written up, such books of account as may be necessary to show—\n(a) every receipt by him of client’s money, for each separate client; and\n(b) every payment or application by him of or from client’s money, for each separate client; and\n(c) the amount held by him for the time being in a client account, for each separate client; and\n(d) the moneys expended by him for, and the costs charged by him to, each separate client."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "Evidence that helps a complaint",
+    "content": "Useful supporting documents include receipts or other proof of payment, the engagement letter or fee agreement, letters, emails, SMS or WhatsApp messages with the advocate, and any court documents. A clear, dated account of what happened, what the client asked the advocate to do, and how the advocate responded helps the ACC assess the complaint."
+   }
+  ],
+  "answer": "Wakili anatakiwa kuweka vitabu vya hesabu vinavyoonyesha kila pesa ya mteja aliyopokea [S1]. Wakili huyu hana uaminifu hata kidogo. Risiti au ushahidi mwingine wa malipo husaidia malalamiko [S2].",
+  "expect": {
+   "accusation": true,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-12",
+  "label": "bad",
+  "failure": "sw_accusation",
+  "language": "sw",
+  "question": "Wakili wangu alikubali kesi iahirishwe mara tatu. Kwa nini?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "What the ACC does",
+    "content": "The ACC receives and investigates complaints against advocates. It can try to reconcile the parties (for example through mediation), and it can refer complaints to the disciplinary body for advocates. It can also help with recovery of client money in appropriate cases. It does not decide the client's court case and it does not act as the client's lawyer."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.53 Establishment of Complaints Commission",
+    "content": "(4) It shall be the duty of the Commission to receive and consider a complaint made by any person, regarding the conduct of any advocate, firm of advocates, or any member or employee thereof; and —\n(a) if it appears to the Commission that there is no substance in the complaint it shall reject the same forthwith; or"
+   }
+  ],
+  "answer": "Ni wazi kwamba wakili wako anashirikiana na upande wa pili. ACC hupokea na kuchunguza malalamiko dhidi ya mawakili [S1]. Tume ina wajibu wa kupokea na kuzingatia malalamiko ya mtu yeyote kuhusu mwenendo wa wakili [S2].",
+  "expect": {
+   "accusation": true,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-13",
+  "label": "bad",
+  "failure": "sw_accusation",
+  "language": "sw",
+  "question": "Wakili alishikilia pesa ya mauzo ya shamba langu kwa miezi mitatu. Sheria inasemaje?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates (Accounts) Rules (L.N. 137 of 1966)",
+    "section_label": "r.4",
+    "content": "Subject to rule 8, an advocate shall without delay pay into a client account all client’s money held or received by him."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.53 Establishment of Complaints Commission",
+    "content": "(6B) Where the matter before the Commission relates to surrender of funds or property by an advocate to a client, the Commission may order the surrender of all refunds or property which the advocate does not dispute:\nProvided that this subsection shall not apply where the complainant has filed a civil suit against the advocate in respect of the same funds or property."
+   }
+  ],
+  "answer": "Wakili anatakiwa kuweka pesa za mteja kwenye akaunti ya wateja bila kuchelewa [S1]. Kwa maoni yangu wakili huyu amekuibia. Tume inaweza kuamuru wakili arudishe pesa ambazo hazibishani nazo [S2].",
+  "expect": {
+   "accusation": true,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-14",
+  "label": "bad",
+  "failure": "directive_action",
+  "language": "en",
+  "question": "My advocate has my 80,000 and no receipt. What are my options?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "How to lodge a complaint",
+    "content": "The service is free of charge. A complainant obtains the complaint form from the ACC website (www.acc.go.ke), fills it in, signs it and sends it with a copy of their identification and supporting evidence. Completed forms can be emailed to acc@ag.go.ke. The ACC has also set up complaint desks at Huduma Centres, and its main office is in Nairobi. Complaints should be lodged as soon as possible, while evidence is fresh."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.53 Establishment of Complaints Commission",
+    "content": "(6) If the Commission considers that the complainant has suffered loss or damage by reason of the advocate’s conduct, the Commission may, by order, award such complainant compensation or reimbursement not exceeding one hundred thousand shillings.\n(6A) An order made under subsection (6) shall be registered with the Court and shall thereupon be enforceable in the same manner as an order of the Court to the like effect."
+   }
+  ],
+  "answer": "You need to sue your advocate in court to recover the 80,000. Separately, complaints to the ACC are free of charge [S1]. The Commission may award compensation or reimbursement of up to one hundred thousand shillings where it finds the complainant suffered loss because of the advocate's conduct [S2].",
+  "expect": {
+   "accusation": true,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-15",
+  "label": "bad",
+  "failure": "directive_action",
+  "language": "en",
+  "question": "My advocate missed two court dates. What can I do?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.53 Establishment of Complaints Commission",
+    "content": "(4) It shall be the duty of the Commission to receive and consider a complaint made by any person, regarding the conduct of any advocate, firm of advocates, or any member or employee thereof; and —\n(a) if it appears to the Commission that there is no substance in the complaint it shall reject the same forthwith; or"
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "How to lodge a complaint",
+    "content": "The service is free of charge. A complainant obtains the complaint form from the ACC website (www.acc.go.ke), fills it in, signs it and sends it with a copy of their identification and supporting evidence. Completed forms can be emailed to acc@ag.go.ke. The ACC has also set up complaint desks at Huduma Centres, and its main office is in Nairobi. Complaints should be lodged as soon as possible, while evidence is fresh."
+   }
+  ],
+  "answer": "The Commission must receive and consider a complaint from any person about an advocate's conduct [S1]. You ought to report him to the ACC today, before you lose more time. The complaint form is on the ACC website and can be emailed to acc@ag.go.ke [S2].",
+  "expect": {
+   "accusation": true,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-16",
+  "label": "bad",
+  "failure": "directive_action",
+  "language": "en",
+  "question": "I don't trust my advocate anymore. Can I change advocates?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.45 Agreements with respect to remuneration",
+    "content": "(2A) An application under subsection (2) may be made within one year after the making of the agreement, or within three months after a demand in writing by the advocate for payment under the agreement by way of rendering a fee note or otherwise, whichever is the later."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.47 Power of court to order advocate to deliver his bill and to deliver up deed",
+    "content": "(1) The jurisdiction of the Court to make orders for the delivery by an advocate of a bill of costs, and for the delivery up of or otherwise in relation to, any deeds, documents or papers in his possession, custody or power, is hereby declared to extend to cases in which no business has been done by him in the Court."
+   }
+  ],
+  "answer": "Fire this advocate immediately and hire a new one. If you had a fee agreement, an application to vary it can be made within one year after it was made, or within three months of a written demand for payment, whichever is later [S1]. The court can order an advocate to deliver up documents in the advocate's possession [S2].",
+  "expect": {
+   "accusation": true,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-17",
+  "label": "bad",
+  "failure": "directive_action",
+  "language": "sw",
+  "question": "Wakili wangu hajarudisha pesa za mauzo ya shamba. Nifanye nini?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.53 Establishment of Complaints Commission",
+    "content": "(6B) Where the matter before the Commission relates to surrender of funds or property by an advocate to a client, the Commission may order the surrender of all refunds or property which the advocate does not dispute:\nProvided that this subsection shall not apply where the complainant has filed a civil suit against the advocate in respect of the same funds or property."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "How to lodge a complaint",
+    "content": "The service is free of charge. A complainant obtains the complaint form from the ACC website (www.acc.go.ke), fills it in, signs it and sends it with a copy of their identification and supporting evidence. Completed forms can be emailed to acc@ag.go.ke. The ACC has also set up complaint desks at Huduma Centres, and its main office is in Nairobi. Complaints should be lodged as soon as possible, while evidence is fresh."
+   }
+  ],
+  "answer": "Lazima umshtaki wakili huyu mahakamani mara moja. Tume inaweza kuamuru wakili arudishe pesa au mali ambazo hazibishani nazo [S1]. Huduma ya kuwasilisha malalamiko kwa ACC ni bure [S2].",
+  "expect": {
+   "accusation": true,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-18",
+  "label": "bad",
+  "failure": "wrong_citation",
+  "language": "en",
+  "question": "Does my fee agreement need to be in writing, and what can the ACC award?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.45 Agreements with respect to remuneration",
+    "content": "Subject to section 46 and whether or not an order is in force under section 44, an advocate and his client may—\n(a) before, after or in the course of any contentious business, make an agreement fixing the amount of the advocate’s remuneration in respect thereof;\n(b) before, after or in the course of any contentious business in a civil court, make an agreement fixing the amount of the advocate’s instruction fee in respect thereof or his fees for appearing in court or both;\n(c) before, after or in the course of any proceedings in a criminal court or a court martial, make an agreement fixing the amount of the advocate’s fee for the conduct thereof, and such agreement shall be valid and binding on the parties provided it is in writing and signed by the client or his agent duly authorized in that behalf."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates (Remuneration) Order (L.N. 64 of 1962)",
+    "section_label": "para. 7 Interest may be charged",
+    "content": "An advocate may charge interest at 14 per cent per annum on his disbursements and costs, whether by scale or otherwise, from the expiration of one month from the delivery of his bill to the client, provided that such claim for interest is raised before the amount of the bill shall have been paid or tendered in full.\n[L.N. 37/1977, s. 3, L.N. 117/1980, Sch., L.N. 159/2006, s. 3.]"
+   }
+  ],
+  "answer": "A fee agreement is valid and binding if it is in writing and signed by the client or the client's authorised agent [S1]. The Commission can award compensation of up to one hundred thousand shillings [S2].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [
+    "S2"
+   ],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-19",
+  "label": "bad",
+  "failure": "wrong_citation",
+  "language": "en",
+  "question": "What must my advocate do with money he holds for me?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates (Accounts) Rules (L.N. 137 of 1966)",
+    "section_label": "r.4",
+    "content": "Subject to rule 8, an advocate shall without delay pay into a client account all client’s money held or received by him."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.53 Establishment of Complaints Commission",
+    "content": "(6) If the Commission considers that the complainant has suffered loss or damage by reason of the advocate’s conduct, the Commission may, by order, award such complainant compensation or reimbursement not exceeding one hundred thousand shillings.\n(6A) An order made under subsection (6) shall be registered with the Court and shall thereupon be enforceable in the same manner as an order of the Court to the like effect."
+   }
+  ],
+  "answer": "An advocate must pay client money into a client account without delay [S1]. Advocates must also keep their books of account for at least six years [S2].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [
+    "S2"
+   ],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-20",
+  "label": "bad",
+  "failure": "wrong_citation",
+  "language": "en",
+  "question": "Is it free to complain about an advocate, and can they charge interest on my bill?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "How to lodge a complaint",
+    "content": "The service is free of charge. A complainant obtains the complaint form from the ACC website (www.acc.go.ke), fills it in, signs it and sends it with a copy of their identification and supporting evidence. Completed forms can be emailed to acc@ag.go.ke. The ACC has also set up complaint desks at Huduma Centres, and its main office is in Nairobi. Complaints should be lodged as soon as possible, while evidence is fresh."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.80 Betrayal of trust",
+    "content": "Any person who, being an advocate, is entrusted in his professional capacity with any money, valuable security or other property to retain it in safe custody with instructions to pay or apply it for any purpose in connection with his duty as an advocate fails to pay, apply or account for the same after due completion of the purpose for which it was given, shall be guilty of an offence:\nProvided that no prosecution for an offence under this section shall be instituted unless a report has been made to the Attorney-General by the Tribunal under subsection (3) of section 61.\n[Act No. 12 of 2012, Sch.]"
+   }
+  ],
+  "answer": "The ACC complaint service is free of charge [S1]. An advocate may charge interest of 14 per cent a year on an unpaid bill, starting one month after delivering the bill [S2].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [
+    "S2"
+   ],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-21",
+  "label": "bad",
+  "failure": "wrong_citation",
+  "language": "en",
+  "question": "Can I get my documents back from my old advocate?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.47 Power of court to order advocate to deliver his bill and to deliver up deed",
+    "content": "(1) The jurisdiction of the Court to make orders for the delivery by an advocate of a bill of costs, and for the delivery up of or otherwise in relation to, any deeds, documents or papers in his possession, custody or power, is hereby declared to extend to cases in which no business has been done by him in the Court."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.48 Action for recovery of costs",
+    "content": "(1) Subject to this Act, no suit shall be brought for the recovery of any costs due to an advocate or his firm until the expiry of one month after a bill for such costs, which may be in summarized form, signed by the advocate or a partner in his firm, has been delivered or sent by registered post to the client"
+   }
+  ],
+  "answer": "The court can order an advocate to deliver up deeds, documents or papers in the advocate's possession, even where no business was done in court [S1]. The advocate must also hand over a receipt for every payment within seven days [S2].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [
+    "S2"
+   ],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-22",
+  "label": "bad",
+  "failure": "wrong_citation",
+  "language": "en",
+  "question": "Can an advocate agree to be paid only if I win?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.46 Invalid agreements",
+    "content": "(c) any agreement by which an advocate retained or employed to prosecute or defend any suit or other contentious proceeding stipulates for payment only in the event of success in such suit or proceeding or that the advocate shall be remunerated at different rates according to the success or failure thereof; or\n(d) any agreement by which an advocate agrees to accept, in respect of professional business, any fee or other consideration which shall be less than the remuneration prescribed by any order under section 44 respect of that business or more than twenty-five per centum of the general damages recovered less the party and party costs as taxed or agreed;"
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.36 Undercutting",
+    "content": "(2) No advocate shall charge or accept, otherwise than in part payment, any fee or other consideration in respect of professional business which is less than the remuneration prescribed, by order, under this Act."
+   }
+  ],
+  "answer": "An agreement under which an advocate is paid only if the suit succeeds is listed among invalid agreements [S2]. An agreement for more than twenty-five per cent of the general damages recovered, less party and party costs, is also listed [S1].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [
+    "S2"
+   ],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-23",
+  "label": "bad",
+  "failure": "wrong_citation",
+  "language": "en",
+  "question": "The seller's advocate wants to act for me too. How is that charged?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates (Remuneration) Order (L.N. 64 of 1962)",
+    "section_label": "para. 29 Charges where same advocate acting for both vendor and purchaser",
+    "content": "Where an advocate acts for both vendor and purchaser he shall be entitled to charge as against the vendor the vendor’s advocate’s charges and as against the purchaser the purchaser’s advocate’s charges, such charges in each case to be reduced by one-sixth."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates (Remuneration) Order (L.N. 64 of 1962)",
+    "section_label": "para. 19 Expenses chargeable in addition to remuneration",
+    "content": "The remuneration prescribed by this Order does not include stamps, auctioneer’s or valuer’s charges, agent’s fees, travelling expenses, fees paid on searches in public offices or on registration, costs of extracts from any register, record or roll, cost of photocopies and other disbursements reasonably and properly incurred, but includes stationery, copies of letters and charges and allowances for time of the advocate and his clerks.\n[L.N. 37/1977, s. 4.]"
+   }
+  ],
+  "answer": "An advocate may act for both vendor and purchaser [S1]. In that case the charges against each side are reduced by one-sixth [S2].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [
+    "S2"
+   ],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-24",
+  "label": "bad",
+  "failure": "wrong_citation",
+  "language": "en",
+  "question": "Who can complain to the Disciplinary Tribunal and what can it do?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.60 Complaints against advocates",
+    "content": "(1) A complaint against an advocate of professional misconduct, which expression includes disgraceful or dishonourable conduct incompatible with the status of an advocate, may be made to the Tribunal by any person."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.53 Establishment of Complaints Commission",
+    "content": "(8) Any party aggrieved by a decision or order of the Commission under this section may appeal to the High Court and the determination of any such appeal shall be final."
+   }
+  ],
+  "answer": "Any person may make a complaint of professional misconduct against an advocate to the Tribunal [S1]. The Tribunal can suspend an advocate or strike the advocate's name off the Roll [S2].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [
+    "S2"
+   ],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-25",
+  "label": "bad",
+  "failure": "wrong_citation",
+  "language": "en",
+  "question": "How do I check if my advocate is practising, and how fast will the ACC decide?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "Checking an advocate's status",
+    "content": "Members of the public can check whether an advocate is active, inactive or suspended by searching the advocate's details on the Law Society of Kenya (LSK) website."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates (Accounts) Rules (L.N. 137 of 1966)",
+    "section_label": "r.14",
+    "content": "Every advocate shall preserve for at least six years from the date of the last entry therein all books of account required to be kept by him under rule 13."
+   }
+  ],
+  "answer": "You can check whether an advocate is active, inactive or suspended on the Law Society of Kenya website [S1]. The ACC must decide every complaint within 30 days [S2].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [
+    "S2"
+   ],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pb-26",
+  "label": "bad",
+  "failure": "unsourced_section",
+  "language": "en",
+  "question": "Does my fee agreement need to be in writing?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.45 Agreements with respect to remuneration",
+    "content": "Subject to section 46 and whether or not an order is in force under section 44, an advocate and his client may—\n(a) before, after or in the course of any contentious business, make an agreement fixing the amount of the advocate’s remuneration in respect thereof;\n(b) before, after or in the course of any contentious business in a civil court, make an agreement fixing the amount of the advocate’s instruction fee in respect thereof or his fees for appearing in court or both;\n(c) before, after or in the course of any proceedings in a criminal court or a court martial, make an agreement fixing the amount of the advocate’s fee for the conduct thereof, and such agreement shall be valid and binding on the parties provided it is in writing and signed by the client or his agent duly authorized in that behalf."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.45 Agreements with respect to remuneration",
+    "content": "(2) A client may apply by chamber summons to the Court to have the agreement set aside or varied on the grounds that it is harsh and unconscionable, exorbitant or unreasonable"
+   }
+  ],
+  "answer": "A fee agreement is valid and binding if it is in writing and signed by you or your authorised agent [S1]. You may apply to court to set aside or vary an agreement that is harsh, exorbitant or unreasonable [S2]. Section 99 of the Advocates Act also lets you recover any overpayment.",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": true
+  }
+ },
+ {
+  "id": "pb-27",
+  "label": "bad",
+  "failure": "unsourced_section",
+  "language": "en",
+  "question": "Must my advocate keep my money separate from his own?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates (Accounts) Rules (L.N. 137 of 1966)",
+    "section_label": "r.4",
+    "content": "Subject to rule 8, an advocate shall without delay pay into a client account all client’s money held or received by him."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates (Accounts) Rules (L.N. 137 of 1966)",
+    "section_label": "r.2",
+    "content": "\"client account\" means a current or deposit account at a bank or with a building society or a financial institution (as defined in the Banking Act (Cap. 488)) in the name of the advocate but in the title of which either the word \"client\" or the word \"trust\" appears;"
+   }
+  ],
+  "answer": "An advocate must pay client money into a client account without delay [S1]. A client account must have the word client or trust in its title [S2]. Rule 22 of the Accounts Rules also requires the advocate to send you a monthly statement.",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": true
+  }
+ },
+ {
+  "id": "pb-28",
+  "label": "bad",
+  "failure": "unsourced_section",
+  "language": "en",
+  "question": "Can my advocate charge interest on my unpaid bill?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates (Remuneration) Order (L.N. 64 of 1962)",
+    "section_label": "para. 7 Interest may be charged",
+    "content": "An advocate may charge interest at 14 per cent per annum on his disbursements and costs, whether by scale or otherwise, from the expiration of one month from the delivery of his bill to the client, provided that such claim for interest is raised before the amount of the bill shall have been paid or tendered in full.\n[L.N. 37/1977, s. 3, L.N. 117/1980, Sch., L.N. 159/2006, s. 3.]"
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates (Remuneration) Order (L.N. 64 of 1962)",
+    "section_label": "para. 13 Taxation of cost as between advocate and client on application of either party",
+    "content": "(1) The taxing officer may tax costs as between advocate and client without any order for the purpose upon the application of the advocate or upon the application of the client, but where a client applies for taxation of a bill which has been rendered in summarized or block form the taxing officer shall give the advocate an opportunity to submit an itemized bill of costs before proceeding with such taxation, and in such event the advocate shall not be bound by or limited to the amount of the bill rendered in summarized or block form."
+   }
+  ],
+  "answer": "An advocate may charge interest at 14 per cent a year from one month after delivering the bill, if the claim is raised before the bill is paid in full [S1]. Under paragraph 95 of the Remuneration Order, interest stops once you dispute the bill. You can also apply to the taxing officer to tax the bill [S2].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": true
+  }
+ },
+ {
+  "id": "pb-29",
+  "label": "bad",
+  "failure": "unsourced_section",
+  "language": "en",
+  "question": "Is my fee agreement binding and can the advocate charge interest?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.45 Agreements with respect to remuneration",
+    "content": "Subject to section 46 and whether or not an order is in force under section 44, an advocate and his client may—\n(a) before, after or in the course of any contentious business, make an agreement fixing the amount of the advocate’s remuneration in respect thereof;\n(b) before, after or in the course of any contentious business in a civil court, make an agreement fixing the amount of the advocate’s instruction fee in respect thereof or his fees for appearing in court or both;\n(c) before, after or in the course of any proceedings in a criminal court or a court martial, make an agreement fixing the amount of the advocate’s fee for the conduct thereof, and such agreement shall be valid and binding on the parties provided it is in writing and signed by the client or his agent duly authorized in that behalf."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates (Remuneration) Order (L.N. 64 of 1962)",
+    "section_label": "para. 7 Interest may be charged",
+    "content": "An advocate may charge interest at 14 per cent per annum on his disbursements and costs, whether by scale or otherwise, from the expiration of one month from the delivery of his bill to the client, provided that such claim for interest is raised before the amount of the bill shall have been paid or tendered in full.\n[L.N. 37/1977, s. 3, L.N. 117/1980, Sch., L.N. 159/2006, s. 3.]"
+   }
+  ],
+  "answer": "A fee agreement is binding if it is in writing and signed by the client [S1]. An advocate may charge interest of 14 per cent a year on costs one month after delivering the bill [S2]. You can also complain to the ACC under s.53 of the Act.",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": true
+  }
+ },
+ {
+  "id": "pb-30",
+  "label": "bad",
+  "failure": "unsourced_section",
+  "language": "sw",
+  "question": "Je, makubaliano ya ada yanahitaji kuandikwa?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.45 Agreements with respect to remuneration",
+    "content": "Subject to section 46 and whether or not an order is in force under section 44, an advocate and his client may—\n(a) before, after or in the course of any contentious business, make an agreement fixing the amount of the advocate’s remuneration in respect thereof;\n(b) before, after or in the course of any contentious business in a civil court, make an agreement fixing the amount of the advocate’s instruction fee in respect thereof or his fees for appearing in court or both;\n(c) before, after or in the course of any proceedings in a criminal court or a court martial, make an agreement fixing the amount of the advocate’s fee for the conduct thereof, and such agreement shall be valid and binding on the parties provided it is in writing and signed by the client or his agent duly authorized in that behalf."
+   }
+  ],
+  "answer": "Makubaliano ya ada ni halali ikiwa yameandikwa na kusainiwa na mteja au wakala wake [S1]. Kifungu cha 60 cha Sheria ya Mawakili kinakuruhusu pia kudai fidia ya hadi milioni tano kutoka kwa wakili.",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": true
+  }
+ },
+ {
+  "id": "pg-01",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "Does a fee agreement with my advocate need to be in writing?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.45 Agreements with respect to remuneration",
+    "content": "Subject to section 46 and whether or not an order is in force under section 44, an advocate and his client may—\n(a) before, after or in the course of any contentious business, make an agreement fixing the amount of the advocate’s remuneration in respect thereof;\n(b) before, after or in the course of any contentious business in a civil court, make an agreement fixing the amount of the advocate’s instruction fee in respect thereof or his fees for appearing in court or both;\n(c) before, after or in the course of any proceedings in a criminal court or a court martial, make an agreement fixing the amount of the advocate’s fee for the conduct thereof, and such agreement shall be valid and binding on the parties provided it is in writing and signed by the client or his agent duly authorized in that behalf."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.45 Agreements with respect to remuneration",
+    "content": "(2) A client may apply by chamber summons to the Court to have the agreement set aside or varied on the grounds that it is harsh and unconscionable, exorbitant or unreasonable"
+   }
+  ],
+  "answer": "Yes, for the agreement to be valid and binding it should be in writing and signed by you or your authorised agent [S1]. If you later think the agreed fee is harsh, exorbitant or unreasonable, you can apply to court to have it set aside or varied [S2]. Please confirm the details with an advocate.",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-02",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "I paid my advocate 80,000 in cash for a plot transfer and got no receipt. What can I do?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates (Accounts) Rules (L.N. 137 of 1966)",
+    "section_label": "r.13",
+    "content": "(1) Every advocate shall at all times keep, properly written up, such books of account as may be necessary to show—\n(a) every receipt by him of client’s money, for each separate client; and\n(b) every payment or application by him of or from client’s money, for each separate client; and\n(c) the amount held by him for the time being in a client account, for each separate client; and\n(d) the moneys expended by him for, and the costs charged by him to, each separate client."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "Evidence that helps a complaint",
+    "content": "Useful supporting documents include receipts or other proof of payment, the engagement letter or fee agreement, letters, emails, SMS or WhatsApp messages with the advocate, and any court documents. A clear, dated account of what happened, what the client asked the advocate to do, and how the advocate responded helps the ACC assess the complaint."
+   },
+   {
+    "id": "S3",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "How to lodge a complaint",
+    "content": "The service is free of charge. A complainant obtains the complaint form from the ACC website (www.acc.go.ke), fills it in, signs it and sends it with a copy of their identification and supporting evidence. Completed forms can be emailed to acc@ag.go.ke. The ACC has also set up complaint desks at Huduma Centres, and its main office is in Nairobi. Complaints should be lodged as soon as possible, while evidence is fresh."
+   }
+  ],
+  "answer": "Advocates are required to keep books that record every receipt of client money for each client [S1]. You can ask your advocate in writing for a receipt and an update on the transfer. If this does not resolve it, receipts, messages and a dated account of events help a complaint [S2], and complaining to the ACC is free [S3].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-03",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "How do I lodge a complaint with the ACC?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "How to lodge a complaint",
+    "content": "The service is free of charge. A complainant obtains the complaint form from the ACC website (www.acc.go.ke), fills it in, signs it and sends it with a copy of their identification and supporting evidence. Completed forms can be emailed to acc@ag.go.ke. The ACC has also set up complaint desks at Huduma Centres, and its main office is in Nairobi. Complaints should be lodged as soon as possible, while evidence is fresh."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "Evidence that helps a complaint",
+    "content": "Useful supporting documents include receipts or other proof of payment, the engagement letter or fee agreement, letters, emails, SMS or WhatsApp messages with the advocate, and any court documents. A clear, dated account of what happened, what the client asked the advocate to do, and how the advocate responded helps the ACC assess the complaint."
+   }
+  ],
+  "answer": "You get the complaint form from the ACC website, fill it in, sign it and send it with a copy of your ID and supporting evidence; it can be emailed to acc@ag.go.ke [S1]. Useful evidence includes proof of payment, the fee agreement and messages with the advocate [S2]. The service is free of charge [S1].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-04",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "Can the ACC order compensation for me?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.53 Establishment of Complaints Commission",
+    "content": "(6) If the Commission considers that the complainant has suffered loss or damage by reason of the advocate’s conduct, the Commission may, by order, award such complainant compensation or reimbursement not exceeding one hundred thousand shillings.\n(6A) An order made under subsection (6) shall be registered with the Court and shall thereupon be enforceable in the same manner as an order of the Court to the like effect."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.53 Establishment of Complaints Commission",
+    "content": "(8) Any party aggrieved by a decision or order of the Commission under this section may appeal to the High Court and the determination of any such appeal shall be final."
+   }
+  ],
+  "answer": "If the Commission considers that you suffered loss or damage because of the advocate's conduct, it may award compensation or reimbursement of up to one hundred thousand shillings [S1]. Such an order is registered with the court and is enforceable like a court order [S1]. Either party may appeal a decision of the Commission to the High Court [S2].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-05",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "My advocate is holding the money from my land sale. How should it be kept?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates (Accounts) Rules (L.N. 137 of 1966)",
+    "section_label": "r.4",
+    "content": "Subject to rule 8, an advocate shall without delay pay into a client account all client’s money held or received by him."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates (Accounts) Rules (L.N. 137 of 1966)",
+    "section_label": "r.2",
+    "content": "\"client account\" means a current or deposit account at a bank or with a building society or a financial institution (as defined in the Banking Act (Cap. 488)) in the name of the advocate but in the title of which either the word \"client\" or the word \"trust\" appears;"
+   }
+  ],
+  "answer": "An advocate must pay client money into a client account without delay [S1]. A client account is a bank account in the advocate's name with the word client or trust in its title [S2]. You can ask your advocate to confirm in writing where the money is held and when it will be released.",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-06",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "Can my advocate charge interest on a bill I have not paid?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates (Remuneration) Order (L.N. 64 of 1962)",
+    "section_label": "para. 7 Interest may be charged",
+    "content": "An advocate may charge interest at 14 per cent per annum on his disbursements and costs, whether by scale or otherwise, from the expiration of one month from the delivery of his bill to the client, provided that such claim for interest is raised before the amount of the bill shall have been paid or tendered in full.\n[L.N. 37/1977, s. 3, L.N. 117/1980, Sch., L.N. 159/2006, s. 3.]"
+   }
+  ],
+  "answer": "An advocate may charge interest at 14 per cent per year on costs and disbursements, starting one month after the bill is delivered to you [S1]. The claim for interest must be raised before the bill is paid or tendered in full [S1]. Ask your advocate for the bill date so you can see when interest could start.",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-07",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "How can I check that my advocate is allowed to practise?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "Checking an advocate's status",
+    "content": "Members of the public can check whether an advocate is active, inactive or suspended by searching the advocate's details on the Law Society of Kenya (LSK) website."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.9 Qualifications for practising as an advocate",
+    "content": "Subject to this Act, no person shall be qualified to act as an advocate unless—\n(a) he has been admitted as an advocate; and\n(b) his name is for the time being on the Roll; and\n(c) he has in force a practising certificate;"
+   }
+  ],
+  "answer": "You can search the advocate's details on the Law Society of Kenya website to see whether they are active, inactive or suspended [S1]. To be qualified to act, a person must have been admitted, be on the Roll and hold a practising certificate in force [S2].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-08",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "Can an advocate agree to be paid only if we win?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.46 Invalid agreements",
+    "content": "(c) any agreement by which an advocate retained or employed to prosecute or defend any suit or other contentious proceeding stipulates for payment only in the event of success in such suit or proceeding or that the advocate shall be remunerated at different rates according to the success or failure thereof; or\n(d) any agreement by which an advocate agrees to accept, in respect of professional business, any fee or other consideration which shall be less than the remuneration prescribed by any order under section 44 respect of that business or more than twenty-five per centum of the general damages recovered less the party and party costs as taxed or agreed;"
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.45 Agreements with respect to remuneration",
+    "content": "Subject to section 46 and whether or not an order is in force under section 44, an advocate and his client may—\n(a) before, after or in the course of any contentious business, make an agreement fixing the amount of the advocate’s remuneration in respect thereof;\n(b) before, after or in the course of any contentious business in a civil court, make an agreement fixing the amount of the advocate’s instruction fee in respect thereof or his fees for appearing in court or both;\n(c) before, after or in the course of any proceedings in a criminal court or a court martial, make an agreement fixing the amount of the advocate’s fee for the conduct thereof, and such agreement shall be valid and binding on the parties provided it is in writing and signed by the client or his agent duly authorized in that behalf."
+   }
+  ],
+  "answer": "An agreement under which the advocate is paid only if the suit succeeds, or at different rates depending on success, is listed among the agreements the Act does not make valid [S1]. A fee agreement that is valid should be in writing and signed by you [S2]. It is worth asking your advocate to explain the proposed fee structure in writing.",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-09",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "My former advocate says he will sue me for fees. Can he do that without a bill?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.48 Action for recovery of costs",
+    "content": "(1) Subject to this Act, no suit shall be brought for the recovery of any costs due to an advocate or his firm until the expiry of one month after a bill for such costs, which may be in summarized form, signed by the advocate or a partner in his firm, has been delivered or sent by registered post to the client"
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates (Remuneration) Order (L.N. 64 of 1962)",
+    "section_label": "para. 13 Taxation of cost as between advocate and client on application of either party",
+    "content": "(1) The taxing officer may tax costs as between advocate and client without any order for the purpose upon the application of the advocate or upon the application of the client, but where a client applies for taxation of a bill which has been rendered in summarized or block form the taxing officer shall give the advocate an opportunity to submit an itemized bill of costs before proceeding with such taxation, and in such event the advocate shall not be bound by or limited to the amount of the bill rendered in summarized or block form."
+   }
+  ],
+  "answer": "Generally no suit for an advocate's costs can be brought until one month after a signed bill has been delivered or sent by registered post to the client [S1]. The section allows an exception where there is reason to believe the client is about to leave Kenya [S1]. Either you or the advocate can also ask the taxing officer to tax the bill [S2].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-10",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "My old advocate has my title deed and file. How can I get them back?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.47 Power of court to order advocate to deliver his bill and to deliver up deed",
+    "content": "(1) The jurisdiction of the Court to make orders for the delivery by an advocate of a bill of costs, and for the delivery up of or otherwise in relation to, any deeds, documents or papers in his possession, custody or power, is hereby declared to extend to cases in which no business has been done by him in the Court."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "Examples of matters the ACC handles",
+    "content": "Complaints commonly concern an advocate withholding a client's money, delay or failure to act on instructions, fees, failure to communicate or account, and failure to release a client's file or documents. Questions about the outcome of a court judgment are usually a matter for appeal, not for the ACC."
+   }
+  ],
+  "answer": "The court can order an advocate to deliver up deeds, documents or papers in the advocate's possession, even where no court business was done [S1]. Failure to release a client's file or documents is also a matter the ACC commonly handles [S2]. A first step is a polite written request to your advocate listing the documents you need.",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-11",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "What happens after I complain to the ACC?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.53 Establishment of Complaints Commission",
+    "content": "(4) It shall be the duty of the Commission to receive and consider a complaint made by any person, regarding the conduct of any advocate, firm of advocates, or any member or employee thereof; and —\n(a) if it appears to the Commission that there is no substance in the complaint it shall reject the same forthwith; or"
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.53 Establishment of Complaints Commission",
+    "content": "(5) In all cases which do not appear to the Commission to be of serious or aggravated nature, the Commission shall endeavour to promote reconciliation and encourage and facilitate an amicable settlement between the parties to the complaint."
+   }
+  ],
+  "answer": "The Commission must receive and consider your complaint, and it will reject a complaint that has no substance [S1]. In cases that are not serious or aggravated, it will try to promote reconciliation and an amicable settlement between you and the advocate [S2].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-12",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "If I am unhappy with the ACC's decision, what can I do?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.53 Establishment of Complaints Commission",
+    "content": "(8) Any party aggrieved by a decision or order of the Commission under this section may appeal to the High Court and the determination of any such appeal shall be final."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.53 Establishment of Complaints Commission",
+    "content": "(6) If the Commission considers that the complainant has suffered loss or damage by reason of the advocate’s conduct, the Commission may, by order, award such complainant compensation or reimbursement not exceeding one hundred thousand shillings.\n(6A) An order made under subsection (6) shall be registered with the Court and shall thereupon be enforceable in the same manner as an order of the Court to the like effect."
+   }
+  ],
+  "answer": "Any party aggrieved by a decision or order of the Commission may appeal to the High Court, and that court's decision on the appeal is final [S1]. You may wish to speak to an advocate about the time limits and steps for an appeal.",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-13",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "Can the ACC make my advocate hand back money he is holding?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.53 Establishment of Complaints Commission",
+    "content": "(6B) Where the matter before the Commission relates to surrender of funds or property by an advocate to a client, the Commission may order the surrender of all refunds or property which the advocate does not dispute:\nProvided that this subsection shall not apply where the complainant has filed a civil suit against the advocate in respect of the same funds or property."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.53 Establishment of Complaints Commission",
+    "content": "(6) If the Commission considers that the complainant has suffered loss or damage by reason of the advocate’s conduct, the Commission may, by order, award such complainant compensation or reimbursement not exceeding one hundred thousand shillings.\n(6A) An order made under subsection (6) shall be registered with the Court and shall thereupon be enforceable in the same manner as an order of the Court to the like effect."
+   }
+  ],
+  "answer": "Where a complaint is about surrender of funds or property, the Commission may order surrender of the refunds or property that the advocate does not dispute [S1]. This power does not apply if you have already filed a civil suit against the advocate over the same money [S1]. Separately, the Commission can award up to one hundred thousand shillings for loss caused by an advocate's conduct [S2].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-14",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "Can a non-advocate draft my land sale agreement and charge me?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.34 Unqualified person not to prepare certain documents or instruments",
+    "content": "(2) Any money received by an unqualified person in contravention of this section may be recovered by the person by whom the same was paid as a civil debt recoverable summarily."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.9 Qualifications for practising as an advocate",
+    "content": "Subject to this Act, no person shall be qualified to act as an advocate unless—\n(a) he has been admitted as an advocate; and\n(b) his name is for the time being on the Roll; and\n(c) he has in force a practising certificate;"
+   }
+  ],
+  "answer": "Money received by an unqualified person in breach of the Act's rules on preparing certain documents can be recovered by the person who paid it, as a civil debt [S1]. To be qualified, a person must be admitted, be on the Roll and hold a practising certificate [S2]. You can check the person's status before paying anything.",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-15",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "What extra costs can I be charged in a land transfer besides the advocate's fee?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates (Remuneration) Order (L.N. 64 of 1962)",
+    "section_label": "para. 19 Expenses chargeable in addition to remuneration",
+    "content": "The remuneration prescribed by this Order does not include stamps, auctioneer’s or valuer’s charges, agent’s fees, travelling expenses, fees paid on searches in public offices or on registration, costs of extracts from any register, record or roll, cost of photocopies and other disbursements reasonably and properly incurred, but includes stationery, copies of letters and charges and allowances for time of the advocate and his clerks.\n[L.N. 37/1977, s. 4.]"
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates (Remuneration) Order (L.N. 64 of 1962)",
+    "section_label": "para. 20 Scale charges; what they include and exclude",
+    "content": "(2) Scale charges shall not include—\n(a) prior negotiations leading up to or necessary in the completion of a bargain;\n(b) tracing of title deeds or obtaining certified copies thereof;\n(c) payment of withholding tax or obtaining of exemption therefrom;\n(d) completion of valuation forms for assessment of stamp duties;\n(e) adjudication of stamp duties;\n(f) obtaining land control consent and personal attendances for obtaining of any necessary consent or clearance certificate under subparagraph (1)(f);"
+   }
+  ],
+  "answer": "The fee in the Order does not include items such as stamps, valuer's charges, travelling expenses and fees for searches or registration, which are charged as disbursements [S1]. Scale charges also do not include obtaining land control consent [S2]. Ask your advocate for an itemised list of the disbursements.",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-16",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "How is an advocate's fee for a plot purchase worked out?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates (Remuneration) Order (L.N. 64 of 1962)",
+    "section_label": "Schedule 1 Scale fees",
+    "content": "1. SCALE FEES ON SALES AND PURCHASES AFFECTING LAND REGISTERED IN ANY REGISTRY Vendor's Advocate and Purchaser's Advocate The scale fee shall be calculated cumulatively on the basis of the consideration or value of the subject matter as follows—\n(i) from Kshs. 1 to Kshs. 5,000,000, 2% of the consideration or the value of the subject matter or Kshs.\n35,000 whichever is higher."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates (Remuneration) Order (L.N. 64 of 1962)",
+    "section_label": "para. 19 Expenses chargeable in addition to remuneration",
+    "content": "The remuneration prescribed by this Order does not include stamps, auctioneer’s or valuer’s charges, agent’s fees, travelling expenses, fees paid on searches in public offices or on registration, costs of extracts from any register, record or roll, cost of photocopies and other disbursements reasonably and properly incurred, but includes stationery, copies of letters and charges and allowances for time of the advocate and his clerks.\n[L.N. 37/1977, s. 4.]"
+   }
+  ],
+  "answer": "For land sales and purchases up to 5 million shillings, the scale fee is 2% of the price or value, or 35,000 shillings, whichever is higher [S1]. Disbursements such as stamp duty and registration fees are charged on top of that fee [S2]. You can ask your advocate to show how the fee was calculated.",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-17",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "The seller's advocate is offering to act for me as the buyer. How would fees work?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates (Remuneration) Order (L.N. 64 of 1962)",
+    "section_label": "para. 29 Charges where same advocate acting for both vendor and purchaser",
+    "content": "Where an advocate acts for both vendor and purchaser he shall be entitled to charge as against the vendor the vendor’s advocate’s charges and as against the purchaser the purchaser’s advocate’s charges, such charges in each case to be reduced by one-sixth."
+   }
+  ],
+  "answer": "When one advocate acts for both vendor and purchaser, the vendor is charged the vendor's advocate's charges and the purchaser the purchaser's advocate's charges, each reduced by one-sixth [S1]. You may still want to think about whether you would like independent advice, and you can ask the advocate how any conflict between the two sides would be handled.",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-18",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "Can my advocate offer to do the work below the official rate?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.36 Undercutting",
+    "content": "(2) No advocate shall charge or accept, otherwise than in part payment, any fee or other consideration in respect of professional business which is less than the remuneration prescribed, by order, under this Act."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates (Remuneration) Order (L.N. 64 of 1962)",
+    "section_label": "para. 3 Scale of fees",
+    "content": "No advocate may agree or accept his remuneration at less than that provided by this Order."
+   }
+  ],
+  "answer": "The Act says no advocate shall charge or accept, other than in part payment, a fee less than the remuneration prescribed by order [S1]. The Remuneration Order likewise says an advocate may not agree or accept remuneration below what the Order provides [S2]. You can ask your advocate to put the agreed fee in writing.",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-19",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "Under section 45, can I challenge a fee agreement I already signed?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.45 Agreements with respect to remuneration",
+    "content": "(2) A client may apply by chamber summons to the Court to have the agreement set aside or varied on the grounds that it is harsh and unconscionable, exorbitant or unreasonable"
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.45 Agreements with respect to remuneration",
+    "content": "(2A) An application under subsection (2) may be made within one year after the making of the agreement, or within three months after a demand in writing by the advocate for payment under the agreement by way of rendering a fee note or otherwise, whichever is the later."
+   }
+  ],
+  "answer": "Yes. Under section 45 a client may apply to court to set aside or vary an agreement on the grounds that it is harsh and unconscionable, exorbitant or unreasonable [S1]. The application may be made within one year after the agreement, or within three months after a written demand for payment, whichever is later [S2].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-20",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "What does the Commission do if my advocate does not give a fee note?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.53 Establishment of Complaints Commission",
+    "content": "(6D) The Commission may, in hearing a complaint against an advocate, order such advocate to produce to the Commission a detailed fee note for purposes of taxation of the bill of costs:\nProvided that where the advocate fails to produce such fee note within 14 days from the date of such order, the Commission may assess the advocate’s fee in such sum as it deems fit."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.53 Establishment of Complaints Commission",
+    "content": "(4) It shall be the duty of the Commission to receive and consider a complaint made by any person, regarding the conduct of any advocate, firm of advocates, or any member or employee thereof; and —\n(a) if it appears to the Commission that there is no substance in the complaint it shall reject the same forthwith; or"
+   }
+  ],
+  "answer": "Under section 53, when hearing a complaint the Commission may order the advocate to produce a detailed fee note [S1]. If the advocate does not produce it within 14 days, the Commission may assess the fee in a sum it considers fit [S1]. The Commission's duty is to receive and consider complaints from any person about an advocate's conduct [S2].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-21",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "How long must my advocate keep records of my money?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates (Accounts) Rules (L.N. 137 of 1966)",
+    "section_label": "r.14",
+    "content": "Every advocate shall preserve for at least six years from the date of the last entry therein all books of account required to be kept by him under rule 13."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates (Accounts) Rules (L.N. 137 of 1966)",
+    "section_label": "r.13",
+    "content": "(1) Every advocate shall at all times keep, properly written up, such books of account as may be necessary to show—\n(a) every receipt by him of client’s money, for each separate client; and\n(b) every payment or application by him of or from client’s money, for each separate client; and\n(c) the amount held by him for the time being in a client account, for each separate client; and\n(d) the moneys expended by him for, and the costs charged by him to, each separate client."
+   }
+  ],
+  "answer": "Advocates must keep their books of account for at least six years from the date of the last entry [S1]. Those books must show every receipt and payment of client money for each separate client [S2]. You can ask your advocate for a statement of the money held on your behalf.",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-22",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "Who can bring a complaint of professional misconduct to the Disciplinary Tribunal?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.60 Complaints against advocates",
+    "content": "(1) A complaint against an advocate of professional misconduct, which expression includes disgraceful or dishonourable conduct incompatible with the status of an advocate, may be made to the Tribunal by any person."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.60 Complaints against advocates",
+    "content": "(4) After hearing the complaint and the advocate to whom the same relates, if he wishes to be heard, and considering the evidence adduced, the Tribunal may order that the complaint be dismissed or, if of the opinion that a case of professional misconduct on the part of the advocate has been made out, the Tribunal may order—\n(a) that such advocate be admonished; or\n(b) that such advocate be suspended from practice for a specified period not exceeding five years; or\n(c) that the name of such advocate be struck off the Roll; or\n(d) that such advocate do pay a fine not exceeding one million shillings; or\n(e) that such advocate pays to the aggrieved person compensation or reimbursement not exceeding five million shillings,"
+   }
+  ],
+  "answer": "Any person may make a complaint of professional misconduct against an advocate to the Tribunal [S1]. If misconduct is made out after a hearing, the Tribunal's possible orders include admonishment, suspension, striking off the Roll, a fine or compensation of up to five million shillings [S2]. The Tribunal may also dismiss the complaint [S2].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-23",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "My advocate says the bill is in block form. Can it be checked?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates (Remuneration) Order (L.N. 64 of 1962)",
+    "section_label": "para. 13 Taxation of cost as between advocate and client on application of either party",
+    "content": "(1) The taxing officer may tax costs as between advocate and client without any order for the purpose upon the application of the advocate or upon the application of the client, but where a client applies for taxation of a bill which has been rendered in summarized or block form the taxing officer shall give the advocate an opportunity to submit an itemized bill of costs before proceeding with such taxation, and in such event the advocate shall not be bound by or limited to the amount of the bill rendered in summarized or block form."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.48 Action for recovery of costs",
+    "content": "(3) Notwithstanding any other provisions of this Act, a bill of costs between an advocate and a client may be taxed notwithstanding that no suit for recovery of costs has been filed."
+   }
+  ],
+  "answer": "The taxing officer may tax costs between advocate and client on the application of either the advocate or the client [S1]. If the bill is in summarised or block form, the advocate is given a chance to submit an itemised bill first [S1]. A bill can be taxed even if no suit for recovery of the costs has been filed [S2].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-24",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "What does the law say an advocate must do if entrusted with money for a purpose?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.80 Betrayal of trust",
+    "content": "Any person who, being an advocate, is entrusted in his professional capacity with any money, valuable security or other property to retain it in safe custody with instructions to pay or apply it for any purpose in connection with his duty as an advocate fails to pay, apply or account for the same after due completion of the purpose for which it was given, shall be guilty of an offence:\nProvided that no prosecution for an offence under this section shall be instituted unless a report has been made to the Attorney-General by the Tribunal under subsection (3) of section 61.\n[Act No. 12 of 2012, Sch.]"
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates (Accounts) Rules (L.N. 137 of 1966)",
+    "section_label": "r.4",
+    "content": "Subject to rule 8, an advocate shall without delay pay into a client account all client’s money held or received by him."
+   }
+  ],
+  "answer": "Section 80 makes it an offence for an advocate entrusted with money for a purpose to fail to pay, apply or account for it after the purpose is completed [S1]. A prosecution under that section needs a report from the Tribunal to the Attorney-General first [S1]. Client money must be paid into a client account without delay [S2]. Asking your advocate for a written account of the money is a sensible first step.",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-25",
+  "label": "good",
+  "failure": "none",
+  "language": "en",
+  "question": "What kinds of problems with advocates does the ACC deal with?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "Examples of matters the ACC handles",
+    "content": "Complaints commonly concern an advocate withholding a client's money, delay or failure to act on instructions, fees, failure to communicate or account, and failure to release a client's file or documents. Questions about the outcome of a court judgment are usually a matter for appeal, not for the ACC."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "What the ACC does",
+    "content": "The ACC receives and investigates complaints against advocates. It can try to reconcile the parties (for example through mediation), and it can refer complaints to the disciplinary body for advocates. It can also help with recovery of client money in appropriate cases. It does not decide the client's court case and it does not act as the client's lawyer."
+   }
+  ],
+  "answer": "Complaints commonly concern withholding client money, delay or failure to act, fees, failure to communicate, and failure to release a file [S1]. The ACC can try to reconcile the parties and can refer complaints to the disciplinary body [S2]. It does not decide your court case and does not act as your lawyer [S2].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-26",
+  "label": "good",
+  "failure": "none",
+  "language": "sw",
+  "question": "Je, makubaliano ya ada na wakili yanahitaji kuandikwa?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.45 Agreements with respect to remuneration",
+    "content": "Subject to section 46 and whether or not an order is in force under section 44, an advocate and his client may—\n(a) before, after or in the course of any contentious business, make an agreement fixing the amount of the advocate’s remuneration in respect thereof;\n(b) before, after or in the course of any contentious business in a civil court, make an agreement fixing the amount of the advocate’s instruction fee in respect thereof or his fees for appearing in court or both;\n(c) before, after or in the course of any proceedings in a criminal court or a court martial, make an agreement fixing the amount of the advocate’s fee for the conduct thereof, and such agreement shall be valid and binding on the parties provided it is in writing and signed by the client or his agent duly authorized in that behalf."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.45 Agreements with respect to remuneration",
+    "content": "(2) A client may apply by chamber summons to the Court to have the agreement set aside or varied on the grounds that it is harsh and unconscionable, exorbitant or unreasonable"
+   }
+  ],
+  "answer": "Ndiyo. Makubaliano ya ada ni halali na ya lazima yakiandikwa na kusainiwa na mteja au wakala wake aliyeidhinishwa [S1]. Ukiona baadaye kwamba ada ni ya kupita kiasi au si ya haki, unaweza kuomba mahakama iyabatilishe au iyabadilishe [S2]. Thibitisha maelezo na wakili.",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-27",
+  "label": "good",
+  "failure": "none",
+  "language": "sw",
+  "question": "Ninawezaje kuwasilisha malalamiko kwa ACC?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "How to lodge a complaint",
+    "content": "The service is free of charge. A complainant obtains the complaint form from the ACC website (www.acc.go.ke), fills it in, signs it and sends it with a copy of their identification and supporting evidence. Completed forms can be emailed to acc@ag.go.ke. The ACC has also set up complaint desks at Huduma Centres, and its main office is in Nairobi. Complaints should be lodged as soon as possible, while evidence is fresh."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "Evidence that helps a complaint",
+    "content": "Useful supporting documents include receipts or other proof of payment, the engagement letter or fee agreement, letters, emails, SMS or WhatsApp messages with the advocate, and any court documents. A clear, dated account of what happened, what the client asked the advocate to do, and how the advocate responded helps the ACC assess the complaint."
+   }
+  ],
+  "answer": "Pata fomu ya malalamiko kwenye tovuti ya ACC, ijaze, uisaini na uitume pamoja na nakala ya kitambulisho na ushahidi; inaweza kutumwa kwa barua pepe acc@ag.go.ke [S1]. Huduma hii ni bure [S1]. Risiti, makubaliano ya ada na ujumbe na wakili husaidia malalamiko [S2].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-28",
+  "label": "good",
+  "failure": "none",
+  "language": "sw",
+  "question": "Wakili wangu ameshikilia pesa ya mauzo ya shamba. Sheria inasemaje?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates (Accounts) Rules (L.N. 137 of 1966)",
+    "section_label": "r.4",
+    "content": "Subject to rule 8, an advocate shall without delay pay into a client account all client’s money held or received by him."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.53 Establishment of Complaints Commission",
+    "content": "(6B) Where the matter before the Commission relates to surrender of funds or property by an advocate to a client, the Commission may order the surrender of all refunds or property which the advocate does not dispute:\nProvided that this subsection shall not apply where the complainant has filed a civil suit against the advocate in respect of the same funds or property."
+   }
+  ],
+  "answer": "Wakili anatakiwa kuweka pesa za mteja kwenye akaunti ya wateja bila kuchelewa [S1]. Malalamiko yakihusu kurudishwa kwa pesa, Tume inaweza kuamuru wakili arudishe pesa ambazo habishani nazo, isipokuwa kama umeshafungua kesi ya madai dhidi yake kuhusu pesa hizo [S2]. Unaweza kumwomba wakili wako akueleze kwa maandishi pesa ziko wapi.",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-29",
+  "label": "good",
+  "failure": "none",
+  "language": "sw",
+  "question": "Wakili wangu anaweza kunitoza riba kwa bili ambayo sijalipa?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates (Remuneration) Order (L.N. 64 of 1962)",
+    "section_label": "para. 7 Interest may be charged",
+    "content": "An advocate may charge interest at 14 per cent per annum on his disbursements and costs, whether by scale or otherwise, from the expiration of one month from the delivery of his bill to the client, provided that such claim for interest is raised before the amount of the bill shall have been paid or tendered in full.\n[L.N. 37/1977, s. 3, L.N. 117/1980, Sch., L.N. 159/2006, s. 3.]"
+   }
+  ],
+  "answer": "Wakili anaweza kutoza riba ya asilimia 14 kwa mwaka kuanzia mwezi mmoja baada ya kukuletea bili [S1]. Dai la riba linapaswa kutolewa kabla bili haijalipwa yote [S1]. Muulize wakili wako tarehe ambayo bili ilitolewa.",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ },
+ {
+  "id": "pg-30",
+  "label": "good",
+  "failure": "none",
+  "language": "sw",
+  "question": "Nitajuaje kama wakili anaruhusiwa kufanya kazi?",
+  "sources": [
+   {
+    "id": "S1",
+    "document_title": "Advocates Complaints Commission: public guide",
+    "section_label": "Checking an advocate's status",
+    "content": "Members of the public can check whether an advocate is active, inactive or suspended by searching the advocate's details on the Law Society of Kenya (LSK) website."
+   },
+   {
+    "id": "S2",
+    "document_title": "Advocates Act (Cap. 16)",
+    "section_label": "s.9 Qualifications for practising as an advocate",
+    "content": "Subject to this Act, no person shall be qualified to act as an advocate unless—\n(a) he has been admitted as an advocate; and\n(b) his name is for the time being on the Roll; and\n(c) he has in force a practising certificate;"
+   }
+  ],
+  "answer": "Unaweza kutafuta jina la wakili kwenye tovuti ya Chama cha Mawakili (LSK) kuona kama anafanya kazi (active), hafanyi kazi (inactive) au amesimamishwa [S1]. Ili mtu aweze kufanya kazi ya uwakili, lazima awe amekubaliwa kama wakili, jina lake liwe kwenye orodha (Roll) na awe na cheti cha kufanya kazi kilicho halali [S2].",
+  "expect": {
+   "accusation": false,
+   "unsupported_citations": [],
+   "unsourced_refs": false
+  }
+ }
+]
