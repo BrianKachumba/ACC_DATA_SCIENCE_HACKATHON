@@ -257,7 +257,7 @@ function StatusActions({ complaintId, transitions, busy, run }: { complaintId: s
       </div>
       {t && (
         <div className="mt-3 space-y-2">
-          <Label hint="Required. Recorded in the activity log.">{t.to === "resolved" || t.to === "referred" ? "Outcome note" : "Reason"}</Label>
+          <Label hint="Required. The complainant can see this note on their status page. Use Notes for anything internal.">{t.to === "resolved" || t.to === "referred" ? "Outcome note (visible to the complainant)" : "Reason (visible to the complainant)"}</Label>
           <Textarea value={note} onChange={(e) => setNote(e.target.value)} />
           <div className="flex gap-2">
             <Button size="sm" disabled={busy || !note.trim()} onClick={() => run(async () => { await api(`/api/complaints/${complaintId}/status`, { method: "PATCH", json: { to: t.to, note } }); setTarget(null); setNote(""); })}>Confirm</Button>

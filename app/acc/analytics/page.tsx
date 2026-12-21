@@ -13,11 +13,12 @@ export default async function AnalyticsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Analytics" subtitle="Complaints received. A complaint is an allegation, not a finding." />
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <Stat label="Complaints received" value={a.total} />
         <Stat label="Open" value={a.open} />
         <Stat label="Overdue" value={a.overdue} />
         <Stat label="Avg days to first officer action" value={a.avgDaysToFirstAction ?? "—"} />
+        <Stat label="Avg days from receipt to registration (email, letter, walk-in)" value={a.avgDaysReceiptToRegistration ?? "—"} />
       </div>
       <Charts
         sets={[
@@ -27,11 +28,12 @@ export default async function AnalyticsPage() {
           { title: "Ageing of open complaints", data: a.ageing },
           { title: "Completeness score (latest AI triage)", data: a.completeness },
           { title: "Complaints by county", data: a.byCounty.slice(0, 10), horizontal: true },
+          { title: "How complaints reached the ACC", data: a.byChannel, horizontal: true },
         ]}
       />
       <Card>
         <h2 className="font-serif text-lg font-semibold">Repeat complaints received about the same advocate</h2>
-        <p className="text-xs text-muted">Matched by LSK number. These are complaints received, not findings. Visible to supervisors only.</p>
+        <p className="text-xs text-muted">Matched by a well-formed LSK number, taken from the complainant\u2019s own words or the case record, never guessed by the AI. These are complaints received, not findings. Visible to supervisors only.</p>
         {a.repeatAdvocates.length === 0 ? (
           <p className="mt-3 text-sm text-muted">No advocate has more than one complaint received.</p>
         ) : (
