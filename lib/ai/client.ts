@@ -9,7 +9,7 @@ import { env } from "@/lib/env";
 import { createAdminClient } from "@/lib/db/admin";
 import { PROMPT_VERSION, REGENERATE_NEUTRAL, schemaInstruction } from "./prompts";
 import { allStrings, deepMapStrings, findBannedPhrases, redact, stripBannedSentences } from "./safety";
-import { aiSettings, fitEmbedding, stripJsonFences } from "./provider";
+import { aiBudget, aiSettings, fitEmbedding, isFallbackError, stripJsonFences } from "./provider";
 import { ApiError } from "@/lib/api";
 
 let client: OpenAI | null = null;
@@ -65,6 +65,12 @@ export async function callJSON<T extends z.ZodTypeAny>(opts: CallOptions<T>): Pr
   const system = opts.system + schemaInstruction(z.toJSONSchema(opts.schema));
   const userText = redact(opts.user);
   const started = Date.now();
+  const budget = aiBudget();
+
+  // Rehearsed demos: an identical request (same feature, prompts, input and user) made recently
+  // gets the same validated answer again, instantly and without using the free-tier quota.
+  const hit = await cachedAnswer(opts.feature, opts.userId, userText, budget.responseCacheHours, opts.schema);
+  if (hit) return { data: hit.data, model: `${hit.model} (cached)`, flagged: false };
   const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
     { role: "system", content: system },
     { role: "user", content: userText },
@@ -77,26 +83,35 @@ export async function callJSON<T extends z.ZodTypeAny>(opts: CallOptions<T>): Pr
   // Up to 3 attempts: first try, one retry on schema failure, one neutral regeneration.
   for (let attempt = 0; attempt < 3 && result === null; attempt++) {
     let raw: string;
+    // Stay inside the time budget: the main model's first try is capped so the backup still has time.
+    const left = budget.totalBudgetMs - (Date.now() - started);
+    if (left < 3_000) {
+      lastError = lastError || "The AI took too long to answer.";
+      break;
+    }
+    const timeout = !usedFallback && attempt === 0 && fallback ? Math.min(budget.primaryTimeoutMs, left) : left;
     try {
-      const res = await openai().chat.completions.create({
-        model,
-        temperature: 0.2,
-        response_format: { type: "json_object" },
-        messages,
-        ...(aiSettings().reasoningEffort ? { reasoning_effort: aiSettings().reasoningEffort as "low" } : {}),
-      });
+      const res = await openai().chat.completions.create(
+        {
+          model,
+          temperature: 0.2,
+          response_format: { type: "json_object" },
+          messages,
+          ...(aiSettings().reasoningEffort ? { reasoning_effort: aiSettings().reasoningEffort as "low" } : {}),
+        },
+        { timeout, maxRetries: 0 },
+      );
       raw = res.choices[0]?.message?.content ?? "";
     } catch (e) {
       lastError = e instanceof Error ? e.message : String(e);
-      // Provider overloaded, rate limited or model unavailable (503/429/500/404): try the backup model once.
-      const status = (e as { status?: number }).status;
-      if (fallback && !usedFallback && fallback !== model && (status === 503 || status === 429 || status === 500 || status === 404)) {
+      // Slow, overloaded, rate limited or unavailable: move to the backup model once.
+      if (fallback && !usedFallback && fallback !== model && isFallbackError(e)) {
         usedFallback = true;
         model = fallback;
-        attempt--; // this attempt did not reach the model, so do not count it
+        attempt--; // this attempt did not produce an answer, so do not count it
         continue;
       }
-      break; // the SDK already retried once on network errors
+      break;
     }
 
     let parsedJson: unknown;
@@ -145,6 +160,30 @@ export async function callJSON<T extends z.ZodTypeAny>(opts: CallOptions<T>): Pr
 
   if (result === null) throw new AiFailure(lastError || "AI did not return a valid answer.");
   return { data: result, model, flagged };
+}
+
+/** A validated earlier answer to exactly the same request, if the response cache is switched on. */
+async function cachedAnswer<T extends z.ZodTypeAny>(feature: string, userId: string | null, input: string, hours: number, schema: T) {
+  if (!hours) return null;
+  try {
+    let q = createAdminClient()
+      .from("ai_logs")
+      .select("model, output_json")
+      .eq("feature", feature)
+      .eq("prompt_version", PROMPT_VERSION)
+      .eq("input_hash", createHash("sha256").update(input).digest("hex"))
+      .gte("created_at", new Date(Date.now() - hours * 3600_000).toISOString())
+      .order("created_at", { ascending: false })
+      .limit(1);
+    q = userId ? q.eq("user_id", userId) : q.is("user_id", null);
+    const { data } = await q.maybeSingle();
+    const row = data as { model: string; output_json: unknown } | null;
+    if (!row) return null;
+    const parsed = schema.safeParse(row.output_json);
+    return parsed.success ? { data: parsed.data as z.infer<T>, model: row.model } : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function logAi(p: {

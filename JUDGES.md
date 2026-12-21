@@ -2,7 +2,7 @@
 
 Thank you for testing HakiLens. Everything below runs on the live site. There is nothing to install.
 
-**Live site:** [https://YOUR-LIVE-URL.vercel.app](https://acc-data-science-hackathon.vercel.app/)
+**Live site:** [https://acc-data-science-hackathon.vercel.app](https://acc-data-science-hackathon.vercel.app/)
 **Password for every demo account:** `HakiLens-Demo-2026`
 
 All people, advocates and cases are **fictional**. Demo LSK numbers start with `DEMO/`.
@@ -78,6 +78,19 @@ You can also **sign up** with any email to start from scratch.
    - **Expect:** you cannot confirm without an outcome note.
 8. **Timeline** tab.
    - **Expect:** only the entries the complainant chose to share.
+
+### B2b. Officer intake: a complaint that arrived by email
+1. As `officer.achieng.demo@example.com`, click **New intake (email, letter, walk-in)** on the queue.
+2. Choose **Email**, click **Load a demo email** (a messy English and Kiswahili email from Otieno), then **Draft with AI**. The demo email sets *Date received* to 1 December 2026, the date on the email.
+   - **Expect:** the original on the left, the draft complaint on the right. Tap the evidence chip under the
+     amount or the advocate's name: the words it came from light up in the email.
+   - **Expect:** the LSK number is empty and flagged *No LSK number was found in the text*.
+   - **Expect (if you filed Otieno's complaint in B1):** *Possible duplicate*, matched on the same phone and email.
+3. Click **Register complaint**.
+   - **Expect:** a reference number, a due date counted from 1 December (the date received), and an acknowledgement
+     draft in English and Kiswahili to copy. Nothing is sent.
+4. Open the new complaint: it shows *Received: Email*, an **Original** tab with the email as received, and facts
+   labelled *from email*.
 
 ### B3. The complainant replies (Mary Akinyi)
 1. Log in as `akinyi.demo@example.com` and open her case. A banner says the ACC requested information.

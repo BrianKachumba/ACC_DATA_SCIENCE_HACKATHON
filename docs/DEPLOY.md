@@ -7,6 +7,11 @@ database: nothing to re-seed.
 Run any migration you have not run yet, in order (each is safe to run once):
 - `supabase/migrations/0004_similar_complaints.sql`
 - `supabase/migrations/0005_assisted_mode.sql`
+- `supabase/migrations/0006_access_rules_and_intake.sql` (December 2026: access rules enforced in the
+  database, officer intake, duplicate check, retrieval comparison for the evals)
+
+Before you run 0006 on the live project, run the local access tests (`sudo bash supabase/tests/run-local.sh`,
+25 tests) or check that the GitHub Actions *database-access-rules* job is green.
 
 ## 2. Import the repo
 1. Go to **vercel.com** → sign in with GitHub (the BrianKachumba account).

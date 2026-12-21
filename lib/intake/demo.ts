@@ -1,6 +1,9 @@
 // A made-up email for demonstrating officer intake (fictional people, fake contact details).
 // It is from the seeded demo complainant Otieno Ochieng about the seeded demo advocate, so if
 // Otieno has also filed through the portal, the duplicate check finds it (same phone and email).
+/** The date on the demo email: the 30-day clock starts here, not on the day it is typed in. */
+export const DEMO_RECEIVED = "2026-12-01";
+
 export const DEMO_INTAKE_EMAIL = `From: Otieno Ochieng <otieno.demo@example.com>
 To: ACC Complaints
 Date: Tue, 1 Dec 2026 07:42

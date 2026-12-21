@@ -130,7 +130,10 @@ export async function runChat(
   history: { role: "user" | "assistant"; content: string }[],
   message: string,
 ) {
-  const sources = await retrieve({ question: message, caseType: ctx.caseType, stage: ctx.stage });
+  // Follow-ups such as "and what about the receipt?" retrieve poorly on their own, so the
+  // previous user message is added to the search (not to the question the model answers).
+  const lastUser = [...history].reverse().find((h) => h.role === "user")?.content ?? "";
+  const sources = await retrieve({ question: message, caseType: ctx.caseType, stage: ctx.stage, extraTerms: lastUser.slice(0, 300) });
   const res = await callJSON({
     feature: "chat",
     userId,

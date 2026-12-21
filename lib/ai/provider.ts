@@ -37,3 +37,26 @@ export function aiSettings() {
     embeddingModel: process.env.EMBEDDING_MODEL || "text-embedding-3-small",
   };
 }
+
+/**
+ * Time budget for one AI request, so a slow free-tier model never runs past Vercel's 60 second
+ * limit. The first try on the main model gets AI_PRIMARY_TIMEOUT_MS; if it times out or the
+ * provider is busy, the backup model gets what is left of AI_TOTAL_BUDGET_MS.
+ */
+export function aiBudget() {
+  return {
+    primaryTimeoutMs: Number(process.env.AI_PRIMARY_TIMEOUT_MS || 25_000),
+    totalBudgetMs: Number(process.env.AI_TOTAL_BUDGET_MS || 50_000),
+    /** Re-use the answer to an identical request made in the last N hours (0 = off). For rehearsed demos. */
+    responseCacheHours: Number(process.env.AI_RESPONSE_CACHE_HOURS || 0),
+  };
+}
+
+/** Should this error move the request to the backup model? Timeouts and busy or missing models do. */
+export function isFallbackError(e: unknown): boolean {
+  const err = e as { status?: number; name?: string; message?: string; constructor?: { name?: string } };
+  const status = err?.status;
+  if (status === 503 || status === 429 || status === 500 || status === 502 || status === 504 || status === 404) return true;
+  const name = `${err?.name ?? ""} ${err?.constructor?.name ?? ""}`;
+  return /Timeout|Connection|Abort/i.test(name) || /timed? ?out|ETIMEDOUT|ECONNRESET|socket hang up/i.test(String(err?.message ?? ""));
+}

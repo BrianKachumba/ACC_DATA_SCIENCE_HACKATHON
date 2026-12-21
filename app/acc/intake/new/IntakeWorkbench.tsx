@@ -7,7 +7,7 @@ import Link from "next/link";
 import clsx from "clsx";
 import { Badge, Breadcrumbs, Button, Card, ErrorBox, Input, Label, Select, Spinner, Textarea } from "@/components/ui";
 import { api } from "@/lib/fetcher";
-import { DEMO_INTAKE_EMAIL } from "@/lib/intake/demo";
+import { DEMO_INTAKE_EMAIL, DEMO_RECEIVED } from "@/lib/intake/demo";
 import type { IntakeChannel, IntakeReview, ReviewedFact } from "@/lib/intake/review";
 import type { DuplicateCandidate } from "@/lib/intake/server";
 
@@ -209,7 +209,7 @@ export default function IntakeWorkbench({ officerName, today, categories }: { of
                 <input type="file" accept="application/pdf" className="sr-only" onChange={(e) => e.target.files?.[0] && uploadPdf(e.target.files[0])} />
               </label>
               {fileName && <Badge>{fileName}</Badge>}
-              <button type="button" className="text-muted underline" onClick={() => { setChannel("email"); setText(DEMO_INTAKE_EMAIL); setFileName(null); }}>Load a demo email</button>
+              <button type="button" className="text-muted underline" onClick={() => { setChannel("email"); setText(DEMO_INTAKE_EMAIL); setFileName(null); if (DEMO_RECEIVED <= today) setReceivedOn(DEMO_RECEIVED); }}>Load a demo email</button>
               <span className="text-xs text-muted">Photos of letters are not supported yet.</span>
             </div>
           </div>
