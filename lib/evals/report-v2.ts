@@ -18,6 +18,8 @@ export type GenResult = {
   input: string;
   error?: string;
   model_used?: string;
+  /** Set when the backup model answered: "unavailable" (main model not found) or "busy" (EVAL_ALLOW_FALLBACK=1). */
+  fallback_reason?: "busy" | "unavailable";
   latency_ms?: number;
   retries?: number;
   schema_valid?: boolean;

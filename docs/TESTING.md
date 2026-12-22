@@ -165,7 +165,7 @@ Log in as `amina.demo@example.com` → **New case**:
 ## 5. Automated checks
 
 ```bash
-npm test               # 222 unit tests
+npm test               # 226 unit tests
 sudo bash supabase/tests/run-local.sh   # 25 database access tests on a throwaway local Postgres
 npm run ai:check       # AI key, models, embeddings, search
 npm run evals:offline  # evaluation checks that need no API key
@@ -180,6 +180,10 @@ prompt change is done, run the held-back cases once: `npm run evals -- --split h
 judge, set `JUDGE_BASE_URL`, `JUDGE_API_KEY` and `JUDGE_MODEL` to a free model from another family (see
 `.env.example`). For the human check: `npm run evals:labels -- export`, fill in `evals/labels/citation-pairs.csv`,
 then `npm run evals:labels -- import`.
+
+If the AI provider stops answering (for example Gemini's free daily limit is used up), the run stops at once and
+the case it was on is not scored; run the same command again after the limit resets. Answers that the backup
+model gave in older runs because the main model was busy are re-run on the main model automatically.
 
 ## 6. Delete my data
 As `amina.demo@example.com`: **Settings → Delete my data**, type `DELETE` → account removed, login fails.
