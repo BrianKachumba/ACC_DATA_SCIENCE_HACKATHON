@@ -48,7 +48,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       ])
       .select("*");
     if (error) throw error;
-    return NextResponse.json({ messages: rows });
+    // The model's second check: the answer is saved and shown, then the safety notice.
+    return NextResponse.json({ messages: rows, safety: res.data.safety_concern || undefined });
   } catch (e) {
     return handleError(e);
   }

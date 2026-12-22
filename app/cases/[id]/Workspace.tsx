@@ -460,11 +460,13 @@ function Chat({ caseId, initial, prefill, onPrefillUsed, onSafety }: { caseId: s
     abortRef.current = ctrl;
     try {
       const res = await api<{ messages?: ChatMsg[]; safety?: boolean }>(`/api/cases/${caseId}/chat`, { method: "POST", json: { message: msg }, signal: ctrl.signal });
-      if (res.safety) {
+      if (res.safety && !res.messages) {
         onSafety();
         return;
       }
       setMessages((m) => [...m.filter((x) => x.id !== optimistic.id), ...[...(res.messages ?? [])].sort((a, b) => (a.role === "user" ? 0 : 1) - (b.role === "user" ? 0 : 1))]);
+      // The assistant flagged distress in a message the pattern screen let through.
+      if (res.safety) onSafety();
     } catch (e) {
       if (ctrl.signal.aborted) {
         setNotice(t("chat.stopped"));

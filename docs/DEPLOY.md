@@ -59,9 +59,10 @@ Supabase → **Authentication → URL Configuration**:
 
 If a page shows an error, open Vercel → your project → **Logs**; the red line says why.
 
-## 6. Put your live address in the docs
-Replace the placeholder in README.md and JUDGES.md (run from the project folder):
+## 6. Your live address in the docs
+README.md and JUDGES.md point to https://acc-data-science-hackathon.vercel.app. If the address changes,
+replace it in both (run from the project folder):
 ```
-sed -i 's#https://YOUR-LIVE-URL.vercel.app#https://your-real-address.vercel.app#g' README.md JUDGES.md
+sed -i 's#https://acc-data-science-hackathon.vercel.app#https://your-new-address.vercel.app#g' README.md JUDGES.md
 ```
 Then commit and push. Your submission links: the live site, the repository, and JUDGES.md.

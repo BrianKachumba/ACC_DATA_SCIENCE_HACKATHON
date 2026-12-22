@@ -2,7 +2,7 @@
 //
 //   npm run evals                      dev split, 1 run, every phase, resumes where it stopped
 //   npm run evals -- --runs 3          three runs per generative case (needs ~3x the calls)
-//   npm run evals -- --split holdout   the held-back 20%: run ONCE, after all prompt changes
+//   npm run evals -- --split holdout   the held-back cases: run ONCE, after all prompt changes
 //   npm run evals -- --phases retrieval,planted   only some phases (planted,retrieval,generative,intake)
 //   npm run evals -- --only verdict-   only cases whose id starts with this
 //   npm run evals -- --fresh           discard saved progress and start again
