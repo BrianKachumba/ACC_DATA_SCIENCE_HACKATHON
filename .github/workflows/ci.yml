@@ -32,4 +32,8 @@ jobs:
           sudo apt-get install -y -q postgresql-16-pgvector
           sudo systemctl start postgresql.service
       - name: Apply every migration to a throwaway database and run the access tests
-        run: sudo bash supabase/tests/run-local.sh
+        # The postgres user cannot read the runner's home folder, so run from a copy in /tmp.
+        run: |
+          cp -r supabase /tmp/hk-supabase
+          chmod -R a+rX /tmp/hk-supabase
+          sudo bash /tmp/hk-supabase/tests/run-local.sh
