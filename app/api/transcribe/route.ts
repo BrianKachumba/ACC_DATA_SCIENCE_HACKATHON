@@ -6,7 +6,8 @@ import { ApiError, handleError, requireApiRole } from "@/lib/api";
 import { enforceRateLimit, logAi, transcriptionClient } from "@/lib/ai/client";
 import { env } from "@/lib/env";
 
-const MAX_BYTES = 10 * 1024 * 1024;
+// Vercel rejects request bodies above about 4.5 MB, so larger files would fail with an unclear error.
+const MAX_BYTES = 4 * 1024 * 1024;
 
 export async function POST(req: Request) {
   try {
@@ -15,7 +16,7 @@ export async function POST(req: Request) {
     const form = await req.formData();
     const file = form.get("audio");
     if (!(file instanceof File)) throw new ApiError(400, "No audio received.");
-    if (file.size > MAX_BYTES) throw new ApiError(413, "The recording is too long. Please keep it under 10 MB.");
+    if (file.size > MAX_BYTES) throw new ApiError(413, "The recording is too long. Please keep it under 4 MB (about 4 minutes of speech).");
     if (!file.type.startsWith("audio/")) throw new ApiError(415, "Please upload an audio recording.");
 
     const started = Date.now();

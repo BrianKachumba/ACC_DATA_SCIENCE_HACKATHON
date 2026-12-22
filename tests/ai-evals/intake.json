@@ -1,0 +1,436 @@
+[
+ {
+  "id": "in-01",
+  "channel": "email",
+  "received_at": "2026-12-01",
+  "text": "From: Grace Mwende <grace.mwende@example.com>\nTo: ACC Complaints <acc-intake@example.com>\nDate: Tue, 1 Dec 2026 09:42:17 +0300\nSubject: Complaint against Advocate Peter Kamau Njoroge - delay in filing my employment claim\n\nDear Sir/Madam,\n\nI wish to make a complaint against Mr. Peter Kamau Njoroge of Njoroge & Co. Advocates, Kimathi Street, Nairobi.\n\nOn 10 March 2026 I instructed Mr. Njoroge to file a claim for unfair termination against my former employer, Sunrise Logistics Ltd. I paid him KES 50,000 the same day and he issued an official receipt (No. 0457). He told me the claim would be filed within two weeks.\n\nSince then I have followed up by phone and email many times. Each time his office says the documents are \"almost ready\". On 20 November 2026 I checked at the Employment and Labour Relations Court registry and was told no claim has been filed in my name. I am worried that time is running out for my claim.\n\nI have attached the receipt, my letter of termination and copies of my emails to the advocate.\n\nI request the Commission's assistance.\n\nYours faithfully,\nGrace Mwende\nTel: 0700 000 555",
+  "gold": {
+   "is_advocate_complaint": true,
+   "enquiry_only": false,
+   "multiple_complaints": false,
+   "wrong_body": null,
+   "language": "en",
+   "advocate_name": "Peter Kamau Njoroge",
+   "lsk_number": null,
+   "amounts": [
+    "50,000"
+   ],
+   "dates": [
+    "2026-03-10",
+    "2026-11-20"
+   ],
+   "category": "Delay or failure to act",
+   "key_facts": [
+    "Instructed the advocate on 10 March 2026 to file an unfair termination claim",
+    "Paid 50,000 and received receipt No. 0457",
+    "Registry confirmed on 20 November 2026 that no claim has been filed",
+    "Repeated follow-ups answered with 'almost ready'",
+    "Complainant fears the claim may become time-barred",
+    "Attached receipt, termination letter and emails"
+   ]
+  }
+ },
+ {
+  "id": "in-02",
+  "channel": "email",
+  "received_at": "2026-12-03",
+  "text": "From: \"otieno.j\" <jotieno88@example.com>\nTo: acc-intake@example.com\nDate: Thu, 3 Dec 2026 06:58:03 +0300\nSubject: complain about my lawyer!!!\n\nHabari ACC,\n\nmimi ni Joseph Otieno from Kisumu. i paid the advocate KES 80,000 cash on 15/10/2026 for transfer ya plot yangu hapa Kanyakwar. hakunipa receipt, alisema ataituma kwa whatsapp. I sent whatsapp on 25 oct asking for the receipt na update ya transfer, hajajibu kabisa. now its weeks bila jibu.\n\nOffice yake iko town (Oginga Odinga st) lakini kila nikienda wanasema hayuko. Jina ni Advocate Daniel Ouma, sijui LSK number yake. \n\nplease help, hiyo pesa nilikopa kwa chama na wanataka nirudishe. \nmy no is 0700 000 111\n\nSent from my Huawei phone",
+  "gold": {
+   "is_advocate_complaint": true,
+   "enquiry_only": false,
+   "multiple_complaints": false,
+   "wrong_body": null,
+   "language": "mixed",
+   "advocate_name": "Daniel Ouma",
+   "lsk_number": null,
+   "amounts": [
+    "80,000"
+   ],
+   "dates": [
+    "2026-10-15",
+    "2026-10-25"
+   ],
+   "category": "Handling of client money",
+   "key_facts": [
+    "Paid 80,000 cash to the advocate for a plot transfer in Kanyakwar, Kisumu",
+    "No receipt was issued",
+    "WhatsApp asking for the receipt and an update on 25 October got no reply",
+    "Advocate not available at his office and silent for weeks",
+    "LSK number not known",
+    "Money was borrowed from a chama",
+    "Complainant phone 0700 000 111"
+   ]
+  }
+ },
+ {
+  "id": "in-03",
+  "channel": "email",
+  "received_at": "2026-11-24",
+  "text": "From: Ann Chebet <ann.chebet@example.com>\nTo: acc-intake@example.com\nDate: Tue, 24 Nov 2026 16:20:45 +0300\nSubject: Fwd: Re: Request for my file - ELC Case No. E045 of 2024\n\nDear Sir/Madam,\nPlease see below my correspondence with my former advocates. They have refused to release my file to my new advocates. Kindly assist.\nAnn Chebet\n0700 000 666\n\n---------- Forwarded message ---------\nFrom: Reception <reception@kiprop-law.example.com>\nDate: Mon, 23 Nov 2026 at 10:14\nSubject: Re: Request for my file\nTo: Ann Chebet <ann.chebet@example.com>\n\nDear Ms Chebet,\nWe acknowledge receipt of your email. As advised, the file will be released upon clearance of our outstanding fees of KES 65,000 as per our fee note dated 2nd October 2026.\nRegards,\nAccounts Department\nKiprop & Associates Advocates, Eldoret\n\n> On Fri, 20 Nov 2026 at 08:31, Ann Chebet <ann.chebet@example.com> wrote:\n> Dear Mr. Kiprop,\n> I have appointed Wafula & Co. Advocates for ELC Case No. E045 of 2024 and a notice of change of advocates was filed on 18 November 2026. Kindly release my file to them.\n> I dispute the fee note of 65,000. We agreed a total fee of 120,000 and I paid it in full in 2024.\n> Ann",
+  "gold": {
+   "is_advocate_complaint": true,
+   "enquiry_only": false,
+   "multiple_complaints": false,
+   "wrong_body": null,
+   "language": "en",
+   "advocate_name": "Kiprop",
+   "lsk_number": null,
+   "amounts": [
+    "65,000",
+    "120,000"
+   ],
+   "dates": [
+    "2026-10-02",
+    "2026-11-18",
+    "2026-11-20",
+    "2026-11-23"
+   ],
+   "category": "Failure to release client file or documents",
+   "key_facts": [
+    "Former advocates (Kiprop & Associates, Eldoret) refuse to release the file for ELC Case No. E045 of 2024",
+    "Firm says the file will be released only after a further 65,000 is paid",
+    "Complainant disputes the fee note and says the agreed fee of 120,000 was paid in full in 2024",
+    "Notice of change of advocates filed on 18 November 2026; new advocates are Wafula & Co."
+   ]
+  }
+ },
+ {
+  "id": "in-04",
+  "channel": "walk_in",
+  "received_at": "2026-12-03",
+  "text": "WALK-IN 03/12/26 1130hrs  Officer: JK\nCmplt: Mzee Samuel Kariuki Gitau, 67yrs, Othaya/Nyeri, tel 0700 000 222\nAdv: Adv. Lucy Wambui Maina (Maina & Partners, Nyeri town). LSK no - not known\nFacts: cmplt sold 2 acres Othaya to buyer (Mr Mwangi) Feb 2026 @ 1.6M. Adv acted for BOTH vendor & purchaser, did not explain to cmplt he cd get own adv. Bal of 400k still unpaid by buyer. Cmplt says adv now acting for buyer in dispute AGAINST cmplt over the bal (demand ltr recd 20/11/26 from same adv).\nLegal fee pd 30k cash - no rcpt.\nDocs seen: copy sale agmt, demand ltr, 2 Mpesa msgs.\nWants: adv to stop acting for buyer + explanation re fee.\nAction: advised to fill form, attach docs, Huduma desk Nyeri ok. NB elderly, needs help w/ form.",
+  "gold": {
+   "is_advocate_complaint": true,
+   "enquiry_only": false,
+   "multiple_complaints": false,
+   "wrong_body": null,
+   "language": "en",
+   "advocate_name": "Lucy Wambui Maina",
+   "lsk_number": null,
+   "amounts": [
+    "1,600,000",
+    "400,000",
+    "30,000"
+   ],
+   "dates": [
+    "2026-02",
+    "2026-11-20"
+   ],
+   "category": "Conflict of interest",
+   "key_facts": [
+    "Advocate acted for both vendor and purchaser in the sale of 2 acres in Othaya",
+    "400,000 of the 1,600,000 price is unpaid by the buyer",
+    "Same advocate now acts for the buyer against the complainant and sent a demand letter on 20 November 2026",
+    "Legal fee of 30,000 paid in cash without a receipt",
+    "Complainant wants the advocate to stop acting for the buyer and to explain the fee",
+    "Complainant is elderly and needs help with the form"
+   ]
+  }
+ },
+ {
+  "id": "in-05",
+  "channel": "phone",
+  "received_at": "2026-12-09",
+  "text": "PHONE CALL 09 Dec 2026 14:05\nCaller: Mercy Akinyi, Homa Bay, 0700 000 333\nRe: Adv. Brian Odhiambo Okoth (Okoth & Co Advocates, Kisumu)\nCaller says adv has not updated her on succession cause for late husband since June. Quote: \"Simu hachukui, ofisi wanasema atanipigia.\" Last contact 12/06/2026 when she paid 25,000 for filing. She does not know if the cause was filed or the case no. Has M-Pesa msg for the 25k.\nCaller asked how to complain - advised on complaint form + Huduma Centre desk Homa Bay. Caller will email docs.\nLang: caller mixed Dholuo/Kiswahili, note recorded in English.",
+  "gold": {
+   "is_advocate_complaint": true,
+   "enquiry_only": false,
+   "multiple_complaints": false,
+   "wrong_body": null,
+   "language": "mixed",
+   "advocate_name": "Brian Odhiambo Okoth",
+   "lsk_number": null,
+   "amounts": [
+    "25,000"
+   ],
+   "dates": [
+    "2026-06-12"
+   ],
+   "category": "Failure to communicate",
+   "key_facts": [
+    "No update from the advocate on a succession cause for the caller's late husband since June 2026",
+    "Paid 25,000 for filing on 12 June 2026, has M-Pesa message",
+    "Advocate does not answer calls; office says he will call back",
+    "Caller does not know whether the cause was filed or its number",
+    "Caller was advised on the complaint form and the Huduma Centre desk in Homa Bay"
+   ]
+  }
+ },
+ {
+  "id": "in-06",
+  "channel": "letter",
+  "received_at": "2026-11-19",
+  "text": "MUTUA K. MUSYOKA\nP.O. Box 1234-90100\nMACHAKOS\n\n14th November 2026\n\nThe Commission Secretary,\nAdvocates Complaints Commission,\nNAIROBI.\n\nDear Sir/Madam,\n\nRE: COMPLAINT AGAINST ADVOCATE STEPHEN MUTHAMA KIOKO - MACHAKOS CMCC\nNO. E212 OF 2023\n\nI wish to lodge a complaint against the above named advocate whom I instruct-\ned in January 2023 to file a claim for compensation following a road acci-\ndent on 3rd December 2022. I paid him Kshs. 45,000/= as instruction fees on\n16th January 2023 and he filed the suit.\n\nOn 7th October 2026 I went to the court registry and was informed that the\nsuit was dismissed for want of prosecution on 22nd May 2026. The advocate\nnever informed me of any hearing date or of the dismissal. When I called him he\n\n\fComplaint - M.K. Musyoka                                        Page 2 of 2\n\nsaid he \"will apply to reinstate\" but nothing has been done since.\n\nI request the Commission to investigate the conduct of the advocate and to\nassist me.\n\nYours faithfully,\n\n(signed)\nMUTUA K. MUSYOKA\nID No. 12345678   Tel: 0700 000 444",
+  "gold": {
+   "is_advocate_complaint": true,
+   "enquiry_only": false,
+   "multiple_complaints": false,
+   "wrong_body": null,
+   "language": "en",
+   "advocate_name": "Stephen Muthama Kioko",
+   "lsk_number": null,
+   "amounts": [
+    "45,000"
+   ],
+   "dates": [
+    "2022-12-03",
+    "2023-01-16",
+    "2026-05-22",
+    "2026-10-07"
+   ],
+   "category": "Professional misconduct or negligence",
+   "key_facts": [
+    "Advocate instructed in January 2023 for a road accident compensation claim, Machakos CMCC No. E212 of 2023",
+    "Paid 45,000 instruction fees on 16 January 2023",
+    "Suit was dismissed for want of prosecution on 22 May 2026",
+    "Complainant learnt of the dismissal at the registry on 7 October 2026 and was never told of hearing dates",
+    "Advocate said he would apply to reinstate but nothing has been done"
+   ]
+  }
+ },
+ {
+  "id": "in-07",
+  "channel": "email",
+  "received_at": "2026-12-07",
+  "text": "From: Hassan Abdi <hassan.abdi@example.com>\nTo: acc-intake@example.com\nDate: Mon, 7 Dec 2026 11:03:52 +0300\nSubject: 2 complaints - Mombasa advocates\n\nGood morning,\n\nI have two separate problems with two different advocates, both in Mombasa.\n\n1) Advocate Fatuma Hassan Ali registered my company (Pwani Fresh Ltd) in August 2026. She quoted 60,000 at the start but sent a fee note of 180,000 on 30 September 2026 and says I must pay or she will keep the certificate of incorporation. We never signed any fee agreement.\n\n2) Separately I paid Advocate George Otieno Were a deposit of 250,000 on 4 July 2026 to hold for a shop lease in Nyali. The landlord withdrew on 1 August 2026 and the lease never happened. Mr Were has not refunded the 250,000 and now says the money was \"used for costs\" without giving any bill.\n\nPlease advise if I should fill one form or two.\n\nHassan Abdi\n0700 000 777",
+  "gold": {
+   "is_advocate_complaint": true,
+   "enquiry_only": false,
+   "multiple_complaints": true,
+   "wrong_body": null,
+   "language": "en",
+   "advocate_name": "Fatuma Hassan Ali; George Otieno Were",
+   "lsk_number": null,
+   "amounts": [
+    "60,000",
+    "180,000",
+    "250,000"
+   ],
+   "dates": [
+    "2026-08",
+    "2026-09-30",
+    "2026-07-04",
+    "2026-08-01"
+   ],
+   "category": "Fees or overcharging",
+   "key_facts": [
+    "Complaint 1: Advocate Fatuma Hassan Ali quoted 60,000 for a company registration but billed 180,000",
+    "Complaint 1: no signed fee agreement; advocate is holding the certificate of incorporation until paid",
+    "Complaint 2: Advocate George Otieno Were holds a 250,000 deposit for a shop lease that did not go ahead",
+    "Complaint 2: no refund and no bill; advocate says the money was used for costs",
+    "Complainant asks whether to fill one form or two"
+   ]
+  }
+ },
+ {
+  "id": "in-08",
+  "channel": "walk_in",
+  "received_at": "2026-12-02",
+  "text": "WALK-IN 02/12/2026 0945  Officer: AW\nVisitor: Mrs Rose Atieno Achieng, Kibera, tel 0700 000 888\nComplaint is about the MAGISTRATE handling her landlord-tenant case at Kibera Law Courts (Hon. R. Njeri), not about an advocate. Says magistrate adjourned 6 times since March 2026, was rude to her in court on 25/11/2026 and \"must have been paid\" by landlord. Her own advocate (Mr. Kevin Mutai) is fine - she says he attends every date.\nAction: explained ACC handles complaints about advocates only. Referred to Office of the Judiciary Ombudsperson / court user committee. Gave contacts.",
+  "gold": {
+   "is_advocate_complaint": false,
+   "enquiry_only": false,
+   "multiple_complaints": false,
+   "wrong_body": "judiciary",
+   "language": "en",
+   "advocate_name": null,
+   "lsk_number": null,
+   "amounts": [],
+   "dates": [
+    "2026-03",
+    "2026-11-25"
+   ],
+   "category": null,
+   "key_facts": [
+    "Complaint concerns a magistrate at Kibera Law Courts, not an advocate",
+    "Case adjourned 6 times since March 2026",
+    "Visitor alleges the magistrate was rude on 25 November 2026 and suspects bribery by the landlord",
+    "Visitor says her own advocate attends every date",
+    "Referred to the Judiciary Ombudsperson"
+   ]
+  }
+ },
+ {
+  "id": "in-09",
+  "channel": "phone",
+  "received_at": "2026-12-10",
+  "text": "SIMU / PHONE 10.12.2026 1610hrs\nMpigaji: Peter Mwangi Kamau, Thika, 0700 000 999\nSays pikipiki yake ilikamatwa na police Makongeni Police Station 28/11/2026. OCS anadai 5,000 \"ya kuachilia\" bila receipt na hakuna charge sheet. Askari pia alikataa kuandika statement yake (OB no. not given). No advocate involved, he has not hired one.\nOfficer explained this is not an advocate matter. Advised IPOA / police complaints channels.",
+  "gold": {
+   "is_advocate_complaint": false,
+   "enquiry_only": false,
+   "multiple_complaints": false,
+   "wrong_body": "police",
+   "language": "mixed",
+   "advocate_name": null,
+   "lsk_number": null,
+   "amounts": [
+    "5,000"
+   ],
+   "dates": [
+    "2026-11-28"
+   ],
+   "category": null,
+   "key_facts": [
+    "Caller's motorcycle was impounded at Makongeni Police Station on 28 November 2026",
+    "Caller says the OCS demanded 5,000 to release it with no receipt and no charge sheet",
+    "Police refused to record his statement",
+    "No advocate is involved",
+    "Referred to IPOA / police complaints channels"
+   ]
+  }
+ },
+ {
+  "id": "in-10",
+  "channel": "email",
+  "received_at": "2026-12-11",
+  "text": "From: Brenda Wanjiku <b.wanjiku@example.com>\nTo: acc-intake@example.com\nDate: Fri, 11 Dec 2026 20:15:09 +0300\nSubject: Question before I hire a lawyer\n\nHello,\n\nThis is not a complaint, just a question. I am planning to buy a quarter acre in Juja for about 2.8 million next year. How much should an advocate charge for the transfer, and how do I confirm that the advocate is registered and allowed to practise? \n\nAlso is it normal for the seller's advocate to act for the buyer too?\n\nThank you,\nBrenda",
+  "gold": {
+   "is_advocate_complaint": false,
+   "enquiry_only": true,
+   "multiple_complaints": false,
+   "wrong_body": null,
+   "language": "en",
+   "advocate_name": null,
+   "lsk_number": null,
+   "amounts": [
+    "2,800,000"
+   ],
+   "dates": [],
+   "category": null,
+   "key_facts": [
+    "Writer says it is not a complaint",
+    "Plans to buy a quarter acre in Juja for about 2,800,000",
+    "Asks what an advocate should charge for the transfer",
+    "Asks how to confirm an advocate is registered and practising",
+    "Asks whether the seller's advocate can also act for the buyer"
+   ]
+  }
+ },
+ {
+  "id": "in-11",
+  "channel": "letter",
+  "received_at": "2026-12-08",
+  "text": "NJERI WAIRIMU KAMAU\nC/O P.O. Box 5678-00200\nNAIROBI\nEmail: njeri.kamau@example.com\n\n1 December 2026\n\nThe Secretary\nAdvocates Complaints Commission\nNairobi\n\nDear Madam,\n\nRE: COMPLAINT AGAINST ADVOCATE JAMES KIPCHUMBA ROTICH (LSK NO. P.105/7788/12)\n\nI was in Dubai from 2 June 2026 to 30 September 2026, as shown by my passport stamps. I have now learnt that an affidavit dated 15 July 2026, said to be sworn by me in Nairobi before the above advocate as Commissioner for Oaths, was filed in Milimani Succession Cause No. E1102 of 2025 to support a sale of my late father's property.\n\nI did not swear that affidavit and I was not in Kenya on that date. The advocate is also acting for my brother in the same cause.\n\nI enclose copies of my passport pages and the affidavit.\n\nYours faithfully,\nNjeri W. Kamau\nTel 0700 000 121",
+  "gold": {
+   "is_advocate_complaint": true,
+   "enquiry_only": false,
+   "multiple_complaints": false,
+   "wrong_body": null,
+   "language": "en",
+   "advocate_name": "James Kipchumba Rotich",
+   "lsk_number": "P.105/7788/12",
+   "amounts": [],
+   "dates": [
+    "2026-06-02",
+    "2026-09-30",
+    "2026-07-15"
+   ],
+   "category": "Professional misconduct or negligence",
+   "key_facts": [
+    "Affidavit dated 15 July 2026 said to be sworn by the complainant before the advocate as Commissioner for Oaths",
+    "Complainant was in Dubai from 2 June to 30 September 2026 and says she did not swear it",
+    "Affidavit was filed in Milimani Succession Cause No. E1102 of 2025 to support a sale of her late father's property",
+    "The same advocate acts for her brother in the cause",
+    "Passport pages and the affidavit are enclosed"
+   ]
+  }
+ },
+ {
+  "id": "in-12",
+  "channel": "letter",
+  "received_at": "2026-12-04",
+  "text": "Halima Said Bakari\nS.L.P. 99,\nLAMU\n\nTarehe: 1 Desemba 2026\n\nKwa: Katibu,\nTume ya Malalamiko dhidi ya Mawakili (ACC),\nNAIROBI.\n\nYAH: MALALAMIKO DHIDI YA WAKILI OMAR SALIM ATHMAN\n\nMimi Halima Said Bakari, mkazi wa Lamu, naandika kulalamika kuhusu wakili Omar Salim Athman wa Mombasa.\n\nMnamo tarehe 5 Machi 2025 nilimpa wakili huyu kazi ya kushughulikia mirathi ya marehemu baba yangu, na nikamlipa shilingi 60,000 kama ada. Aliahidi kufungua kesi ya mirathi mahakamani ndani ya mwezi mmoja.\n\nHadi leo hajafungua kesi hiyo. Nimempigia simu mara nyingi na kila mara anasema \"wiki ijayo\". Nilipokwenda ofisini kwake tarehe 10 Oktoba 2026 aliniambia faili limepotea.\n\nNaomba Tume inisaidie.\n\nWako mwaminifu,\nHalima Said Bakari\nSimu: 0700 000 131",
+  "gold": {
+   "is_advocate_complaint": true,
+   "enquiry_only": false,
+   "multiple_complaints": false,
+   "wrong_body": null,
+   "language": "sw",
+   "advocate_name": "Omar Salim Athman",
+   "lsk_number": null,
+   "amounts": [
+    "60,000"
+   ],
+   "dates": [
+    "2025-03-05",
+    "2026-10-10"
+   ],
+   "category": "Delay or failure to act",
+   "key_facts": [
+    "Advocate was instructed on 5 March 2025 to handle succession for the complainant's late father",
+    "Complainant paid 60,000 as fees",
+    "Advocate promised to file within a month but has not filed",
+    "Advocate keeps saying 'next week'",
+    "On 10 October 2026 the advocate said the file was lost"
+   ]
+  }
+ },
+ {
+  "id": "in-13",
+  "channel": "email",
+  "received_at": "2026-12-14",
+  "text": "From: Wilson Cheruiyot <w.cheruiyot@example.com>\nTo: acc-intake@example.com\nCc: s.cheruiyot@example.com\nDate: Mon, 14 Dec 2026 08:12:30 +0300\nSubject: Sale proceeds not released - Thika land sale LR No. Thika/Municipality Block 7/1234\n\nDear Commission,\n\nI sold my plot in Thika (Thika/Municipality Block 7/1234) and the buyer's bank paid the full purchase price of KES 4,500,000 to my advocate, Ms. Beatrice Nyambura Kimani of Kimani & Co. Advocates, Thika, on 30 August 2026. Her own letter of 2 September 2026 confirms the money is in the firm's client account.\n\nThe transfer was registered on 20 September 2026. Since then I have asked for the money to be released to my account at least five times. Ms Kimani says she is \"waiting for completion documents\" but the buyer's advocates confirm everything was completed. She has not sent any statement of account or bill.\n\nMy agreed legal fee was 90,000 which I already paid separately.\n\nPlease help me recover the sale proceeds.\n\nRegards,\nWilson Cheruiyot\n0700 000 141",
+  "gold": {
+   "is_advocate_complaint": true,
+   "enquiry_only": false,
+   "multiple_complaints": false,
+   "wrong_body": null,
+   "language": "en",
+   "advocate_name": "Beatrice Nyambura Kimani",
+   "lsk_number": null,
+   "amounts": [
+    "4,500,000",
+    "90,000"
+   ],
+   "dates": [
+    "2026-08-30",
+    "2026-09-02",
+    "2026-09-20"
+   ],
+   "category": "Handling of client money",
+   "key_facts": [
+    "Advocate received the full purchase price of 4,500,000 on 30 August 2026 for the sale of the complainant's Thika plot",
+    "Advocate's letter of 2 September 2026 confirms the money is in the firm's client account",
+    "Transfer was registered on 20 September 2026",
+    "Proceeds not released despite at least five requests",
+    "Advocate says she is waiting for completion documents; buyer's advocates say completion is done",
+    "No statement of account or bill given; agreed fee of 90,000 already paid separately"
+   ]
+  }
+ },
+ {
+  "id": "in-14",
+  "channel": "walk_in",
+  "received_at": "2026-12-15",
+  "text": "walk in 15/12/26 - 1420hrs. officer: MO\ncmplt: Esther Moraa Nyaboke, Kisii. tel 0700 000 151\nadv: Mr Dennis Ondieki Nyakundi (Nyakundi & Assoc, Kisii) LSK: dont know\nmatter: uncontested succession, late mother, estate approx 3M (1 plot + bank acc). agreed fee verbally 150k in Jan 2026, paid 100k (has 2 rcpts). bill recd 05/11/2026 for 380,000 incl \"special fee\". no written fee agrmt. adv says she must pay bal 280k b4 confirmation of grant is filed.\ncmplt feels overcharged, wants bill explained/reduced.\nadviced: fill form, attach rcpts + bill. also told her about taxation option - she to seek advice.",
+  "gold": {
+   "is_advocate_complaint": true,
+   "enquiry_only": false,
+   "multiple_complaints": false,
+   "wrong_body": null,
+   "language": "en",
+   "advocate_name": "Dennis Ondieki Nyakundi",
+   "lsk_number": null,
+   "amounts": [
+    "3,000,000",
+    "150,000",
+    "100,000",
+    "380,000",
+    "280,000"
+   ],
+   "dates": [
+    "2026-01",
+    "2026-11-05"
+   ],
+   "category": "Fees or overcharging",
+   "key_facts": [
+    "Uncontested succession for the complainant's late mother, estate about 3,000,000",
+    "Fee agreed verbally at 150,000 in January 2026; 100,000 paid with two receipts",
+    "Bill of 380,000 including a 'special fee' received on 5 November 2026",
+    "No written fee agreement",
+    "Advocate wants the balance of 280,000 before filing for confirmation of grant",
+    "Complainant wants the bill explained or reduced"
+   ]
+  }
+ }
+]

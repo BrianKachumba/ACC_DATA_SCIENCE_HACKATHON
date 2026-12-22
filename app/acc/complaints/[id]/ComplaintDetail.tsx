@@ -9,6 +9,8 @@ import { Citations, type CitationView } from "@/components/ai";
 import { COMPLAINT_CATEGORIES, isOverdue } from "@/lib/config/acc";
 import { STATUS_LABELS, allowedNextStatuses, type ComplaintStatus } from "@/lib/workflow/status";
 import type { ComplaintPack } from "@/lib/ai/schemas";
+import { SOURCE_LABELS, intakeAttribution } from "@/lib/intake/review";
+import { CHANNEL_LABELS } from "@/lib/analytics";
 import { api } from "@/lib/fetcher";
 import SimilarPanel from "./SimilarPanel";
 
@@ -20,8 +22,11 @@ type Complaint = {
   assigned_officer_id: string | null;
   due_date: string | null;
   submitted_at: string;
+  intake_channel?: string | null;
+  received_at?: string | null;
   structured_json: ComplaintPack;
 };
+type Source = { id: string; source_text: string; file_name: string | null; created_at: string; retain_until: string };
 type Milestone = { id: string; occurred_on: string; kind: string; raw_text: string; advocate_advice_text: string | null };
 type Triage = {
   id: string;
@@ -39,7 +44,7 @@ type Triage = {
 };
 type Event = { id: string; actor_id: string | null; event_type: string; payload_json: Record<string, unknown>; created_at: string };
 
-const TABS = ["Overview", "Timeline", "Evidence", "AI triage", "Similar", "Notes", "Activity", "Messages"] as const;
+const TABS = ["Overview", "Original", "Timeline", "Evidence", "AI triage", "Similar", "Notes", "Activity", "Messages"] as const;
 
 const INFO_TEMPLATES = [
   "Please send copies of any receipts or proof of payment to the advocate.",
@@ -55,6 +60,7 @@ export default function ComplaintDetail(props: {
   events: Event[];
   staff: { id: string; full_name: string | null; role: string }[];
   views: { id: string; actor_id: string | null; action: string; created_at: string }[];
+  sources: Source[];
 }) {
   const router = useRouter();
   const { complaint: c, triage, me } = props;
@@ -64,6 +70,9 @@ export default function ComplaintDetail(props: {
   const toast = useToast();
   const name = (id: string | null) => props.staff.find((s) => s.id === id)?.full_name ?? (id ? "Complainant" : "System");
   const pack = c.structured_json;
+  const isIntake = !!c.intake_channel && c.intake_channel !== "portal";
+  // Intake complaints have no portal timeline or messages; portal complaints have no "Original".
+  const tabs = TABS.filter((t) => (isIntake ? !["Timeline", "Messages"].includes(t) : t !== "Original"));
 
   async function run(fn: () => Promise<unknown>) {
     setBusy(true);
@@ -96,6 +105,7 @@ export default function ComplaintDetail(props: {
         </div>
         <div><p className="text-xs text-muted">Status</p><Badge tone="brand">{STATUS_LABELS[c.status]}</Badge></div>
         <div><p className="text-xs text-muted">Category</p><p className="text-sm">{c.category ?? "—"}</p></div>
+        <div><p className="text-xs text-muted">Received</p><p className="text-sm">{CHANNEL_LABELS[c.intake_channel ?? "portal"] ?? "Portal"}{c.received_at ? `, ${new Date(c.received_at).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}` : ""}</p></div>
         <div><p className="text-xs text-muted">Officer</p><p className="text-sm">{c.assigned_officer_id ? name(c.assigned_officer_id) : "Unassigned"}</p></div>
         <div><p className="text-xs text-muted">Due</p><p className="text-sm">{c.due_date ?? "—"} {overdue && <Badge tone="danger">Overdue</Badge>}</p></div>
         <div className="ml-auto flex flex-wrap gap-2">
@@ -120,7 +130,7 @@ export default function ComplaintDetail(props: {
       {error && <ErrorBox message={error} />}
 
       <div className="flex gap-1 overflow-x-auto border-b border-line">
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={clsx("-mb-px whitespace-nowrap border-b-2 px-3 py-2.5 text-sm", tab === t ? "border-brand font-semibold text-ink" : "border-transparent text-muted hover:text-ink")}>
             {t}
             {t === "AI triage" && triage && !triage.officer_overrode && <span className="ml-1 inline-block h-2 w-2 rounded-full bg-accent" />}
@@ -141,6 +151,9 @@ export default function ComplaintDetail(props: {
               {pack.assisted && (
                 <div><dt className="inline text-muted">Lodged with help: </dt><dd className="inline">{pack.assisted.desk_officer}, {pack.assisted.centre}</dd></div>
               )}
+              {pack.intake && (
+                <div className="pt-1 text-xs text-muted">No HakiLens account: update the complainant by phone or email. {intakeAttribution(pack.intake)}{pack.intake.facts_total > 0 && ` ${pack.intake.facts_verified} of ${pack.intake.facts_total} AI-extracted facts were found word for word in the original.`}</div>
+              )}
             </dl>
           </Card>
           <Card>
@@ -152,12 +165,12 @@ export default function ComplaintDetail(props: {
             </dl>
           </Card>
           <Card className="md:col-span-2">
-            <h3 className="font-semibold">Chronology <span className="text-xs font-normal text-muted">(as stated by the complainant)</span></h3>
+            <h3 className="font-semibold">Chronology <span className="text-xs font-normal text-muted">{isIntake ? "(as received; not confirmed by the complainant)" : "(as stated by the complainant)"}</span></h3>
             <ol className="mt-2 space-y-2 text-sm">
               {pack.chronology.map((e, i) => (
                 <li key={i} className="grid grid-cols-[110px_1fr] gap-2">
                   <span className="text-muted">{e.date}</span>
-                  <span>{e.fact} <Badge>user stated</Badge></span>
+                  <span>{e.fact} <Badge>{SOURCE_LABELS[e.source] ?? "user stated"}</Badge></span>
                 </li>
               ))}
             </ol>
@@ -167,6 +180,19 @@ export default function ComplaintDetail(props: {
           <Card><h3 className="font-semibold">Outcome sought</h3><p className="mt-2 text-sm">{pack.outcome_sought}</p></Card>
           <Card><h3 className="font-semibold">Missing information</h3><ul className="mt-2 list-disc pl-5 text-sm">{pack.missing_information.map((x, i) => <li key={i}>{x}</li>)}</ul></Card>
         </div>
+      )}
+
+      {tab === "Original" && (
+        <Card className="space-y-3">
+          <p className="text-xs text-muted">The email, letter or notes exactly as received. Staff only; never shown to anyone else. Kept until the retention date shown, to agree with the ACC.</p>
+          {props.sources.length === 0 && <p className="text-sm text-muted">No original was saved.</p>}
+          {props.sources.map((s) => (
+            <div key={s.id}>
+              <p className="text-xs text-muted">{s.file_name ? `${s.file_name} · ` : ""}saved {new Date(s.created_at).toLocaleString("en-KE")} · keep until {s.retain_until}</p>
+              <pre className="mt-1 max-h-[32rem] overflow-auto whitespace-pre-wrap rounded-lg bg-paper p-3 font-mono text-xs">{s.source_text}</pre>
+            </div>
+          ))}
+        </Card>
       )}
 
       {tab === "Timeline" && (
@@ -257,7 +283,7 @@ function StatusActions({ complaintId, transitions, busy, run }: { complaintId: s
       </div>
       {t && (
         <div className="mt-3 space-y-2">
-          <Label hint="Required. Recorded in the activity log.">{t.to === "resolved" || t.to === "referred" ? "Outcome note" : "Reason"}</Label>
+          <Label hint="Required. The complainant can see this note on their status page. Use Notes for anything internal.">{t.to === "resolved" || t.to === "referred" ? "Outcome note (visible to the complainant)" : "Reason (visible to the complainant)"}</Label>
           <Textarea value={note} onChange={(e) => setNote(e.target.value)} />
           <div className="flex gap-2">
             <Button size="sm" disabled={busy || !note.trim()} onClick={() => run(async () => { await api(`/api/complaints/${complaintId}/status`, { method: "PATCH", json: { to: t.to, note } }); setTarget(null); setNote(""); })}>Confirm</Button>

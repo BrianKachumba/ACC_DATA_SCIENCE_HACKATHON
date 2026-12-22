@@ -10,6 +10,7 @@ import {
   PIPELINE_D_CHAT,
   PIPELINE_E_COMPLAINT,
   PIPELINE_F_TRIAGE,
+  PIPELINE_G_INTAKE,
   SHARED_PREAMBLE,
   formatSources,
   languageLine,
@@ -19,6 +20,7 @@ import {
   ChatOutput,
   ComplaintDraftOutput,
   FollowupsOutput,
+  IntakeExtractionOutput,
   SummaryOutput,
   TriageOutput,
   type ConfirmedSummary,
@@ -128,7 +130,10 @@ export async function runChat(
   history: { role: "user" | "assistant"; content: string }[],
   message: string,
 ) {
-  const sources = await retrieve({ question: message, caseType: ctx.caseType, stage: ctx.stage });
+  // Follow-ups such as "and what about the receipt?" retrieve poorly on their own, so the
+  // previous user message is added to the search (not to the question the model answers).
+  const lastUser = [...history].reverse().find((h) => h.role === "user")?.content ?? "";
+  const sources = await retrieve({ question: message, caseType: ctx.caseType, stage: ctx.stage, extraTerms: lastUser.slice(0, 300) });
   const res = await callJSON({
     feature: "chat",
     userId,
@@ -188,4 +193,22 @@ export async function runTriage(pack: unknown, categoryHint: string | null) {
   res.data.citations = [...res.data.citations, ...res.data.relevant_provisions.map((p) => ({ source_id: p.source_id }))];
   const { output, citations } = finaliseCitations(res.data, sources);
   return { ...res, data: output, citations };
+}
+
+// ---------- G. Officer intake extraction (ACC staff) ----------
+// One call on the fast model: extraction is a reading task, and the free tier is slow.
+// Contact details are redacted before the call (callJSON); the officer types them in.
+export async function runIntakeExtraction(p: { userId: string; text: string; channel: string; receivedOn: string }) {
+  const how = { email: "an email", letter: "a letter", walk_in: "an officer's notes of a walk-in visit", phone: "an officer's notes of a phone call" }[p.channel] ?? "a message";
+  return callJSON({
+    feature: "intake_extract",
+    userId: p.userId,
+    model: (process.env.INTAKE_MODEL as "main" | "fast" | undefined) === "main" ? "main" : "fast",
+    schema: IntakeExtractionOutput,
+    system: [PIPELINE_G_INTAKE, languageLine("en")].join("\n\n"),
+    user: [`The ACC received this as ${how} on ${p.receivedOn}.`, userData("received_complaint", p.text)].join("\n\n"),
+    // The quotes are the complainant's own words, which may well accuse the advocate; rewriting
+    // them would break the evidence check. The officer reviews every field before it is saved.
+    safetyScan: false,
+  });
 }

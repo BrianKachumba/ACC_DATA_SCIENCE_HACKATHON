@@ -7,6 +7,7 @@ import { AiFailure, enforceRateLimit } from "@/lib/ai/client";
 import { runComplaintDraft } from "@/lib/ai/pipelines";
 import { loadCaseContext } from "@/lib/db/case-context";
 import { ComplaintPack } from "@/lib/ai/schemas";
+import { pickAdvocateLsk, pickAdvocateName } from "@/lib/lsk";
 
 const Body = z.object({ shared_milestone_ids: z.array(z.string().uuid()).max(100) });
 
@@ -34,9 +35,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       complainant_details: { name: profile.full_name, phone: profile.phone, email: user.email ?? null, county: c.county },
       case_type: c.case_type,
       assisted: c.assisted_json ? { centre: c.assisted_json.centre, desk_officer: c.assisted_json.desk_officer } : null,
+      // The case record wins: the LSK number drives same-advocate matching and analytics, so an
+      // AI-extracted number is kept only if it is well formed and appears in the person's own words.
       advocate_details: {
-        name: res.data.advocate_details.name ?? c.advocate_name,
-        lsk_number: res.data.advocate_details.lsk_number ?? c.advocate_lsk_number,
+        name: pickAdvocateName(c.advocate_name, res.data.advocate_details.name),
+        lsk_number: pickAdvocateLsk(
+          c.advocate_lsk_number,
+          res.data.advocate_details.lsk_number,
+          JSON.stringify([ctx.summary, ctx.answersByStage, ctx.milestones.map((m) => m.raw_text)]),
+        ),
         firm: res.data.advocate_details.firm,
       },
       suggested_category: res.data.suggested_category,

@@ -159,4 +159,187 @@ do $$ begin
     raise notice 'PASS 13: complainants cannot compare complaints';
   end;
 end $$;
+
+-- ===================== 0006: access fixes and officer intake =====================
+-- D = supervisor, E = second officer.
+reset role;
+set request.jwt.claim.sub = '';
+insert into auth.users (id, email, raw_user_meta_data) values
+ ('dddddddd-0000-0000-0000-000000000004','s@test','{"full_name":"Supervisor"}'),
+ ('eeeeeeee-0000-0000-0000-000000000005','o2@test','{"full_name":"Officer Two"}');
+update profiles set role='supervisor' where id='dddddddd-0000-0000-0000-000000000004';
+update profiles set role='officer' where id='eeeeeeee-0000-0000-0000-000000000005';
+insert into cases (id, owner_id, title, case_type, stage) values
+ ('55555555-0000-0000-0000-000000000005','aaaaaaaa-0000-0000-0000-000000000001','Fees','Other','S6');
+set role authenticated;
+
+-- 14. A complainant cannot insert a complaint directly as submitted (skipping the declaration).
+set request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000001';
+do $$ begin
+  begin
+    insert into complaints (case_id, complainant_id, structured_json, status)
+    values ('55555555-0000-0000-0000-000000000005','aaaaaaaa-0000-0000-0000-000000000001','{}','submitted');
+    raise exception 'FAIL: complainant inserted a submitted complaint';
+  exception when insufficient_privilege then raise notice 'PASS 14: complainants can only insert drafts';
+  end;
+end $$;
+
+-- 15. Queue fields set by a complainant are ignored; the due date is set by the database on submit.
+insert into complaints (id, case_id, complainant_id, structured_json, status, due_date, assigned_officer_id)
+values ('66666666-0000-0000-0000-000000000006','55555555-0000-0000-0000-000000000005','aaaaaaaa-0000-0000-0000-000000000001',
+        '{"advocate_details":{"lsk_number":"P.105/0001/10"},"complainant_details":{"phone":"0700 000 111"}}','draft','2000-01-01','cccccccc-0000-0000-0000-000000000003');
+do $$ begin
+  if (select due_date from complaints where id='66666666-0000-0000-0000-000000000006') is not null then raise exception 'FAIL: complainant set a due date'; end if;
+  if (select assigned_officer_id from complaints where id='66666666-0000-0000-0000-000000000006') is not null then raise exception 'FAIL: complainant assigned an officer'; end if;
+  update complaints set status='submitted', due_date='2000-01-01' where id='66666666-0000-0000-0000-000000000006';
+  if (select due_date from complaints where id='66666666-0000-0000-0000-000000000006') <> public.acc_due_date(now()) then
+    raise exception 'FAIL: due date % was not set by the database', (select due_date from complaints where id='66666666-0000-0000-0000-000000000006');
+  end if;
+  raise notice 'PASS 15: complainants cannot set due date or assignment; the database sets the due date';
+end $$;
+
+-- 16. An officer cannot rewrite the complainant's words or widen the shared timeline entries.
+set request.jwt.claim.sub = 'cccccccc-0000-0000-0000-000000000003';
+do $$ begin
+  begin
+    update complaints set structured_json = '{"issues_raised":["rewritten"]}' where id='44444444-0000-0000-0000-000000000001';
+    raise exception 'FAIL: officer rewrote structured_json';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+  end;
+  begin
+    update complaints set shared_milestone_ids = array['33333333-0000-0000-0000-000000000001','33333333-0000-0000-0000-000000000002']::uuid[]
+      where id='44444444-0000-0000-0000-000000000001';
+    raise exception 'FAIL: officer widened shared milestones';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+  end;
+  if exists (select 1 from milestones where id = '33333333-0000-0000-0000-000000000002') then raise exception 'FAIL: officer sees private milestone'; end if;
+  raise notice 'PASS 16: officers cannot edit the complaint text or the shared timeline';
+end $$;
+
+-- 17. The status workflow is enforced in the database.
+do $$ begin
+  begin
+    update complaints set status='resolved' where id='44444444-0000-0000-0000-000000000001';
+    raise exception 'FAIL: officer skipped submitted -> resolved';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+  end;
+  update complaints set status='under_review', assigned_officer_id='cccccccc-0000-0000-0000-000000000003' where id='44444444-0000-0000-0000-000000000001';
+  update complaints set status='resolved' where id='44444444-0000-0000-0000-000000000001';
+  begin
+    update complaints set status='closed' where id='44444444-0000-0000-0000-000000000001';
+    raise exception 'FAIL: officer closed a complaint';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+  end;
+  raise notice 'PASS 17: officers follow the workflow; only supervisors close';
+end $$;
+
+-- 18. Officers cannot change due dates or reassign; supervisors can.
+do $$ begin
+  begin
+    update complaints set due_date='2099-01-01' where id='66666666-0000-0000-0000-000000000006';
+    raise exception 'FAIL: officer changed a due date';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+  end;
+  begin
+    update complaints set assigned_officer_id='eeeeeeee-0000-0000-0000-000000000005' where id='44444444-0000-0000-0000-000000000001';
+    raise exception 'FAIL: officer reassigned to someone else';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+  end;
+  raise notice 'PASS 18: officers cannot change due dates or reassign';
+end $$;
+set request.jwt.claim.sub = 'dddddddd-0000-0000-0000-000000000004';
+do $$ begin
+  update complaints set status='closed' where id='44444444-0000-0000-0000-000000000001';
+  update complaints set due_date='2099-01-01', assigned_officer_id='eeeeeeee-0000-0000-0000-000000000005' where id='66666666-0000-0000-0000-000000000006';
+  begin
+    update complaints set assigned_officer_id='aaaaaaaa-0000-0000-0000-000000000001' where id='66666666-0000-0000-0000-000000000006';
+    raise exception 'FAIL: assigned to a complainant';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+  end;
+  raise notice 'PASS 19: supervisors close, reassign and change due dates, only to staff';
+end $$;
+
+-- 20. Officer intake: an officer registers an emailed complaint; the due date runs from receipt.
+set request.jwt.claim.sub = 'cccccccc-0000-0000-0000-000000000003';
+insert into complaints (id, structured_json, status, intake_channel, received_at, intake_by, complainant_contact, category)
+values ('77777777-0000-0000-0000-000000000007',
+        '{"advocate_details":{"lsk_number":"P.105/0001/10"}}', 'submitted', 'email', now() - interval '10 days',
+        'cccccccc-0000-0000-0000-000000000003', '{"name":"Achieng","phone":"+254 700 000 111"}', 'Handling of client money');
+insert into intake_sources (complaint_id, source_text, created_by)
+values ('77777777-0000-0000-0000-000000000007', 'From: achieng@example.com ...', 'cccccccc-0000-0000-0000-000000000003');
+do $$ begin
+  if (select reference_number from complaints where id='77777777-0000-0000-0000-000000000007') not like 'ACC-____-______' then raise exception 'FAIL: no reference'; end if;
+  if (select due_date from complaints where id='77777777-0000-0000-0000-000000000007') <> public.acc_due_date(now() - interval '10 days') then
+    raise exception 'FAIL: intake due date not from received_at';
+  end if;
+  raise notice 'PASS 20: officers register intake complaints; due date counts from receipt';
+end $$;
+
+-- 21. Intake rules: no intake in someone else's name, no future received date, no portal-shaped intake.
+do $$ begin
+  begin
+    insert into complaints (structured_json, status, intake_channel, received_at, intake_by)
+    values ('{}','submitted','letter', now(), 'eeeeeeee-0000-0000-0000-000000000005');
+    raise exception 'FAIL: intake in another officer''s name';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into complaints (structured_json, status, intake_channel, received_at, intake_by)
+    values ('{}','submitted','letter', now() + interval '5 days', 'cccccccc-0000-0000-0000-000000000003');
+    raise exception 'FAIL: future received date';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+  end;
+  raise notice 'PASS 21: intake must be in the officer''s own name with a real received date';
+end $$;
+set request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000001';
+do $$ begin
+  begin
+    insert into complaints (structured_json, status, intake_channel, received_at, intake_by)
+    values ('{}','submitted','email', now(), 'aaaaaaaa-0000-0000-0000-000000000001');
+    raise exception 'FAIL: complainant used officer intake';
+  exception when insufficient_privilege then null;
+  end;
+  if (select count(*) from intake_sources) <> 0 then raise exception 'FAIL: complainant reads intake sources'; end if;
+  if (select count(*) from complaints where intake_channel <> 'portal') <> 0 then raise exception 'FAIL: complainant sees intake complaint'; end if;
+  raise notice 'PASS 22: complainants cannot use intake or read the original emails';
+end $$;
+
+-- 23. Duplicate check: staff only; matches the same phone number written differently.
+set request.jwt.claim.sub = 'eeeeeeee-0000-0000-0000-000000000005';
+do $$ declare n int; begin
+  if (select count(*) from intake_sources) <> 1 then raise exception 'FAIL: staff cannot read intake sources'; end if;
+  select count(*) into n from intake_duplicate_candidates(null, null, '0700000111', null, 5) where same_contact;
+  if n <> 2 then raise exception 'FAIL: expected 2 same-contact matches, got %', n; end if;
+  select count(*) into n from intake_duplicate_candidates(null, 'p.105/0001/10', null, null, 5) where same_advocate;
+  if n <> 2 then raise exception 'FAIL: expected 2 same-advocate matches, got %', n; end if;
+  raise notice 'PASS 23: duplicate check matches phone and LSK number across portal and intake';
+end $$;
+set request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000001';
+do $$ begin
+  begin
+    perform * from intake_duplicate_candidates(null, null, '0700000111', null, 5);
+    raise exception 'FAIL: complainant ran duplicate check';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+    raise notice 'PASS 24: complainants cannot run the duplicate check';
+  end;
+end $$;
+
+-- 25. The complainant reply route (service role) can still move info_requested back to under_review.
+reset role;
+set request.jwt.claim.sub = '';
+update complaints set status='info_requested' where id='66666666-0000-0000-0000-000000000006';
+update complaints set status='under_review' where id='66666666-0000-0000-0000-000000000006';
+do $$ begin
+  if (select status from complaints where id='66666666-0000-0000-0000-000000000006') <> 'under_review' then raise exception 'FAIL: service write blocked'; end if;
+  raise notice 'PASS 25: trusted server writes still work';
+end $$;
 reset role;

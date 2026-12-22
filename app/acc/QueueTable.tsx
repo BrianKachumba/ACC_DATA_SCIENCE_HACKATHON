@@ -19,6 +19,7 @@ export type QueueRow = {
   officer: string | null;
   due: string | null;
   overdue: boolean;
+  channel: string;
 };
 
 const URGENCY = {
@@ -70,7 +71,8 @@ export default function QueueTable({ rows }: { rows: QueueRow[] }) {
             <tr>
               <th scope="col" className="px-4 py-3 font-medium">Reference</th>
               <th scope="col" className="px-3 py-3 font-medium">Category</th>
-              <th scope="col" className="px-3 py-3 font-medium">Submitted</th>
+              <th scope="col" className="px-3 py-3 font-medium">Received</th>
+              <th scope="col" className="px-3 py-3 font-medium">Via</th>
               <th scope="col" className="px-3 py-3 font-medium">Urgency</th>
               <th scope="col" className="px-3 py-3 text-right font-medium">Complete</th>
               <th scope="col" className="px-3 py-3 font-medium">Status</th>
@@ -81,7 +83,7 @@ export default function QueueTable({ rows }: { rows: QueueRow[] }) {
           <tbody ref={bodyRef} className="bg-card">
             {rows.length === 0 && (
               <tr>
-                <td colSpan={8} className="py-12 text-center text-muted">
+                <td colSpan={9} className="py-12 text-center text-muted">
                   No complaints match these filters.
                 </td>
               </tr>
@@ -110,6 +112,7 @@ export default function QueueTable({ rows }: { rows: QueueRow[] }) {
                     {r.categoryIsAi && <span className="ml-1 rounded bg-accent-soft px-1 text-[11px] text-accent">AI</span>}
                   </td>
                   <td className="whitespace-nowrap px-3 py-3 text-muted tabular">{r.submitted}</td>
+                  <td className="whitespace-nowrap px-3 py-3 text-muted">{r.channel}</td>
                   <td className="px-3 py-3">
                     {u ? (
                       <span className={clsx("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium", u.cls)}>

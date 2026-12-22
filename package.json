@@ -14,7 +14,10 @@
     "typecheck": "tsc --noEmit",
     "ai:check": "tsx scripts/check-ai.ts",
     "seed": "tsx scripts/seed-demo.ts",
-    "scorecard": "vitest run --reporter=json --outputFile=evals/unit-tests.json; tsx scripts/run-evals.ts"
+    "scorecard": "vitest run --reporter=json --outputFile=evals/unit-tests.json; tsx scripts/run-evals.ts",
+    "db:setup-file": "tsx scripts/build-setup-sql.ts",
+    "evals:offline": "tsx scripts/run-evals.ts --offline",
+    "evals:labels": "tsx scripts/evals-labels.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -27,6 +30,7 @@
     "react-dom": "19.1.0",
     "recharts": "^3.11.3",
     "server-only": "^0.0.1",
+    "unpdf": "^3.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

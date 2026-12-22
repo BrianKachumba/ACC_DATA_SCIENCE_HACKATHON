@@ -1,10 +1,9 @@
-// POST (complainant): submit the reviewed complaint pack. Sets the due date and triggers
+// POST (complainant): submit the reviewed complaint pack. The database sets the due date; this triggers
 // ACC triage in the background. GET (staff): the queue with simple filters.
 import { NextResponse, after } from "next/server";
 import { z } from "zod";
 import { ApiError, handleError, parseBody, requireApiRole, writeAudit } from "@/lib/api";
 import { ComplaintPack } from "@/lib/ai/schemas";
-import { dueDateFrom } from "@/lib/config/acc";
 import { createAdminClient } from "@/lib/db/admin";
 import { runAndSaveTriage } from "@/lib/triage";
 import { embedWithBackfill } from "@/lib/similar";
@@ -32,7 +31,6 @@ export async function POST(req: Request) {
       chronology: body.pack.chronology.map((c) => ({ ...c, milestone_id: c.milestone_id && shared.has(c.milestone_id) ? c.milestone_id : null })),
     };
 
-    const now = new Date();
     const { data: updated, error } = await supabase
       .from("complaints")
       .update({
@@ -40,8 +38,7 @@ export async function POST(req: Request) {
         category: pack.suggested_category,
         shared_milestone_ids: body.shared_milestone_ids,
         status: "submitted",
-        submitted_at: now.toISOString(),
-        due_date: dueDateFrom(now),
+        // submitted_at and due_date are set by the database (migration 0006), counted from now.
       })
       .eq("id", draft.id)
       .select("id, reference_number")

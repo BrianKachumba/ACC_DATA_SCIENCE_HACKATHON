@@ -134,8 +134,23 @@ Log in as `amina.demo@example.com` → **New case**:
 - [ ] Timeline tab shows only the entries the complainant ticked, each tagged *user stated*.
 - [ ] Messages → choose a template → **Send request** → status *Information requested*.
 
+### Officer intake (Achieng)
+- [ ] Queue → **New intake** → Email → **Load a demo email** → **Draft with AI** (AI). Split view appears.
+- [ ] Tap the evidence chips: the matching words are highlighted in the email; any amber chip says *not found in the text*.
+- [ ] The LSK number field is empty and *Missing information* asks for it.
+- [ ] If Otieno has filed in the portal (test B), *Possible duplicate* names his reference (same phone and email).
+- [ ] Remove the phone and email → **Register complaint** stays disabled. Put them back → register.
+- [ ] Success screen: reference, due date 30 days after 1 December, English and Kiswahili acknowledgement with **Copy**.
+- [ ] The complaint shows *Received: Email, 1 Dec 2026*, an **Original** tab, chronology tagged *from email*, and AI triage within about 30 seconds.
+- [ ] Queue: the *Via* column says Email; *More filters → Any channel → Email* shows it.
+- [ ] Upload a text PDF (any letter saved as PDF): its text fills the box. A photo-only PDF gives a clear message.
+- [ ] Paste a complaint about a magistrate → a suggestion that it may be for the Judicial Service Commission.
+- [ ] **Fill in by hand** works with no AI call.
+- [ ] Log in as any complainant: the intake complaint is not visible anywhere.
+
 ### Supervisor Wekesa
-- [ ] **Analytics**: charts by category, month, status, ageing, completeness, county; *Show table* works.
+- [ ] **Analytics**: charts by category, month, status, ageing, completeness, county and channel; *Show table* works.
+- [ ] *Avg days from receipt to registration* shows a number once an intake complaint exists.
 - [ ] Repeat complaints table lists `DEMO/2019/0457` (3, or 4 after Otieno files), labelled "not findings".
 - [ ] Open Njoroge (resolved) → **Move to: Closed** with a note (officers cannot do this step).
 - [ ] Reassign Kiprono to Officer Mwangi; Activity shows the assignment.
@@ -150,10 +165,21 @@ Log in as `amina.demo@example.com` → **New case**:
 ## 5. Automated checks
 
 ```bash
-npm test          # 76 unit tests (rules, workflow, schemas, safety, seed data, chat formatting)
-npm run ai:check  # AI key, models, embeddings, search
-npm run evals     # 42 AI evaluation cases (uses quota: run once before the demo)
+npm test               # 122 unit tests
+sudo bash supabase/tests/run-local.sh   # 25 database access tests on a throwaway local Postgres
+npm run ai:check       # AI key, models, embeddings, search
+npm run evals:offline  # evaluation checks that need no API key
+npm run evals          # the AI evaluation on free-tier keys: paced, cached and resumable
 ```
+
+**Running the evaluation on free keys.** One run of the development split is about 100 generative cases, so
+roughly 300 calls with the judge. On free limits that is more than one sitting: `npm run evals` stops after
+`EVAL_MAX_CALLS` (default 180) and saves progress; run the same command again later, or the next day, and it
+carries on. Replies are cached in `evals/.cache`, so re-scoring after a code change costs nothing. When every
+prompt change is done, run the held-back cases once: `npm run evals -- --split holdout`. For a more credible
+judge, set `JUDGE_BASE_URL`, `JUDGE_API_KEY` and `JUDGE_MODEL` to a free model from another family (see
+`.env.example`). For the human check: `npm run evals:labels -- export`, fill in `evals/labels/citation-pairs.csv`,
+then `npm run evals:labels -- import`.
 
 ## 6. Delete my data
 As `amina.demo@example.com`: **Settings → Delete my data**, type `DELETE` → account removed, login fails.

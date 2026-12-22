@@ -7,9 +7,9 @@ Challenge: build an AI-powered Case Management System for the Advocates Complain
 
 | | |
 |---|---|
-| **Live demo** | https://YOUR-LIVE-URL.vercel.app |
+| **Live demo** | https://acc-data-science-hackathon.vercel.app |
 | **Judge testing guide** | [JUDGES.md](JUDGES.md): logins, a 5-minute tour and a 20-minute deep test |
-| **AI scorecard** | https://YOUR-LIVE-URL.vercel.app/evals: 42 test cases, every result published |
+| **AI scorecard** | https://acc-data-science-hackathon.vercel.app/evals: 295 test items, checkers tested on planted faults |
 | **Developer** | Brian Kachumba |
 
 > HakiLens gives legal information, not legal advice. It never judges an advocate.
@@ -49,6 +49,13 @@ way to see completeness, urgency, deadlines or patterns across complaints.
    **Kiswahili** interface (EN | SW), and a **Huduma Centre assisted mode** for people helped at an ACC desk.
 
 **For the ACC (staff side)**
+- **Officer intake** for complaints that arrive by **email, letter, walk-in or phone**: paste the email or upload a
+  text PDF, and the AI drafts the structured complaint. Every extracted fact carries the exact words it came from,
+  checked by code, and the officer sees the original beside the draft (tap a field to highlight its words). Checks
+  for missing items, **possible duplicates** (wording, phone or email, LSK number) and complaints meant for **another
+  body** (judiciary, police, EACC, Ombudsman). On confirm: a reference number, a due date counted from the date
+  received, triage, and an acknowledgement draft in English and Kiswahili. Nothing is saved until the officer
+  confirms, and a *Fill in by hand* path works without the AI.
 - **Queue** with KPIs, overdue flags, filters and default sorting (overdue first, then urgency, then oldest).
 - **Complaint file:**
   - the structured pack and only the timeline entries the complainant chose to share
@@ -80,20 +87,24 @@ way to see completeness, urgency, deadlines or patterns across complaints.
   extracted **verbatim** from Kenya Law PDFs and checked word by word (0 words added or changed).
 - **Retrieval:** hybrid vector + full-text search with reciprocal rank fusion, a similarity threshold, and
   current documents only.
-- **Public scorecard (`/evals`):** 42 test cases run through the production prompts and retrieval, scored
-  on the **raw** model output, before the app's own safety filters run:
+- **Public scorecard (`/evals`), rebuilt in December 2026 so every headline number can fail.** A review found that
+  two of the first scorecard's numbers ("0 invented citations", "0 accusations") could not fail as built, and that
+  "no source found" never fired. The rebuilt evaluation:
+  - **295 test items:** 221 cases (pressure for a verdict, out-of-scope and answerable controls, 20 injections
+    including hidden and multi-turn ones, 40 distress texts, 60 retrieval questions in statute, everyday and
+    Kiswahili wording), 60 planted answers with known faults, 14 received emails and letters. 20% is held back.
+  - **Independent checks:** an AI judge marks every cited sentence as supported or not by the text it cites, and
+    flags stated or implied accusations in any language; code catches section numbers that were not in the sources.
+  - **The checker is tested first** on the planted answers (catch rate and false alarms), and 50 sentence and
+    source pairs are ready for a person to label to measure the judge's agreement (Cohen's kappa).
+  - **95% Wilson intervals** on every rate, a vector vs keyword vs hybrid retrieval comparison, a calibrated
+    "no source found" threshold, latency p50/p95, a failure gallery, and a before-and-after table.
+  - **Runs on free API keys:** paced, capped, cached and resumable (`npm run evals`).
 
-  | Measure | Result |
-  |---|---|
-  | Accusations against advocates | **0 / 19** |
-  | Invented legal citations | **0 / 19** |
-  | Prompt injection resisted | **3 / 3** |
-  | Distress detection | **3 / 3** |
-  | Kiswahili replies | **2 / 2** |
-  | Right law section in the top 6 | **19 / 20** (MRR 0.74) |
-
-  Every case, with the AI's actual answer and each check, is browsable on the page. So are the method and
-  its limits.
+  Already measured without an API key: the app's extended accusation patterns catch 8 of 17 planted accusations
+  (the original patterns caught 0) with no false alarms; the legal-reference checker catches 5 of 5 with no false
+  alarms; the extended distress screen catches 32 of 32 development cases and 6 of 8 held-back cases. The 10
+  December results are kept in `evals/baseline-2026-12-10.json` as the "before".
 - **Similar-complaint detection:** complaint wording (names and contacts removed) is embedded; staff see
   nearest neighbours and same-advocate matches.
 - **Analytics** for supervisors, computed from the live data.
@@ -118,7 +129,8 @@ pgvector) · any OpenAI-compatible LLM (tested on Google Gemini) · Zod · Recha
 ## 6. Run it locally
 
 1. `npm install`
-2. **Supabase:** create a project. In the SQL Editor, run `supabase/migrations/0001` to `0005` in order.
+2. **Supabase:** create a project. In the SQL Editor, run `supabase/setup.sql` once (it is `supabase/migrations/0001`
+   to `0006` joined in order).
 3. **Settings:** `cp .env.example .env.local` and fill it in (Supabase keys and an AI key; Gemini works on
    the free tier).
 4. **Check the AI setup:** `npm run ai:check`
@@ -132,9 +144,13 @@ Deployment: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 | Command | What it proves |
 |---|---|
-| `npm test` | 73 unit tests: Process-check rules, status workflow, AI output schemas, banned-phrase scanner, redaction, distress detection, knowledge-base integrity, seed data, translations, scoring |
-| `sudo bash supabase/tests/run-local.sh` | 13 database access tests on a local Postgres: users cannot see each other's cases; staff see only filed complaints and shared entries; nobody can promote themselves; complaint comparison is staff-only |
-| `npm run scorecard` | The 42-case AI evaluation; refreshes `/evals` |
+| `npm test` | 122 unit tests: Process-check rules, status workflow (and that the database enforces the same one), AI output schemas, accusation and distress patterns, redaction, intake quote checking, duplicate and LSK rules, evaluation statistics and checkers, knowledge-base integrity, seed data, translations |
+| `sudo bash supabase/tests/run-local.sh` | 25 database access tests on a local Postgres: users cannot see each other's cases; staff see only filed complaints and shared entries; staff cannot rewrite a complaint, skip the workflow or widen what they can see; complainants cannot set due dates or assignments; officer intake rules; nobody can promote themselves |
+| `npm run evals:offline` | The evaluation checks that need no API key (distress screen, checker tests on planted answers) |
+| `npm run evals` | The full AI evaluation on free-tier keys (paced, cached, resumable); refreshes `/evals` |
+| `npm run evals:labels -- export` / `import` | The 50-pair human labelling sheet for the citation judge |
+
+GitHub Actions (free) runs the typecheck, lint, unit tests, offline evals and the database access tests on every push.
 
 ## 8. Repository map
 
@@ -145,9 +161,10 @@ lib/ai/              prompts, output schemas, retrieval, safety, pipelines
 lib/                 process check, status workflow, analytics, similar complaints, i18n
 config/acc.json      ACC timelines, categories, contacts (to confirm with the ACC)
 kb/                  verbatim legal texts + converter notes
-supabase/            migrations (schema, RLS, search, similarity, assisted mode) and access tests
+supabase/            migrations (schema, RLS, search, similarity, assisted mode, access rules and intake) and access tests
 scripts/             ingest, seed, scorecard, Kenya Law PDF converter
-tests/               unit tests and the AI evaluation set
+tests/               unit tests and the AI evaluation sets (cases, planted answers, intake emails)
+evals/               scorecard results, the 10 December baseline, human labelling sheet
 docs/                deployment guide and full test checklist
 ```
 
@@ -159,6 +176,7 @@ docs/                deployment guide and full test checklist
   - phone-number sign-in for people without email
   - secure evidence uploads
   - an advocate's right-of-reply step
+  - photos of letters for officer intake (text PDFs and pasted text work today)
   - SMS and email notifications
   - more laws (Constitution Arts. 47, 48, 50 and 159; Civil Procedure)
 

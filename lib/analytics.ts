@@ -1,5 +1,9 @@
 // Supervisor analytics (Spec 11.7): pure aggregation over complaints + triage rows.
 import { isOverdue } from "@/lib/config/acc";
+import { normaliseLsk } from "@/lib/lsk";
+
+/** Advocates are listed only when at least this many complaints name the same LSK number. */
+export const REPEAT_ADVOCATE_MIN = 2;
 
 export type ComplaintRow = {
   id: string;
@@ -7,6 +11,8 @@ export type ComplaintRow = {
   status: string;
   submitted_at: string | null;
   due_date: string | null;
+  intake_channel?: string | null;
+  received_at?: string | null;
   structured_json: { complainant_details?: { county?: string | null }; advocate_details?: { lsk_number?: string | null; name?: string | null } } | null;
 };
 export type EventRow = { complaint_id: string; actor_id: string | null; event_type: string; created_at: string };
@@ -49,10 +55,15 @@ export function computeAnalytics(
   }));
 
   // Complaints received per advocate (LSK number). Allegations, not findings.
+  // Only well-formed LSK numbers count, so a typo or a guessed number cannot attach complaints to someone.
   const byAdvocate = count(
-    filed.filter((c) => c.structured_json?.advocate_details?.lsk_number),
-    (c) => c.structured_json!.advocate_details!.lsk_number!.trim().toUpperCase(),
-  ).filter((r) => r.value > 1);
+    filed.filter((c) => normaliseLsk(c.structured_json?.advocate_details?.lsk_number)),
+    (c) => normaliseLsk(c.structured_json!.advocate_details!.lsk_number)!,
+  ).filter((r) => r.value >= REPEAT_ADVOCATE_MIN);
+
+  // Officer intake: days from the ACC receiving an email or letter to it being registered.
+  const intake = filed.filter((c) => c.intake_channel && c.intake_channel !== "portal" && c.received_at);
+  const regDays = intake.map((c) => Math.max(0, (new Date(c.submitted_at!).getTime() - new Date(c.received_at!).getTime()) / 86_400_000));
 
   return {
     total: filed.length,
@@ -70,5 +81,15 @@ export function computeAnalytics(
     avgDaysToFirstAction: deltas.length ? Math.round((deltas.reduce((a, b) => a + b, 0) / deltas.length) * 10) / 10 : null,
     completeness,
     repeatAdvocates: byAdvocate,
+    byChannel: count(filed, (c) => CHANNEL_LABELS[c.intake_channel ?? "portal"] ?? "Portal"),
+    avgDaysReceiptToRegistration: regDays.length ? Math.round((regDays.reduce((a, b) => a + b, 0) / regDays.length) * 10) / 10 : null,
   };
 }
+
+export const CHANNEL_LABELS: Record<string, string> = {
+  portal: "Portal",
+  email: "Email",
+  letter: "Letter",
+  walk_in: "Walk-in",
+  phone: "Phone",
+};

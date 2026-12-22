@@ -24,5 +24,33 @@
       "number": "1195"
     }
   ],
-  "lskAdvocateSearchUrl": "https://online.lsk.or.ke/"
+  "lskAdvocateSearchUrl": "https://online.lsk.or.ke/",
+  "otherBodies": [
+    {
+      "key": "judiciary",
+      "name": "Judicial Service Commission (or the court's Office of the Registrar)",
+      "handles": "Complaints about judges, magistrates and court staff",
+      "url": "https://jsc.go.ke/"
+    },
+    {
+      "key": "police",
+      "name": "Independent Policing Oversight Authority (IPOA)",
+      "handles": "Complaints about the conduct of police officers",
+      "url": "https://www.ipoa.go.ke/"
+    },
+    {
+      "key": "public_corruption",
+      "name": "Ethics and Anti-Corruption Commission (EACC)",
+      "handles": "Bribery or corruption by public officers",
+      "url": "https://eacc.go.ke/"
+    },
+    {
+      "key": "public_service",
+      "name": "Commission on Administrative Justice (Office of the Ombudsman)",
+      "handles": "Delay, unfair treatment or poor service by a government office",
+      "url": "https://www.ombudsman.go.ke/"
+    }
+  ],
+  "_otherBodiesNote": "Suggestions shown to officers when a received complaint looks like it is not about an advocate. CONFIRM with the ACC; never sent to complainants automatically.",
+  "intakeDuplicateSimilarity": 0.9
 }
