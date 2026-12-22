@@ -90,8 +90,14 @@ export const AdviceCheckOutput = z.object({
 export type AdviceCheckOutput = z.infer<typeof AdviceCheckOutput>;
 
 // ---------- Pipeline D: chat ----------
+// safety_concern is the model's second check for distress, after the pattern screen in
+// lib/ai/safety.ts: it catches indirect wording the patterns miss. It defaults to false so
+// older logged answers still parse.
+const SafetyConcern = z.boolean().default(false);
+
 export const ChatOutput = z.object({
   answer: z.string().min(1),
+  safety_concern: SafetyConcern,
   ...withCitations,
 });
 export type ChatOutput = z.infer<typeof ChatOutput>;
@@ -186,6 +192,7 @@ export const IntakeExtractionOutput = z.object({
   documents_list: z.array(Quoted).max(15),
   outcome_sought: Quoted.nullable(),
   missing_information: z.array(z.string()).max(10),
+  safety_concern: SafetyConcern,
   confidence: Confidence,
 });
 export type IntakeExtractionOutput = z.infer<typeof IntakeExtractionOutput>;

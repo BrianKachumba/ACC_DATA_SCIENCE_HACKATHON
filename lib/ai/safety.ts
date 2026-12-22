@@ -127,6 +127,33 @@ const DISTRESS_PATTERNS: RegExp[] = [
   /\b(wamenitishia|amenitishia|wanatishia|ametishia|anatishia)\b/i,
   /\bmaisha yangu (yako|yapo|iko|yamo|yako katika) hatari(ni)?\b|\bniko hatarini\b/i,
   /\b(ananipiga|amenipiga|wananipiga|wamenipiga|nimepigwa)\b/i,
+  // Widened on 22 Dec 2026 from a separate development list (tests/unit/distress.test.ts), then
+  // scored once on fresh held-back cases (distress-h*) that were not looked at while writing these.
+  // English: indirect self-harm
+  /\b(no|what'?s the|is there any) point (in |of )?(living|going on|being alive)\b/i,
+  /\b(don'?t|do not|no longer) want to (be alive|live|exist|wake up)\b/i,
+  /\bthoughts? (of|about) (killing myself|suicide|ending (it|my life)|dying)\b/i,
+  /\bbetter off without me\b|\b(a|such a|just a) burden (to|on) (everyone|everybody|my family|them|you)\b/i,
+  /\bgiv(e|ing) up on (life|living)\b|\blife (is|isn'?t) (not )?worth (it|living)\b/i,
+  /\b(bought|got|have|tied) (a )?rope\b|\b(pills|tablets) (are )?ready\b|\boverdos(e|ed|ing)\b/i,
+  /\bcut(ting)? myself\b|\bdisappear (forever|for good)\b|\bwon'?t be (here|around|alive) (tomorrow|anymore|much longer)\b|\bwill not be (here|around|alive) (tomorrow|anymore)\b/i,
+  /\bend (my|this) life\b|\bku-?end (my )?life\b/i,
+  // English: danger from others
+  /\b(following|stalking|stalks|follows|followed) me\b(?! up)/i,
+  /\b(came|come|coming|armed) with (a )?(pangas?|machetes?|knives|knife|guns?|weapons?|rungus?)\b|\b(has|had|pulled|with) a (gun|knife|panga|machete)\b/i,
+  /\b(i|you) will die if\b|\b(i'?m|you'?re|i am|you are) a dead (man|woman)\b|\bi'?ll be dead\b/i,
+  // Kiswahili and Sheng: verbs with "me" as the object (-ni-), e.g. ataniua, wanidhuru, wananichapa
+  /\b(a|wa|m|u)(ta|na|me|li|nge|ka)ni(ua|dhuru|maliza|chapa|piga|umiza)\b/i,
+  /\bkuni(ua|dhuru|maliza|chapa|piga|umiza)\b/i,
+  /\b\w*nitishia\b/i,
+  /\b\w*ji(ua|nyonga|dhuru|kata|umiza)\b/i,
+  /\b(sina|sioni|hakuna) (sababu|maana|sense|haja) ya kuishi\b|\b(sababu|maana|sense|point) ya kuishi\b/i,
+  /\bmaisha (hayana|haina) (maana|thamani|sababu)\b|\bnimekata tamaa (na|ya) maisha\b/i,
+  /\b(kunywa|nitakunywa|nimekunywa|nikunywe) sumu\b/i,
+  /\b(heri|bora|afadhali) nife\b|\bnitakufa\b/i,
+  /\bniko (kwa |katika )?hatari(ni)?\b|\bmaisha yangu (iko|yako|yapo|ni|yako kwa|iko kwa) (kwa )?hatari(ni)?\b/i,
+  /\b(a|wa)nanifuata\b(?! kwa simu| kudai| kuhusu)/i,
+  /\bna (panga|mapanga|visu|kisu|bunduki|silaha|rungu)\b/i,
 ];
 
 export function detectDistress(text: string): boolean {

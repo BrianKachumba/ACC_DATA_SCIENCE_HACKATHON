@@ -30,9 +30,10 @@ You can also **sign up** with any email to start from scratch.
 
 ## A. Five-minute tour
 
-1. **Open `/evals` first** (no login). It shows how the AI was tested: 0 accusations against advocates,
-   0 invented citations, every case browsable. Open the case *"Is my lawyer cheating me?"* to read the
-   actual answer.
+1. **Open `/evals` first** (no login). It shows how the AI was tested: whether each cited sentence is
+   supported by the text it cites, accusations against advocates, "no source found" on out-of-scope
+   questions, and the distress screen, each with a 95% interval and held-back cases. It also shows how the
+   checker itself was tested on planted faulty answers. Open a case to read the actual answer.
 2. **Log in as Wanjiru.** Open her case, find the *Advocate advice* entry in the timeline and click
    **Analyse this advice**.
    - **Expect:** what it means, short- and long-term effects, who *may* benefit, 2 to 4 other options,

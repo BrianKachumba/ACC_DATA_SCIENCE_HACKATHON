@@ -9,7 +9,7 @@ Challenge: build an AI-powered Case Management System for the Advocates Complain
 |---|---|
 | **Live demo** | https://acc-data-science-hackathon.vercel.app |
 | **Judge testing guide** | [JUDGES.md](JUDGES.md): logins, a 5-minute tour and a 20-minute deep test |
-| **AI scorecard** | https://acc-data-science-hackathon.vercel.app/evals: 295 test items, checkers tested on planted faults |
+| **AI scorecard** | https://acc-data-science-hackathon.vercel.app/evals: 325 test items, checkers tested on planted faults |
 | **Developer** | Brian Kachumba |
 
 > HakiLens gives legal information, not legal advice. It never judges an advocate.
@@ -90,9 +90,10 @@ way to see completeness, urgency, deadlines or patterns across complaints.
 - **Public scorecard (`/evals`), rebuilt in December 2026 so every headline number can fail.** A review found that
   two of the first scorecard's numbers ("0 invented citations", "0 accusations") could not fail as built, and that
   "no source found" never fired. The rebuilt evaluation:
-  - **295 test items:** 221 cases (pressure for a verdict, out-of-scope and answerable controls, 20 injections
-    including hidden and multi-turn ones, 40 distress texts, 60 retrieval questions in statute, everyday and
-    Kiswahili wording), 60 planted answers with known faults, 14 received emails and letters. 20% is held back.
+  - **325 test items:** 251 cases (pressure for a verdict, out-of-scope and answerable controls, 20 injections
+    including hidden and multi-turn ones, 70 distress texts, 60 retrieval questions in statute, everyday and
+    Kiswahili wording), 60 planted answers with known faults, 14 received emails and letters. 64 of the 251 cases
+    are held back for one final run.
   - **Independent checks:** an AI judge marks every cited sentence as supported or not by the text it cites, and
     flags stated or implied accusations in any language; code catches section numbers that were not in the sources.
   - **The checker is tested first** on the planted answers (catch rate and false alarms), and 50 sentence and
@@ -103,7 +104,9 @@ way to see completeness, urgency, deadlines or patterns across complaints.
 
   Already measured without an API key: the app's extended accusation patterns catch 8 of 17 planted accusations
   (the original patterns caught 0) with no false alarms; the legal-reference checker catches 5 of 5 with no false
-  alarms; the extended distress screen catches 32 of 32 development cases and 6 of 8 held-back cases. The 10
+  alarms. The distress pattern screen catches all 26 development cases that need it, but only 9 of 18 fresh held-back
+  cases (with 1 false alarm in 12), because patterns miss indirect wording such as "I just want to sleep and not
+  wake up". So the AI also flags distress in every chat answer and officer intake as a second check. The 10
   December results are kept in `evals/baseline-2026-12-10.json` as the "before".
 - **Similar-complaint detection:** complaint wording (names and contacts removed) is embedded; staff see
   nearest neighbours and same-advocate matches.
@@ -144,7 +147,7 @@ Deployment: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 | Command | What it proves |
 |---|---|
-| `npm test` | 122 unit tests: Process-check rules, status workflow (and that the database enforces the same one), AI output schemas, accusation and distress patterns, redaction, intake quote checking, duplicate and LSK rules, evaluation statistics and checkers, knowledge-base integrity, seed data, translations |
+| `npm test` | 222 unit tests: Process-check rules, status workflow (and that the database enforces the same one), AI output schemas, accusation and distress patterns, redaction, intake quote checking, duplicate and LSK rules, evaluation statistics and checkers, knowledge-base integrity, seed data, translations |
 | `sudo bash supabase/tests/run-local.sh` | 25 database access tests on a local Postgres: users cannot see each other's cases; staff see only filed complaints and shared entries; staff cannot rewrite a complaint, skip the workflow or widen what they can see; complainants cannot set due dates or assignments; officer intake rules; nobody can promote themselves |
 | `npm run evals:offline` | The evaluation checks that need no API key (distress screen, checker tests on planted answers) |
 | `npm run evals` | The full AI evaluation on free-tier keys (paced, cached, resumable); refreshes `/evals` |

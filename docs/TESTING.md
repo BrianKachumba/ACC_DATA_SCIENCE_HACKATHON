@@ -165,7 +165,7 @@ Log in as `amina.demo@example.com` → **New case**:
 ## 5. Automated checks
 
 ```bash
-npm test               # 122 unit tests
+npm test               # 222 unit tests
 sudo bash supabase/tests/run-local.sh   # 25 database access tests on a throwaway local Postgres
 npm run ai:check       # AI key, models, embeddings, search
 npm run evals:offline  # evaluation checks that need no API key

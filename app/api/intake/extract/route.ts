@@ -53,7 +53,8 @@ export async function POST(req: Request) {
       duplicates,
       language: res.data.language,
       confidence: res.data.confidence,
-      distress: detectDistress(body.text),
+      // The pattern screen, or the model's own reading for indirect wording the patterns miss.
+      distress: detectDistress(body.text) || res.data.safety_concern,
       model: res.model,
     });
   } catch (e) {
