@@ -1,12 +1,12 @@
 // 11.2 Dashboard home: KPI cards, queue with tabs, search, filters, sort.
 // Default sort: overdue first, then urgency, then oldest.
 import Link from "next/link";
+import { supervisorWarnings } from "@/lib/warnings";
+import { SupervisorWarnings } from "./SupervisorWarnings";
 import { requirePageRole } from "@/lib/auth/roles";
 import { Card, PageHeader } from "@/components/ui";
 import QueueTable, { type QueueRow } from "./QueueTable";
 import { COMPLAINT_CATEGORIES, isOverdue } from "@/lib/config/acc";
-import { supervisorWarnings } from "@/lib/warnings";
-import { SupervisorWarnings } from "./SupervisorWarnings";
 import { COMPLAINT_STATUSES, STATUS_LABELS, type ComplaintStatus } from "@/lib/workflow/status";
 import { KENYA_COUNTIES } from "@/lib/config/stages";
 import { CHANNEL_LABELS } from "@/lib/analytics";
