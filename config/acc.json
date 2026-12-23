@@ -1,7 +1,7 @@
 {
   "_note": "CONFIRM EVERY VALUE WITH THE ADVOCATES COMPLAINTS COMMISSION BEFORE LAUNCH. These are placeholders, not the official ACC timelines or categories.",
   "complaintDueDays": 30,
-  "pauseClockWhileInfoRequested": false,
+  "pauseClockWhileInfoRequested": true,
   "noUpdateDaysThreshold": 30,
   "categories": [
     "Professional misconduct or negligence",

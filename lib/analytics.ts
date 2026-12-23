@@ -11,6 +11,7 @@ export type ComplaintRow = {
   status: string;
   submitted_at: string | null;
   due_date: string | null;
+  clock_paused_at?: string | null;
   intake_channel?: string | null;
   received_at?: string | null;
   structured_json: { complainant_details?: { county?: string | null }; advocate_details?: { lsk_number?: string | null; name?: string | null } } | null;

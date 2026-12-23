@@ -343,3 +343,31 @@ do $$ begin
   raise notice 'PASS 25: trusted server writes still work';
 end $$;
 reset role;
+
+-- 26. Pausing the clock: info_requested records the pause; leaving it moves the due date on.
+reset role;
+set request.jwt.claim.sub = '';
+update complaints set status='info_requested' where id='66666666-0000-0000-0000-000000000006';
+do $$ begin
+  if (select clock_paused_at from complaints where id='66666666-0000-0000-0000-000000000006') is null then raise exception 'FAIL: pause not recorded'; end if;
+  raise notice 'PASS 26: moving to info_requested pauses the clock';
+end $$;
+-- Pretend the request went out 5 days ago (trusted write), then the complainant replies.
+update complaints set clock_paused_at = now() - interval '5 days', due_date = date '2027-01-10' where id='66666666-0000-0000-0000-000000000006';
+update complaints set status='under_review' where id='66666666-0000-0000-0000-000000000006';
+do $$ declare r record; begin
+  select due_date, paused_days, clock_paused_at into r from complaints where id='66666666-0000-0000-0000-000000000006';
+  if r.due_date <> date '2027-01-15' then raise exception 'FAIL: due date not moved on 5 days (got %)', r.due_date; end if;
+  if r.paused_days <> 5 or r.clock_paused_at is not null then raise exception 'FAIL: pause not closed (% days, %)', r.paused_days, r.clock_paused_at; end if;
+  raise notice 'PASS 27: the due date moves on by the days paused';
+end $$;
+
+-- 28. Staff cannot set the pause fields themselves.
+set role authenticated;
+set request.jwt.claim.sub = 'cccccccc-0000-0000-0000-000000000003';
+update complaints set clock_paused_at = now() - interval '40 days', paused_days = 40 where id='66666666-0000-0000-0000-000000000006';
+do $$ begin
+  if (select paused_days from complaints where id='66666666-0000-0000-0000-000000000006') <> 5 then raise exception 'FAIL: staff changed paused_days'; end if;
+  raise notice 'PASS 28: the pause fields are set by the database only';
+end $$;
+reset role;

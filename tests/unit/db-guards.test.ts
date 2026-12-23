@@ -27,6 +27,11 @@ describe("database status workflow matches lib/workflow/status.ts", () => {
 });
 
 describe("database settings match config/acc.json", () => {
+  it("pause clock while information is requested", () => {
+    const m0007 = readFileSync("supabase/migrations/0007_pause_clock.sql", "utf8");
+    const m = m0007.match(/function public\.acc_pause_clock\(\) returns boolean\s+language sql immutable as \$\$ select (true|false) \$\$/);
+    expect(m?.[1] === "true").toBe(ACC_CONFIG.pauseClockWhileInfoRequested);
+  });
   it("due days", () => {
     const m = sql.match(/function public\.acc_due_days\(\) returns int\s+language sql immutable as \$\$ select (\d+) \$\$/);
     expect(Number(m?.[1])).toBe(ACC_CONFIG.complaintDueDays);

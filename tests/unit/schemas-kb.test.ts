@@ -54,3 +54,16 @@ describe("Deadlines", () => {
     expect(isOverdue({ due_date: "2026-12-01", status: "resolved" }, new Date("2026-12-10"))).toBe(false);
   });
 });
+
+import { effectiveDueDate, pausedDaysSoFar } from "@/lib/config/acc";
+
+describe("pausing the clock while information is requested", () => {
+  const paused = { due_date: "2026-12-01", status: "info_requested", clock_paused_at: "2026-11-25T08:00:00Z" };
+  it("counts the days paused so far", () => expect(pausedDaysSoFar(paused, new Date("2026-12-05T08:00:00Z"))).toBe(10));
+  it("moves the due date on while paused, so the complaint is not overdue", () => {
+    expect(effectiveDueDate(paused, new Date("2026-12-05T08:00:00Z"))).toBe("2026-12-11");
+    expect(isOverdue(paused, new Date("2026-12-05T08:00:00Z"))).toBe(false);
+  });
+  it("runs normally once the complainant has replied", () =>
+    expect(isOverdue({ due_date: "2026-12-01", status: "under_review", clock_paused_at: null }, new Date("2026-12-05T08:00:00Z"))).toBe(true));
+});

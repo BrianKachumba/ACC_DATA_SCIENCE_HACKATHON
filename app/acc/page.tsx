@@ -4,7 +4,7 @@ import Link from "next/link";
 import { requirePageRole } from "@/lib/auth/roles";
 import { Card, PageHeader } from "@/components/ui";
 import QueueTable, { type QueueRow } from "./QueueTable";
-import { COMPLAINT_CATEGORIES, isOverdue } from "@/lib/config/acc";
+import { COMPLAINT_CATEGORIES, effectiveDueDate, isOverdue, isPaused } from "@/lib/config/acc";
 import { COMPLAINT_STATUSES, STATUS_LABELS, type ComplaintStatus } from "@/lib/workflow/status";
 import { KENYA_COUNTIES } from "@/lib/config/stages";
 import { CHANNEL_LABELS } from "@/lib/analytics";
@@ -16,6 +16,7 @@ type Row = {
   status: ComplaintStatus;
   submitted_at: string;
   due_date: string | null;
+  clock_paused_at: string | null;
   assigned_officer_id: string | null;
   intake_channel: string | null;
   received_at: string | null;
@@ -32,7 +33,7 @@ export default async function AccDashboard({ searchParams }: { searchParams: Pro
   const [{ data: complaints }, { data: triage }, { data: staff }] = await Promise.all([
     supabase
       .from("complaints")
-      .select("id, reference_number, category, status, submitted_at, due_date, assigned_officer_id, intake_channel, received_at, structured_json")
+      .select("id, reference_number, category, status, submitted_at, due_date, clock_paused_at, assigned_officer_id, intake_channel, received_at, structured_json")
       .neq("status", "draft")
       .limit(1000),
     supabase.from("triage_results").select("complaint_id, urgency, completeness_score, suggested_category, created_at").order("created_at", { ascending: true }),
@@ -75,7 +76,7 @@ export default async function AccDashboard({ searchParams }: { searchParams: Pro
   const sort = sp.sort ?? "default";
   list = list.sort((a, b) => {
     if (sort === "submitted") return b.submitted_at.localeCompare(a.submitted_at);
-    if (sort === "due") return (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999");
+    if (sort === "due") return (effectiveDueDate(a, today) ?? "9999").localeCompare(effectiveDueDate(b, today) ?? "9999");
     if (sort === "completeness") return (latestTriage.get(a.id)?.completeness_score ?? 101) - (latestTriage.get(b.id)?.completeness_score ?? 101);
     if (sort === "reference") return a.reference_number.localeCompare(b.reference_number);
     const o = Number(isOverdue(b, today)) - Number(isOverdue(a, today));
@@ -102,8 +103,9 @@ export default async function AccDashboard({ searchParams }: { searchParams: Pro
       completeness: t ? t.completeness_score : null,
       status: STATUS_LABELS[r.status],
       officer: r.assigned_officer_id ? (staffName.get(r.assigned_officer_id) ?? "Staff") : null,
-      due: r.due_date,
+      due: effectiveDueDate(r, today),
       overdue: isOverdue(r, today),
+      paused: isPaused(r),
       channel: CHANNEL_LABELS[r.intake_channel ?? "portal"] ?? "Portal",
     };
   });
