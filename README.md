@@ -142,7 +142,7 @@ pgvector) · any OpenAI-compatible LLM (tested on Google Gemini) · Zod · Recha
 6. **Demo data (fictional):** `npm run seed`
 7. **Start:** `npm run dev`, then open http://localhost:3000
 
-Deployment: [docs/DEPLOY.md](docs/DEPLOY.md).
+Deployment: [docs/DEPLOY.md](docs/DEPLOY.md). Backup demo video: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
 ## 7. Tests
 
