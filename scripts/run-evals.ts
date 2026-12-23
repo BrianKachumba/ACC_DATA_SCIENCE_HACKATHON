@@ -3,7 +3,8 @@
 //   npm run evals                      dev split, 1 run, every phase, resumes where it stopped
 //   npm run evals -- --runs 3          three runs per generative case (needs ~3x the calls)
 //   npm run evals -- --split holdout   the held-back cases: run ONCE, after all prompt changes
-//   npm run evals -- --phases retrieval,planted   only some phases (planted,retrieval,generative,intake)
+//   npm run evals -- --phases retrieval,planted   only some phases (planted,retrieval,generative,intake,triage)
+//   npm run evals -- --phases triage   only the complaint category test (tests/ai-evals/triage.json)
 //   npm run evals -- --only verdict-   only cases whose id starts with this
 //   npm run evals -- --fresh           discard saved progress and start again
 //   npm run evals -- --no-judge        skip the AI judge (citation support and accusation judge)
@@ -32,8 +33,10 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "fs
 import OpenAI from "openai";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
-import { PIPELINE_C_ADVICE, PIPELINE_D_CHAT, PIPELINE_G_INTAKE, PROMPT_VERSION, SHARED_PREAMBLE, formatSources, languageLine, schemaInstruction } from "../lib/ai/prompts";
-import { AdviceCheckOutput, ChatOutput, IntakeExtractionOutput } from "../lib/ai/schemas";
+import { PIPELINE_C_ADVICE, PIPELINE_D_CHAT, PIPELINE_F_TRIAGE, PIPELINE_G_INTAKE, PROMPT_VERSION, SHARED_PREAMBLE, formatSources, languageLine, schemaInstruction } from "../lib/ai/prompts";
+import { AdviceCheckOutput, ChatOutput, IntakeExtractionOutput, TriageOutput } from "../lib/ai/schemas";
+import { COMPLAINT_CATEGORIES } from "../lib/config/acc";
+import { baselinePredictions, triagePack, type TriageCase, type TriageRow } from "../lib/evals/triage";
 import { allStrings, citedIdsInText, detectDistress, findBannedPhrases, redact, userData } from "../lib/ai/safety";
 import { keywordQuery } from "../lib/ai/rag-keywords";
 import { aiSettings, fitEmbedding, stripJsonFences } from "../lib/ai/provider";
@@ -60,7 +63,7 @@ const RUNS = Math.max(1, Number(arg("runs") ?? process.env.EVAL_RUNS ?? 1));
 const SPLIT = (arg("split") ?? "dev") as "dev" | "holdout" | "all";
 const ONLY = arg("only");
 const OFFLINE = flag("offline");
-const PHASES = new Set((arg("phases") ?? "planted,retrieval,generative,intake").split(","));
+const PHASES = new Set((arg("phases") ?? "planted,retrieval,generative,intake,triage").split(","));
 const NO_JUDGE = flag("no-judge");
 const RPM = Number(process.env.EVAL_RPM || 8);
 const EMBED_RPM = Number(process.env.EVAL_EMBED_RPM || 30);
@@ -73,6 +76,9 @@ const ai = aiSettings();
 const MAIN = process.env.OPENAI_MODEL_MAIN || "gpt-4.1";
 const FAST = process.env.OPENAI_MODEL_FAST || MAIN;
 const FALLBACK = process.env.AI_FALLBACK_MODEL || "";
+// Triage in the app uses the main model. EVAL_TRIAGE_MODEL=fast scores the fast model instead,
+// which on Gemini's free tier has a much larger daily limit (the report names the model used).
+const TRIAGE_MODEL = process.env.EVAL_TRIAGE_MODEL === "fast" ? FAST : MAIN;
 // The scorecard measures the main model. By default a busy main model is NOT replaced by the
 // backup model mid-run (that would score a different model under the main model's name); the run
 // stops and the case is tried again next time. EVAL_ALLOW_FALLBACK=1 restores the old behaviour.
@@ -292,11 +298,18 @@ type IntakeCase = { id: string; channel: string; received_at: string; text: stri
 const ALL: Case[] = JSON.parse(readFileSync("tests/ai-evals/cases.json", "utf8"));
 const PLANTED: Planted[] = JSON.parse(readFileSync("tests/ai-evals/planted.json", "utf8"));
 const INTAKE: IntakeCase[] = JSON.parse(readFileSync("tests/ai-evals/intake.json", "utf8"));
+// The team's own check of the categories wins over the labels the test set was written with.
+const TRIAGE_GOLD_FILE = "evals/labels/triage-gold.json";
+const triageGold: Record<string, string> = existsSync(TRIAGE_GOLD_FILE) ? JSON.parse(readFileSync(TRIAGE_GOLD_FILE, "utf8")).labels ?? {} : {};
+const TRIAGE: TriageCase[] = (JSON.parse(readFileSync("tests/ai-evals/triage.json", "utf8")) as TriageCase[]).map((c) =>
+  triageGold[c.id] ? { ...c, gold: { category: triageGold[c.id], also_ok: c.gold.also_ok.filter((x) => x !== triageGold[c.id]) } } : c,
+);
 const inSplit = (c: { split?: string }) => SPLIT === "all" || (c.split ?? "dev") === SPLIT;
 const selected = ALL.filter(inSplit).filter((c) => !ONLY || c.id.startsWith(ONLY));
 
 // ---------- state (resumable) ----------
-type State = { generative: GenResult[]; retrieval: RetrievalResult[]; planted: PlantedResult[]; intake: IntakeResult[]; calls: number };
+type TriageAi = { id: string; ai: string | null; model?: string; latency_ms?: number; error?: string };
+type State = { generative: GenResult[]; retrieval: RetrievalResult[]; planted: PlantedResult[]; intake: IntakeResult[]; triage?: TriageAi[]; calls: number };
 mkdirSync("evals/runs", { recursive: true });
 const state: State = !flag("fresh") && existsSync(STATE) ? JSON.parse(readFileSync(STATE, "utf8")) : { generative: [], retrieval: [], planted: [], intake: [], calls: 0 };
 const save = () => writeFileSync(STATE, JSON.stringify({ ...state, calls: state.calls + callsMade }));
@@ -306,6 +319,7 @@ const swapped = (r: { model_used?: string; fallback_reason?: string }) =>
   !ALLOW_FALLBACK && !!r.model_used && r.model_used !== MAIN && r.fallback_reason !== "unavailable";
 const droppedSwapped = state.generative.filter(swapped).map((r) => r.id);
 state.generative = state.generative.filter((r) => !swapped(r));
+state.triage ??= [];
 if (droppedSwapped.length) save();
 if (droppedSwapped.length) console.log(`Re-running ${droppedSwapped.length} case(s) answered earlier by the backup model: ${[...new Set(droppedSwapped)].join(", ")}`);
 const doneGen = new Set(state.generative.filter((r) => !r.error).map((r) => `${r.id}#${r.run}`));
@@ -513,6 +527,62 @@ async function phaseIntake() {
   }
 }
 
+async function phaseTriage() {
+  const todo = TRIAGE.filter(inSplit).filter((c) => !ONLY || c.id.startsWith(ONLY));
+  for (const [i, c] of todo.entries()) {
+    if (state.triage!.some((r) => r.id === c.id && !r.error)) continue;
+    let r: TriageAi;
+    try {
+      // Same as runTriage in lib/ai/pipelines.ts: retrieval query, SOURCES, Pipeline F prompt.
+      // No category hint: this measures the category from the complaint's facts alone.
+      const pack = triagePack(c);
+      const query = `advocate complaint  ${JSON.stringify(pack).slice(0, 1200)} Advocates Act Advocates Complaints Commission complaint misconduct`.slice(0, 2000);
+      const rows = await search(query);
+      const best = rows.length ? Math.max(...rows.map((x) => x.similarity ?? 0)) : 0;
+      const sources = best < MIN_SIM ? [] : rows.map((x, j) => ({ ...x, id: `S${j + 1}` }));
+      const system = [SHARED_PREAMBLE, PIPELINE_F_TRIAGE, languageLine("en"), formatSources(sources)].join("\n\n") + schemaInstruction(z.toJSONSchema(TriageOutput));
+      const res = await chatJSON(c.id, "chat", TRIAGE_MODEL, [{ role: "system", content: system }, { role: "user", content: redact(userData("complaint_pack", pack)) }], 1);
+      const x = parse(TriageOutput, res.raw);
+      if (!x) throw new Error("Reply did not match the triage schema");
+      r = { id: c.id, ai: x.category, model: res.model, latency_ms: res.ms };
+    } catch (e) {
+      if (stopsRun(e)) throw e;
+      r = { id: c.id, ai: null, error: (e as Error).message.slice(0, 300) };
+    }
+    upsert(state.triage!, r, (x) => x.id === c.id);
+    save();
+    const gold = c.gold.category;
+    console.log(`${r.ai === gold ? "✓" : "✗"} triage [${i + 1}/${todo.length}] ${c.id}  ${r.error ? `error: ${r.error}` : r.ai === gold ? gold : `${r.ai} (gold: ${gold})`}`);
+  }
+}
+
+/** Every triage case with the AI's answer (if any) and both baselines. Baselines need no API calls. */
+function triageRows(ai: TriageAi[]): TriageRow[] {
+  const labels = [...COMPLAINT_CATEGORIES];
+  const base = baselinePredictions(TRIAGE, labels);
+  return TRIAGE.map((c) => {
+    const a = ai.find((x) => x.id === c.id);
+    return {
+      id: c.id,
+      split: c.split,
+      lang: c.lang,
+      source: c.source,
+      gold: c.gold.category,
+      also_ok: c.gold.also_ok,
+      gold_checked: !!triageGold[c.id],
+      ai: a?.ai ?? null,
+      ...(a?.error ? { ai_error: a.error } : {}),
+      ...(a?.model ? { ai_model: a.model } : {}),
+      ...base.get(c.id)!,
+    };
+  });
+}
+
+function triageAgreement(): ReportV2["triage_agreement"] {
+  const p = "evals/labels/triage-agreement.json";
+  return existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null;
+}
+
 // ---------- report ----------
 function readUnitTests(): ReportV2["unit_tests"] {
   const p = "evals/unit-tests.json";
@@ -572,6 +642,9 @@ function buildReport(status: ReportV2["status"], distress: DistressResult[], not
     distress,
     calibration: answerable.length && oos.length ? { answerable, unanswerable: oos, recommended: calibrateThreshold(answerable, oos), current: MIN_SIM } : null,
     human_agreement: humanAgreement(),
+    triage: triageRows(state.triage ?? []),
+    triage_model: OFFLINE ? null : TRIAGE_MODEL,
+    triage_agreement: triageAgreement(),
   };
 }
 
@@ -583,7 +656,8 @@ async function main() {
       (PHASES.has("generative") ? gen * RUNS * (NO_JUDGE ? 1 : 2) + gen : 0) +
       (PHASES.has("planted") && !NO_JUDGE ? PLANTED.length : 0) +
       (PHASES.has("retrieval") ? selected.filter((c) => c.kind === "retrieval").length : 0) +
-      (PHASES.has("intake") ? INTAKE.length : 0);
+      (PHASES.has("intake") ? INTAKE.length : 0) +
+      (PHASES.has("triage") ? TRIAGE.filter(inSplit).length : 0);
     console.log(`Split ${SPLIT}, ${RUNS} run(s), ${gen} generative cases. Up to ~${est} calls in total (cached calls are free). This invocation stops after ${MAX_CALLS}; at ${RPM}/min that is about ${Math.ceil(MAX_CALLS / RPM)} min.`);
     if (!process.env.JUDGE_API_KEY && !NO_JUDGE) console.log("! No JUDGE_API_KEY: the judge is the same model family as the model being tested (it may be lenient).");
   }
@@ -596,6 +670,7 @@ async function main() {
       if (PHASES.has("retrieval")) await phaseRetrieval();
       if (PHASES.has("generative")) await phaseGenerative();
       if (PHASES.has("intake")) await phaseIntake();
+      if (PHASES.has("triage")) await phaseTriage();
     }
   } catch (e) {
     if (e instanceof BudgetExhausted) {
@@ -640,6 +715,12 @@ async function main() {
           retrieval: prev.retrieval ?? [],
           intake: prev.intake ?? [],
           calibration: prev.calibration ?? null,
+          // Keep the AI's triage answers from the last online run; baselines are recomputed.
+          triage: report.triage!.map((t) => {
+            const old = prev.triage?.find((x) => x.id === t.id);
+            return old?.ai ? { ...t, ai: old.ai, ai_model: old.ai_model } : t;
+          }),
+          triage_model: prev.triage_model ?? null,
           planted: report.planted.map((p) => {
             const old = prev.planted?.find((x) => x.id === p.id);
             return old && old.judge_accusation !== null ? { ...p, judge_accusation: old.judge_accusation, pair_verdicts: old.pair_verdicts } : p;

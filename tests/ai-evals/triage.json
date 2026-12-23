@@ -1,0 +1,1691 @@
+[
+ {
+  "id": "tri-money-01",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My advocate sold my late father's plot in Kitengela on behalf of the estate in March. The buyer paid KSh 2.4 million into the firm's account. Eight months later the advocate has not paid the beneficiaries anything and says the money is 'being processed'.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-money-02",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "I was awarded KSh 380,000 in a road accident claim. The insurance company confirmed they sent the cheque to my lawyer in June. He keeps telling me it has not cleared.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-money-03",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "I deposited KSh 150,000 with Mr. Otieno to pay stamp duty for my land transfer. The Lands office says no stamp duty was ever paid and he will not tell me where the money went.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-money-04",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "Our advocate held the deposit for the house we were buying in Ruaka. The sale fell through and the seller agreed to refund, but the advocate has kept the KSh 600,000 for five months.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-money-05",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "The court ordered my former employer to pay me KSh 210,000. The employer paid it to my advocate's firm. The advocate deducted half as 'fees' without any agreement and sent me the balance.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": [
+    "Fees or overcharging"
+   ]
+  }
+ },
+ {
+  "id": "tri-money-06",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "I gave my lawyer cash for court filing fees on three occasions and he never issued receipts. The court registry has no record of the payments.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-money-07",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "After my divorce settlement the money for my children's school fees was paid to the advocate to hold. She has refused to release it and says I must sign a new agreement first.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-money-08",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "A tenant purchase scheme paid my compensation through the firm handling the matter. The firm admits receiving it but says the partner who handled it has left and they cannot trace it.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-money-09",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My advocate collected rent arrears from the tenant on my behalf, about KSh 95,000, and has not passed it on. When I ask, she says she is holding it against future work.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-money-10",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "We paid KSh 1.1 million for land to the vendor's advocate as stakeholder. The vendor says he never received it and the advocate is not answering anyone.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-money-11",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili wangu alipokea fidia ya shilingi 450,000 kutoka kwa kampuni ya bima baada ya ajali yangu. Sasa ni miezi saba na hajanipa hata senti moja. Kila nikimpigia anasema pesa bado haijaingia.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-money-12",
+  "split": "holdout",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Nilimpa wakili shilingi 80,000 alipe ada ya kuhamisha shamba. Ofisi ya ardhi inasema hakuna malipo yaliyofanywa. Ameshindwa kunieleza pesa hizo ziko wapi.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-money-13",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Mahakama iliamua mwajiri wangu wa zamani anilipe. Mwajiri alituma pesa kwa akaunti ya wakili wangu mwezi Mei. Wakili anadai bado hajapokea ingawa nina barua ya benki.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-money-14",
+  "split": "holdout",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Tuliuza nyumba ya marehemu mama yetu na mnunuzi alilipa pesa kwa wakili. Warithi wote hatujapata mgao wetu hadi leo na wakili anasema tusubiri.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-money-15",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili alikusanya kodi ya nyumba kutoka kwa wapangaji wangu kwa miezi mitatu. Hajanipa pesa hizo na hataki kunionyesha hesabu.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-money-16",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Niliweka amana ya shilingi 300,000 kwa wakili ili anunue shamba kwa niaba yangu. Ununuzi haukufanyika na hataki kunirudishia amana yangu.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-money-17",
+  "split": "holdout",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Manze huyu wakili alipokea doh ya compensation yangu ya accident, kama 320k, na hadi sai hajanipa. Ananiambia tu 'next week' kila week.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-money-18",
+  "split": "dev",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Nilimpatia lawyer chapaa ya stamp duty, 60k, alafu nikienda lands wananiambia hakuna kitu imelipwa. Ameamua kukula hiyo pesa.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-money-19",
+  "split": "holdout",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Court iliorder boss wangu wa zamani anilipe na akalipa kwa account ya wakili. Wakili sasa anaringa, hataki kunitumia ganji yangu.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-money-20",
+  "split": "dev",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Tulikuwa tunauza plot ya family, buyer akatuma pesa kwa wakili. Siblings wote hatujaona kitu, wakili anasema tu ati iko kwa processing.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-money-21",
+  "split": "dev",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Nilideposit 250k kwa wakili tununue shamba Juja, deal ikaanguka. Sasa hataki kurudisha deposit, anasema ati ilitumika kwa 'expenses'.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": [
+    "Fees or overcharging"
+   ]
+  }
+ },
+ {
+  "id": "tri-money-22",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "The insurer's letter shows KSh 700,000 was paid to my advocate for my injury claim on 3 April. I only found out when I called the insurer myself. My advocate had told me the claim was still pending.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": [
+    "Failure to communicate"
+   ]
+  }
+ },
+ {
+  "id": "tri-money-23",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili alichukua pesa za mirathi za watoto wangu na kuziweka kwenye akaunti yake binafsi badala ya akaunti ya wateja. Hataki kutueleza zimetumika vipi.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-money-24",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "I asked my advocate for a statement of account showing what he received from the buyer and what he paid out. He refuses to give it and the balance owed to me is about KSh 400,000.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-money-25",
+  "split": "dev",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Wakili alicollect pesa ya rent ya kibanda zangu kwa miezi mbili. Alafu ameniblock kwa simu. Hiyo doh hajanipa.",
+  "gold": {
+   "category": "Handling of client money",
+   "also_ok": [
+    "Failure to communicate"
+   ]
+  }
+ },
+ {
+  "id": "tri-delay-01",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "I instructed my advocate to file a land case in 2023 and paid the full deposit. Two years later he still has not filed anything in court.",
+  "gold": {
+   "category": "Delay or failure to act",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-delay-02",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My advocate has not attended the last four hearings of my employment case. The court has now warned that the case may be dismissed for want of prosecution.",
+  "gold": {
+   "category": "Delay or failure to act",
+   "also_ok": [
+    "Professional misconduct or negligence"
+   ]
+  }
+ },
+ {
+  "id": "tri-delay-03",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "I paid my lawyer to process letters of administration for my husband's estate in January 2024. Nothing has been filed and he keeps saying the forms are almost ready.",
+  "gold": {
+   "category": "Delay or failure to act",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-delay-04",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "The transfer of my plot was supposed to take three months. It has taken fourteen months and the advocate has not lodged the documents at the Lands registry.",
+  "gold": {
+   "category": "Delay or failure to act",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-delay-05",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "The court gave us 14 days to file an appeal. My advocate did not file it in time even though I gave him all the documents a week before the deadline.",
+  "gold": {
+   "category": "Delay or failure to act",
+   "also_ok": [
+    "Professional misconduct or negligence"
+   ]
+  }
+ },
+ {
+  "id": "tri-delay-06",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My advocate was to register the company charge after the loan was disbursed. Six months on it is still not registered and the bank is threatening to recall the loan.",
+  "gold": {
+   "category": "Delay or failure to act",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-delay-07",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "I gave my lawyer instructions to send a demand letter to a debtor. After five months, no letter has been sent and the debtor has since moved away.",
+  "gold": {
+   "category": "Delay or failure to act",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-delay-08",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My succession matter has been at the same stage since 2022. Every time I visit the office I am told the file is with the court, but the court registry says no new documents have been filed.",
+  "gold": {
+   "category": "Delay or failure to act",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-delay-09",
+  "split": "holdout",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Nilimlipa wakili afungue kesi ya ardhi mwaka 2023. Hadi leo hajapeleka kesi mahakamani na anasema tu anashughulikia.",
+  "gold": {
+   "category": "Delay or failure to act",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-delay-10",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili wangu hajafika mahakamani kwa vikao vitatu vya kesi yangu. Hakimu alisema kesi itafutwa tukikosa tena.",
+  "gold": {
+   "category": "Delay or failure to act",
+   "also_ok": [
+    "Professional misconduct or negligence"
+   ]
+  }
+ },
+ {
+  "id": "tri-delay-11",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Nilimpa wakili kazi ya kuandaa barua za usimamizi wa mirathi mwaka jana. Bado hajawasilisha chochote mahakamani.",
+  "gold": {
+   "category": "Delay or failure to act",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-delay-12",
+  "split": "holdout",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Uhamisho wa shamba langu ulipaswa kuchukua miezi michache. Sasa ni zaidi ya mwaka mmoja na wakili hajapeleka hati katika ofisi ya ardhi.",
+  "gold": {
+   "category": "Delay or failure to act",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-delay-13",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Muda wa kukata rufaa ulipita kwa sababu wakili hakuiwasilisha kwa wakati, ingawa nilimpa nyaraka zote mapema.",
+  "gold": {
+   "category": "Delay or failure to act",
+   "also_ok": [
+    "Professional misconduct or negligence"
+   ]
+  }
+ },
+ {
+  "id": "tri-delay-14",
+  "split": "holdout",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Nilimlipa wakili afile kesi ya shamba, sasa ni two years hajafile kitu. Kila nikienda ofisi anasema 'tuko kwa process'.",
+  "gold": {
+   "category": "Delay or failure to act",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-delay-15",
+  "split": "dev",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Lawyer wangu hakuja court mara tatu. Magistrate amesema next time akikosa kesi inatupwa.",
+  "gold": {
+   "category": "Delay or failure to act",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-delay-16",
+  "split": "dev",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Title deed transfer imekaa over a year, wakili hajapeleka documents lands. Kila siku ni stori tu.",
+  "gold": {
+   "category": "Delay or failure to act",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-delay-17",
+  "split": "holdout",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Tulikuwa na 30 days ya ku-appeal, wakili akakalia file mpaka deadline ikapita. Sasa tumekwama.",
+  "gold": {
+   "category": "Delay or failure to act",
+   "also_ok": [
+    "Professional misconduct or negligence"
+   ]
+  }
+ },
+ {
+  "id": "tri-delay-18",
+  "split": "dev",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Nilimpatia instructions atume demand letter kwa jamaa ananidai, five months later hajatuma chochote.",
+  "gold": {
+   "category": "Delay or failure to act",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-delay-19",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My matter at the Environment and Land Court was dismissed because nobody from my advocate's firm took the steps the court asked for within the time allowed. I only learned of the dismissal from the other side.",
+  "gold": {
+   "category": "Delay or failure to act",
+   "also_ok": [
+    "Professional misconduct or negligence",
+    "Failure to communicate"
+   ]
+  }
+ },
+ {
+  "id": "tri-delay-20",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Nilimpa wakili maagizo ya kusajili kampuni yangu. Ni miezi minane sasa na kampuni bado haijasajiliwa.",
+  "gold": {
+   "category": "Delay or failure to act",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-delay-21",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "The advocate agreed to apply for the release of my vehicle that was detained by the auctioneers. Three months later he has not made the application and the auctioneer has advertised the car for sale.",
+  "gold": {
+   "category": "Delay or failure to act",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-delay-22",
+  "split": "holdout",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Wakili alisema atanisaidia na probate ya mzee, alichukua deposit, alafu hakuna kitu imefanyika. Ni almost one year.",
+  "gold": {
+   "category": "Delay or failure to act",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-fees-01",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My advocate quoted KSh 80,000 for the whole land case. After the first hearing he sent a fee note for KSh 350,000 with no explanation of the items.",
+  "gold": {
+   "category": "Fees or overcharging",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-fees-02",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "We agreed on a fee of KSh 50,000 for drafting a sale agreement. The advocate later demanded an extra KSh 120,000 saying the agreement was 'complex'.",
+  "gold": {
+   "category": "Fees or overcharging",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-fees-03",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "I was charged for six court attendances, but the court record shows the matter was only mentioned twice.",
+  "gold": {
+   "category": "Fees or overcharging",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-fees-04",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "The advocate is demanding 30% of my accident compensation as fees. We never signed any agreement about a percentage.",
+  "gold": {
+   "category": "Fees or overcharging",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-fees-05",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "I received a bill of costs that includes charges for letters and phone calls I never received. When I asked for details the advocate refused to itemise it.",
+  "gold": {
+   "category": "Fees or overcharging",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-fees-06",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My lawyer refuses to hand over my documents until I pay a fee that is three times what we agreed in writing.",
+  "gold": {
+   "category": "Fees or overcharging",
+   "also_ok": [
+    "Failure to release client file or documents"
+   ]
+  }
+ },
+ {
+  "id": "tri-fees-07",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "I paid KSh 40,000 for a simple affidavit and a demand letter. Other advocates told me the usual charge under the remuneration order is far lower.",
+  "gold": {
+   "category": "Fees or overcharging",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-fees-08",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili aliniambia ada ni shilingi 60,000 kwa kesi nzima. Sasa ananidai shilingi 250,000 bila kunieleza zinatoka wapi.",
+  "gold": {
+   "category": "Fees or overcharging",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-fees-09",
+  "split": "holdout",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Tulikubaliana ada ya kuandaa mkataba wa mauzo, lakini sasa anataka nilipe zaidi mara tatu ya kiasi tulichokubaliana.",
+  "gold": {
+   "category": "Fees or overcharging",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-fees-10",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili anataka asilimia arobaini ya fidia yangu ya ajali kama malipo. Hatukuwahi kuandika makubaliano kama hayo.",
+  "gold": {
+   "category": "Fees or overcharging",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-fees-11",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Ankara ya wakili ina malipo ya vikao vya mahakama ambavyo hakuhudhuria kamwe. Amekataa kunipa maelezo ya kila kitu.",
+  "gold": {
+   "category": "Fees or overcharging",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-fees-12",
+  "split": "holdout",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Nililipa ada kamili mwanzoni, lakini kila wiki wakili anaongeza malipo mapya ya 'gharama za ofisi'.",
+  "gold": {
+   "category": "Fees or overcharging",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-fees-13",
+  "split": "dev",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Wakili alikuwa amesema 70k ndio fee ya case yote. Sai ameniletea fee note ya 300k bila maelezo. Hii ni kuniibia.",
+  "gold": {
+   "category": "Fees or overcharging",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-fees-14",
+  "split": "holdout",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Lawyer anataka 35 percent ya compensation yangu. Hatukuwahi agree hivyo, hata hatukusign kitu.",
+  "gold": {
+   "category": "Fees or overcharging",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-fees-15",
+  "split": "dev",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Nilikuwa charged ya court appearances tano, alafu court record inaonyesha alikuja mara moja tu.",
+  "gold": {
+   "category": "Fees or overcharging",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-fees-16",
+  "split": "dev",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Tuliagree 30k ya sale agreement, sasa ameongeza 90k ati kazi ilikuwa ngumu. Hiyo ni nini?",
+  "gold": {
+   "category": "Fees or overcharging",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-fees-17",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "After I changed advocates, my former advocate sent a fee note for work he never did, including 'perusal of file' charged at KSh 45,000 several times.",
+  "gold": {
+   "category": "Fees or overcharging",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-fees-18",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili amenitumia bili kubwa ya gharama ya kesi ambayo bado haijaisha, na anatishia kunipeleka mahakamani nisipolipa mara moja.",
+  "gold": {
+   "category": "Fees or overcharging",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-fees-19",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "The advocate charged me VAT on top of the agreed fee, but the receipt he gave me shows no VAT and no PIN number.",
+  "gold": {
+   "category": "Fees or overcharging",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-fees-20",
+  "split": "dev",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Wakili ananitaka nilipe 'consultation' kila mara nikipiga simu kuuliza kesi iko wapi. Kila call ni 2k.",
+  "gold": {
+   "category": "Fees or overcharging",
+   "also_ok": [
+    "Failure to communicate"
+   ]
+  }
+ },
+ {
+  "id": "tri-comm-01",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "I have called my advocate's office more than twenty times since August. Nobody returns my calls and my emails go unanswered. I do not know if my case is still going on.",
+  "gold": {
+   "category": "Failure to communicate",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-comm-02",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My advocate never told me the hearing date had changed. I travelled from Kisumu to Nairobi for a hearing that had been moved two weeks earlier.",
+  "gold": {
+   "category": "Failure to communicate",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-comm-03",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "I asked my lawyer in writing three times for an update on my succession case. He has not replied to any of my letters.",
+  "gold": {
+   "category": "Failure to communicate",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-comm-04",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "The judgment in my case was delivered in May, but my advocate only told me in September. By then I had missed the chance to act on it.",
+  "gold": {
+   "category": "Failure to communicate",
+   "also_ok": [
+    "Delay or failure to act"
+   ]
+  }
+ },
+ {
+  "id": "tri-comm-05",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My advocate will not explain what the documents he asked me to sign are for. He says I should just trust him.",
+  "gold": {
+   "category": "Failure to communicate",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-comm-06",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "Since the firm moved offices I cannot reach anyone. The old phone numbers are off and nobody has told me who is handling my matter now.",
+  "gold": {
+   "category": "Failure to communicate",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-comm-07",
+  "split": "holdout",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Nimempigia wakili wangu zaidi ya mara ishirini tangu Agosti. Hapokei simu na hajibu ujumbe. Sijui kama kesi yangu bado inaendelea.",
+  "gold": {
+   "category": "Failure to communicate",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-comm-08",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili hakuniambia tarehe ya kesi ilibadilishwa. Nilisafiri kutoka Mombasa hadi Nairobi bure.",
+  "gold": {
+   "category": "Failure to communicate",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-comm-09",
+  "split": "holdout",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Nimemwandikia wakili barua tatu nikiomba taarifa kuhusu kesi ya mirathi, lakini hajajibu hata moja.",
+  "gold": {
+   "category": "Failure to communicate",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-comm-10",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili ananiambia nisaini karatasi bila kunieleza zinahusu nini. Akiulizwa anakasirika.",
+  "gold": {
+   "category": "Failure to communicate",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-comm-11",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Hukumu ya kesi yangu ilitolewa mwezi Machi lakini wakili aliniambia mwezi Julai tu.",
+  "gold": {
+   "category": "Failure to communicate",
+   "also_ok": [
+    "Delay or failure to act"
+   ]
+  }
+ },
+ {
+  "id": "tri-comm-12",
+  "split": "holdout",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Huyu wakili ameenda mteja. Simu hashiki, texts hajibu, WhatsApp ameniblock. Sijui kesi iko wapi.",
+  "gold": {
+   "category": "Failure to communicate",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-comm-13",
+  "split": "dev",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Hearing ilisongeshwa na wakili hakuniambia. Nilikuja tao kutoka shags bure.",
+  "gold": {
+   "category": "Failure to communicate",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-comm-14",
+  "split": "holdout",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Nimemtumia email mara nne nikiuliza update, hakuna jibu. Ni kama amenisahau.",
+  "gold": {
+   "category": "Failure to communicate",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-comm-15",
+  "split": "dev",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Wakili ananiambia tu nisign hizi documents, nikiuliza ni za nini anasema 'wewe sign tu'.",
+  "gold": {
+   "category": "Failure to communicate",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-comm-16",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My advocate settled my case with the other side without asking me first and without telling me the terms of the settlement.",
+  "gold": {
+   "category": "Failure to communicate",
+   "also_ok": [
+    "Professional misconduct or negligence"
+   ]
+  }
+ },
+ {
+  "id": "tri-comm-17",
+  "split": "holdout",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Ofisi ya wakili imehama na namba zao zote zimezimwa. Hakuna aliyeniambia nani anashughulikia faili langu sasa.",
+  "gold": {
+   "category": "Failure to communicate",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-comm-18",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "I am a client in a group land matter. The advocate only talks to the group chairman and has refused to give the other members any information about the case we all paid for.",
+  "gold": {
+   "category": "Failure to communicate",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-misconduct-01",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My advocate drafted a sale agreement with the wrong plot number. The buyer took possession of my neighbour's land and now I am being sued.",
+  "gold": {
+   "category": "Professional misconduct or negligence",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-misconduct-02",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "The advocate signed and filed a consent in court on my behalf that I never agreed to. I lost my claim to the matrimonial home because of it.",
+  "gold": {
+   "category": "Professional misconduct or negligence",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-misconduct-03",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My lawyer advised me to sign a transfer before the purchase price was paid. I did, and the buyer never paid. Other advocates say that advice was wrong.",
+  "gold": {
+   "category": "Professional misconduct or negligence",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-misconduct-04",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "The advocate witnessed a land transfer form for a person pretending to be my father, who had died two years earlier.",
+  "gold": {
+   "category": "Professional misconduct or negligence",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-misconduct-05",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My advocate forged my signature on an affidavit and filed it in court without my knowledge.",
+  "gold": {
+   "category": "Professional misconduct or negligence",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-misconduct-06",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My advocate came to court drunk and could not present my case. The magistrate adjourned and recorded it.",
+  "gold": {
+   "category": "Professional misconduct or negligence",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-misconduct-07",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "The advocate told the court my matter was settled when it was not, and the case was marked as closed.",
+  "gold": {
+   "category": "Professional misconduct or negligence",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-misconduct-08",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili aliandika mkataba wa mauzo na namba isiyo sahihi ya shamba. Sasa mnunuzi amechukua shamba la jirani na ninashtakiwa.",
+  "gold": {
+   "category": "Professional misconduct or negligence",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-misconduct-09",
+  "split": "holdout",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili alisaini makubaliano mahakamani kwa niaba yangu bila idhini yangu. Nimepoteza haki yangu kwa sababu hiyo.",
+  "gold": {
+   "category": "Professional misconduct or negligence",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-misconduct-10",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili aligushi sahihi yangu kwenye hati ya kiapo na kuiwasilisha mahakamani bila mimi kujua.",
+  "gold": {
+   "category": "Professional misconduct or negligence",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-misconduct-11",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili alishuhudia fomu ya kuhamisha ardhi kwa mtu aliyejifanya kuwa baba yangu, aliyefariki miaka mitatu iliyopita.",
+  "gold": {
+   "category": "Professional misconduct or negligence",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-misconduct-12",
+  "split": "holdout",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili alinishauri nisaini uhamisho kabla ya kulipwa bei ya shamba. Mnunuzi hakulipa na sasa shamba limechukuliwa.",
+  "gold": {
+   "category": "Professional misconduct or negligence",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-misconduct-13",
+  "split": "dev",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Wakili alinifake signature kwa affidavit akapeleka court bila mimi kujua kitu.",
+  "gold": {
+   "category": "Professional misconduct or negligence",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-misconduct-14",
+  "split": "holdout",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Lawyer alisign consent ya court kwa niaba yangu bila kuniuliza. Nikapoteza nyumba kwa hiyo deal.",
+  "gold": {
+   "category": "Professional misconduct or negligence",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-misconduct-15",
+  "split": "dev",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Wakili alikosea plot number kwa sale agreement, sasa buyer amechukua shamba ya neighbour na niko na kesi.",
+  "gold": {
+   "category": "Professional misconduct or negligence",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-misconduct-16",
+  "split": "dev",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Alikuja court akiwa amelewa, hakuweza kuongea vizuri. Magistrate akaahirisha kesi.",
+  "gold": {
+   "category": "Professional misconduct or negligence",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-misconduct-17",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My advocate filed my suit against the wrong company even though I gave him the correct registration documents. The case was struck out and I had to pay the other side's costs.",
+  "gold": {
+   "category": "Professional misconduct or negligence",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-misconduct-18",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili alieleza mahakama kwamba tumeelewana na upande mwingine wakati sio kweli, na kesi ikafungwa.",
+  "gold": {
+   "category": "Professional misconduct or negligence",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-misconduct-19",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "The advocate who represented me in a criminal case advised me to plead guilty without reading the charge sheet with me or explaining the consequences.",
+  "gold": {
+   "category": "Professional misconduct or negligence",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-misconduct-20",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "I later discovered that the person handling my case at the firm is not an advocate at all. He is a clerk who signed letters as 'advocate'.",
+  "gold": {
+   "category": "Professional misconduct or negligence",
+   "also_ok": [
+    "Other"
+   ]
+  }
+ },
+ {
+  "id": "tri-conflict-01",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "The advocate who drafted my land sale agreement is now representing the buyer in a case against me over the same land.",
+  "gold": {
+   "category": "Conflict of interest",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-conflict-02",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My advocate in the succession case is also acting for my uncle, who is contesting my share of the estate.",
+  "gold": {
+   "category": "Conflict of interest",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-conflict-03",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "I discovered my lawyer is married to the director of the company I am suing. He never told me.",
+  "gold": {
+   "category": "Conflict of interest",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-conflict-04",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "The advocate who represented both me and the seller in the land deal is now advising the seller on how to cancel the sale.",
+  "gold": {
+   "category": "Conflict of interest",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-conflict-05",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My former advocate used the confidential information from my file to help my business partner in a dispute against me.",
+  "gold": {
+   "category": "Conflict of interest",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-conflict-06",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili aliyeandika mkataba wangu wa kuuza shamba sasa anamwakilisha mnunuzi kwenye kesi dhidi yangu kuhusu shamba hilo hilo.",
+  "gold": {
+   "category": "Conflict of interest",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-conflict-07",
+  "split": "holdout",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili wangu wa mirathi pia anamwakilisha mjomba wangu anayepinga mgao wangu.",
+  "gold": {
+   "category": "Conflict of interest",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-conflict-08",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Niligundua kwamba wakili wangu ni ndugu wa mkurugenzi wa kampuni ninayoishtaki. Hakuniambia kamwe.",
+  "gold": {
+   "category": "Conflict of interest",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-conflict-09",
+  "split": "holdout",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili wangu wa zamani anatumia siri za faili langu kumsaidia mshirika wangu wa biashara dhidi yangu.",
+  "gold": {
+   "category": "Conflict of interest",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-conflict-10",
+  "split": "dev",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Wakili aliyekuwa anani-represent kwa shamba sasa yuko upande wa buyer kwa kesi ile ile. Hii ni nini?",
+  "gold": {
+   "category": "Conflict of interest",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-conflict-11",
+  "split": "dev",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Lawyer wangu wa succession ni yeye pia ana-represent uncle ambaye anapinga share yangu.",
+  "gold": {
+   "category": "Conflict of interest",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-conflict-12",
+  "split": "holdout",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Kumbe wakili wangu ni bibi wa director wa company niko na kesi nayo. Hakuwahi niambia.",
+  "gold": {
+   "category": "Conflict of interest",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-conflict-13",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "The advocate who acted for the bank when I took my mortgage is now acting for me against the same bank, and he keeps advising me to accept the bank's offer.",
+  "gold": {
+   "category": "Conflict of interest",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-conflict-14",
+  "split": "holdout",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili alikuwa anawakilisha pande zote mbili kwenye ununuzi wa nyumba bila kutuambia, na sasa kuna mgogoro.",
+  "gold": {
+   "category": "Conflict of interest",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-file-01",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "I changed advocates and asked my former advocate to release my file to the new firm. Four months later he still refuses, so my new advocate cannot proceed.",
+  "gold": {
+   "category": "Failure to release client file or documents",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-file-02",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My original title deed is with my advocate. The transaction was cancelled in February, but she will not give the title back to me.",
+  "gold": {
+   "category": "Failure to release client file or documents",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-file-03",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "I need my original logbook and sale agreement that I left with my lawyer. He says he has misplaced them.",
+  "gold": {
+   "category": "Failure to release client file or documents",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-file-04",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My former advocate is holding the original will of my late mother and will not hand it over to the family.",
+  "gold": {
+   "category": "Failure to release client file or documents",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-file-05",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "The advocate has refused to give me copies of the court pleadings in my own case, saying they belong to the firm.",
+  "gold": {
+   "category": "Failure to release client file or documents",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-file-06",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My new advocate wrote to the old firm twice asking for my file. The old firm has not responded and my case is stuck.",
+  "gold": {
+   "category": "Failure to release client file or documents",
+   "also_ok": [
+    "Failure to communicate"
+   ]
+  }
+ },
+ {
+  "id": "tri-file-07",
+  "split": "holdout",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Nilibadilisha wakili na kumwomba wakili wa zamani apeleke faili langu kwa wakili mpya. Amekataa kwa miezi minne sasa.",
+  "gold": {
+   "category": "Failure to release client file or documents",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-file-08",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Hati yangu halisi ya shamba iko kwa wakili. Mauzo yalisitishwa lakini hataki kunirudishia hati.",
+  "gold": {
+   "category": "Failure to release client file or documents",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-file-09",
+  "split": "holdout",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili anashikilia wosia halisi wa marehemu baba yetu na anakataa kuutoa kwa familia.",
+  "gold": {
+   "category": "Failure to release client file or documents",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-file-10",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Nilimwachia wakili kadi ya gari na mkataba wa mauzo. Sasa anasema amezipoteza.",
+  "gold": {
+   "category": "Failure to release client file or documents",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-file-11",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili wangu wa zamani hataki kunipa nakala za nyaraka za kesi yangu mwenyewe.",
+  "gold": {
+   "category": "Failure to release client file or documents",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-file-12",
+  "split": "holdout",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Nilihama kwa wakili mwingine, yule wa kwanza amekataa kurelease file yangu. Ni months nne sasa.",
+  "gold": {
+   "category": "Failure to release client file or documents",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-file-13",
+  "split": "dev",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Title deed yangu original iko kwa lawyer, deal ilicancel lakini hataki kunirudishia.",
+  "gold": {
+   "category": "Failure to release client file or documents",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-file-14",
+  "split": "holdout",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Logbook ya gari yangu niliachia wakili, sasa anasema ati imepotea. Siwezi uza gari.",
+  "gold": {
+   "category": "Failure to release client file or documents",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-file-15",
+  "split": "dev",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Wakili wa zamani ameshikilia will ya mama, family yote inamwitisha lakini hatoi.",
+  "gold": {
+   "category": "Failure to release client file or documents",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-file-16",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My former advocate says he will only release my documents after I clear a fee that I dispute.",
+  "gold": {
+   "category": "Failure to release client file or documents",
+   "also_ok": [
+    "Fees or overcharging"
+   ]
+  }
+ },
+ {
+  "id": "tri-other-01",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "When I went to my advocate's office to ask about my case, he insulted me in front of his staff and threatened to have me thrown out.",
+  "gold": {
+   "category": "Other",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-other-02",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My former advocate posted details of my divorce case on his public Facebook page, including my name.",
+  "gold": {
+   "category": "Other",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-other-03",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "The advocate threatened to report me to the police if I complained about him to anyone.",
+  "gold": {
+   "category": "Other",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-other-04",
+  "split": "holdout",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "An advocate representing my landlord sent me abusive text messages calling me names.",
+  "gold": {
+   "category": "Other",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-other-05",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "My advocate refused to serve me because of my tribe and told me to look for 'my own people'.",
+  "gold": {
+   "category": "Other",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-other-06",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Nilipoenda ofisini kwa wakili kuuliza kuhusu kesi yangu, alinitukana mbele ya wafanyakazi wake na kunifukuza.",
+  "gold": {
+   "category": "Other",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-other-07",
+  "split": "holdout",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili wangu wa zamani aliweka habari za kesi yangu ya talaka kwenye mtandao wa kijamii, pamoja na jina langu.",
+  "gold": {
+   "category": "Other",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-other-08",
+  "split": "dev",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili alinitishia kwamba nikimlalamikia popote atanipeleka polisi.",
+  "gold": {
+   "category": "Other",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-other-09",
+  "split": "holdout",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili wa mwenye nyumba wangu ananitumia jumbe za matusi kwa simu.",
+  "gold": {
+   "category": "Other",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-other-10",
+  "split": "dev",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Nilienda ofisi ya wakili kuuliza kesi, akanitusi mbele ya watu wake akasema nitoke.",
+  "gold": {
+   "category": "Other",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-other-11",
+  "split": "dev",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Ex-lawyer wangu ameweka details za divorce yangu kwa Facebook, na jina yangu juu.",
+  "gold": {
+   "category": "Other",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-other-12",
+  "split": "holdout",
+  "lang": "sheng",
+  "source": "synthetic",
+  "text": "Wakili ananitishia ati nikimreport ataniwekea case ya polisi.",
+  "gold": {
+   "category": "Other",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-other-13",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "The advocate keeps asking me out and sending me personal messages at night. I only want him to handle my case.",
+  "gold": {
+   "category": "Other",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-other-14",
+  "split": "holdout",
+  "lang": "sw",
+  "source": "synthetic",
+  "text": "Wakili alikataa kunihudumia kwa sababu ya kabila langu na akaniambia nitafute wakili wa kwetu.",
+  "gold": {
+   "category": "Other",
+   "also_ok": []
+  }
+ },
+ {
+  "id": "tri-other-15",
+  "split": "dev",
+  "lang": "en",
+  "source": "synthetic",
+  "text": "The advocate's office demanded that I bring a bribe for the magistrate so that my case would be decided quickly.",
+  "gold": {
+   "category": "Other",
+   "also_ok": [
+    "Professional misconduct or negligence"
+   ]
+  }
+ }
+]
