@@ -97,7 +97,7 @@ export default function SignupPage() {
           <span>
             I have read the <Link href="/privacy" target="_blank" className="text-brand underline">privacy policy</Link>. I understand
             HakiLens gives <strong>legal information, not legal advice</strong>, does not replace an advocate, and that my case text is
-            processed by an AI service.
+            processed by an AI service outside Kenya.
           </span>
         </label>
         {error && <ErrorBox message={error} />}

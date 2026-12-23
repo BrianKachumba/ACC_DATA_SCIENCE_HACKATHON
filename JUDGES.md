@@ -137,6 +137,10 @@ You can also **sign up** with any email to start from scratch.
 
 ---
 
+**Personal data:** what HakiLens sends outside Kenya, how long it keeps data and what the Data Protection Act, 2019
+needs before real use are on one page: [docs/DATA_PROTECTION.md](docs/DATA_PROTECTION.md). The demo uses fictional
+people only.
+
 ## D. If something does not work
 
 - **"Please try again" on an AI step:** the free AI tier is busy. Wait about a minute and retry.

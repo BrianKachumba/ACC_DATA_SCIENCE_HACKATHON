@@ -182,6 +182,7 @@ export default function IntakeWorkbench({ officerName, today, categories }: { of
         <div>
           <h1 className="font-serif text-2xl font-semibold">Register a complaint received outside the portal</h1>
           <p className="text-sm text-muted">Paste an email, upload a text PDF of a letter, or type notes of a walk-in or call. The AI drafts the structured complaint and shows where each fact came from. Nothing is saved until you confirm.</p>
+          <p className="text-xs text-muted">The text is sent to an AI service outside Kenya, with phone numbers, emails and ID numbers removed first. Let the complainant know when you acknowledge their complaint.</p>
         </div>
         <Card className="space-y-4">
           <div>
