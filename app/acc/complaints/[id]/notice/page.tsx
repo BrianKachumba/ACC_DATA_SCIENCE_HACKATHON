@@ -1,6 +1,8 @@
 // ACC staff: a draft notice letter to the advocate, with the reply link. The token arrives in
 // the address (it is shown only once) and must match a working link for this complaint.
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
+import { originFromHeaders, publicBaseUrl } from "@/lib/site-url";
 import { requirePageRole } from "@/lib/auth/roles";
 import PrintButton from "@/components/PrintButton";
 import { complaintForAdvocate, findReplyLink } from "@/lib/reply/server";
@@ -25,7 +27,7 @@ export default async function NoticeLetterPage({ params, searchParams }: { param
   }
   const c = (await complaintForAdvocate(id))!;
   await writeAuditFromPage(user.id, "advocate_notice_printed", id);
-  const site = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
+  const site = publicBaseUrl(originFromHeaders(await headers()));
   const url = `${site}/reply/${t}`;
   const today = new Date().toISOString();
 
