@@ -148,14 +148,6 @@ Log in as `amina.demo@example.com` → **New case**:
 - [ ] **Fill in by hand** works with no AI call.
 - [ ] Log in as any complainant: the intake complaint is not visible anywhere.
 
-### SMS status updates (free Africa's Talking sandbox, optional)
-Set `AT_USERNAME=sandbox` and your sandbox `AT_API_KEY` in Vercel (Africa's Talking: create a free account, open
-the sandbox app, then Settings, API Key). Open the phone simulator at simulator.africastalking.com and start a phone
-with **+254700000002** (Otieno's number in the demo data).
-- [ ] Otieno submits his complaint: the simulator phone gets *"HakiLens: The ACC has received your complaint ACC-…"*.
-- [ ] Officer Achieng takes it into review: a second text says an officer is reviewing it.
-- [ ] No text contains any detail of the complaint, only the reference.
-
 ### Supervisor Wekesa
 - [ ] **Analytics**: charts by category, month, status, ageing, completeness, county and channel; *Show table* works.
 - [ ] *Avg days from receipt to registration* shows a number once an intake complaint exists.
@@ -163,6 +155,14 @@ with **+254700000002** (Otieno's number in the demo data).
 - [ ] Open Njoroge (resolved) → **Move to: Closed** with a note (officers cannot do this step).
 - [ ] Reassign Kiprono to Officer Mwangi; Activity shows the assignment.
 - [ ] Activity tab shows the **Access log** (who viewed the complaint).
+
+### SMS status updates (free Africa's Talking sandbox, optional)
+Set `AT_USERNAME=sandbox` and your sandbox `AT_API_KEY` in Vercel (Africa's Talking: create a free account, open
+the sandbox app, then Settings, API Key). Open the phone simulator at simulator.africastalking.com and start a phone
+with **+254700000002** (Otieno's number in the demo data).
+- [ ] Otieno submits his complaint: the simulator phone gets *"HakiLens: The ACC has received your complaint ACC-…"*.
+- [ ] Officer Achieng takes it into review: a second text says an officer is reviewing it.
+- [ ] No text contains any detail of the complaint, only the reference.
 
 ### Admin
 - [ ] `/admin` lists knowledge base documents and chunk counts.
