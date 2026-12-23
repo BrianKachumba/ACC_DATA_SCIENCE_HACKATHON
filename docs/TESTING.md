@@ -214,8 +214,14 @@ category. It shows accuracy with 95% intervals, macro F1, the split by language,
 McNemar test of whether the AI beats the word-count classifier by more than chance. The two baselines need no
 API key and are refreshed by `npm run evals:offline`.
 
-To score the AI on the held-back complaints: `npm run evals -- --phases triage --split holdout`. That is about 60
-answers and 60 embeddings. On a free Gemini key the main model's daily limit may stop it after about 20; run the
+It also holds 19 real complaints, retold in the first person without names from published court decisions on
+Kenya Law and news reports (each case has `citation` and `url`). They are all held back, so the word-count
+classifier never trains on them. A separate table shows how each method does on them, and an "At the ACC's mix"
+column weights each category by the ACC's own count of complaints for July to September 2026
+(`config/acc-complaint-mix.json`, from a news report; replace it with official figures when you have them).
+
+To score the AI on the held-back complaints: `npm run evals -- --phases triage --split holdout`. That is about 80
+answers and 80 embeddings. On a free Gemini key the main model's daily limit may stop it after about 20; run the
 same command on the next days and it carries on. `EVAL_TRIAGE_MODEL=fast` scores the fast model instead, which has
 a larger free limit; the page names the model used.
 

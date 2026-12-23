@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "generated_at": "2026-12-23T14:56:07.092Z",
+ "generated_at": "2026-12-23T15:04:24.578Z",
  "status": "offline_only",
  "notes": [
   "The checks that need no API key were refreshed: distress screen, accusation patterns and the legal-reference checker on planted answers."
@@ -3993,6 +3993,303 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Other",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "real-01",
+   "split": "holdout",
+   "lang": "en",
+   "source": "kenyalaw",
+   "gold": "Handling of client money",
+   "also_ok": [
+    "Failure to communicate"
+   ],
+   "gold_checked": false,
+   "citation": "Wambugu v Disciplinary Tribunal of the Law Society of Kenya & another [2024] KEHC 11034 (KLR)",
+   "url": "https://new.kenyalaw.org/akn/ke/judgment/kehc/2024/11034/eng@2024-09-09",
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "real-02",
+   "split": "holdout",
+   "lang": "en",
+   "source": "kenyalaw",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "citation": "Biofarms Limited v Maruja & another t/a Maruja & Amunga Advocates [2025] KEHC 2134 (KLR)",
+   "url": "https://new.kenyalaw.org/akn/ke/judgment/kehc/2025/2134/eng@2025-02-07",
+   "ai": null,
+   "nb": "Other",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "real-03",
+   "split": "holdout",
+   "lang": "en",
+   "source": "kenyalaw",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [],
+   "gold_checked": false,
+   "citation": "Moses Kipkolum Kogo v Nyamogo & Nyamogo Advocates [2004] KECA 164 (KLR)",
+   "url": "https://new.kenyalaw.org/akn/ke/judgment/keca/2004/164/eng@2004-04-02",
+   "ai": null,
+   "nb": "Other",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "real-04",
+   "split": "holdout",
+   "lang": "en",
+   "source": "kenyalaw",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "citation": "Slyvester Hasusa Makhokha v James Okao (T/A Okao & Company Advocates) & 4 others [2014] KEHC 8867 (KLR)",
+   "url": "https://new.kenyalaw.org/akn/ke/judgment/kehc/2014/8867/eng@2014-07-14",
+   "ai": null,
+   "nb": "Handling of client money",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "real-05",
+   "split": "holdout",
+   "lang": "en",
+   "source": "kenyalaw",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "citation": "Moses Kipngetich Kurgat v The Disciplinary Committee of the Law Society [1999] KECA 165 (KLR)",
+   "url": "https://new.kenyalaw.org/akn/ke/judgment/keca/1999/165/eng@1999-12-17",
+   "ai": null,
+   "nb": "Handling of client money",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "real-06",
+   "split": "holdout",
+   "lang": "en",
+   "source": "kenyalaw",
+   "gold": "Delay or failure to act",
+   "also_ok": [
+    "Failure to communicate",
+    "Failure to release client file or documents"
+   ],
+   "gold_checked": false,
+   "citation": "James Kithuka Ndola v Wambua Kenzi & 2 others [2003] KEHC 623 (KLR)",
+   "url": "https://new.kenyalaw.org/akn/ke/judgment/kehc/2003/623/eng@2003-06-19",
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "real-07",
+   "split": "holdout",
+   "lang": "en",
+   "source": "kenyalaw",
+   "gold": "Handling of client money",
+   "also_ok": [
+    "Fees or overcharging"
+   ],
+   "gold_checked": false,
+   "citation": "Court of Appeal decision [2023] KECA 203 (KLR), 17 February 2023",
+   "url": "https://new.kenyalaw.org/akn/ke/judgment/keca/2023/203/eng@2023-02-17",
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "real-08",
+   "split": "holdout",
+   "lang": "en",
+   "source": "kenyalaw",
+   "gold": "Conflict of interest",
+   "also_ok": [],
+   "gold_checked": false,
+   "citation": "High Court ruling [2024] KEHC 7816 (KLR), 28 June 2024",
+   "url": "https://new.kenyalaw.org/akn/ke/judgment/kehc/2024/7816/eng@2024-06-28",
+   "ai": null,
+   "nb": "Conflict of interest",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "real-09",
+   "split": "holdout",
+   "lang": "en",
+   "source": "news",
+   "gold": "Fees or overcharging",
+   "also_ok": [
+    "Failure to release client file or documents"
+   ],
+   "gold_checked": false,
+   "citation": "The Standard, Lawyer accused of inflating fees from Sh50k to Sh3m demanding land",
+   "url": "https://www.standardmedia.co.ke/crime-and-justice/article/2001561337/lawyer-accused-of-inflating-fees-from-sh50k-to-sh3m-demanding-land",
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "real-10",
+   "split": "holdout",
+   "lang": "en",
+   "source": "news",
+   "gold": "Fees or overcharging",
+   "also_ok": [
+    "Handling of client money"
+   ],
+   "gold_checked": false,
+   "citation": "Citizen Digital, Nairobi lawyer sued by client over unfair legal fees",
+   "url": "https://www.citizen.digital/news/nairobi-lawyer-anthony-oluoch-sued-by-client-over-unfair-legal-fees-196612",
+   "ai": null,
+   "nb": "Conflict of interest",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "real-11",
+   "split": "holdout",
+   "lang": "en",
+   "source": "news",
+   "gold": "Conflict of interest",
+   "also_ok": [
+    "Failure to release client file or documents"
+   ],
+   "gold_checked": false,
+   "citation": "Streamline Feed, LSK petitioned to disbar Nairobi advocate over missing title deeds",
+   "url": "https://streamlinefeed.co.ke/news/lsk-petitioned-to-disbar-nairobi-advocate-over-missing-title-deeds",
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "real-12",
+   "split": "holdout",
+   "lang": "en",
+   "source": "kenyalaw",
+   "gold": "Handling of client money",
+   "also_ok": [
+    "Delay or failure to act"
+   ],
+   "gold_checked": false,
+   "citation": "High Court ruling [2024] KEHC 10297 (KLR), 5 July 2024",
+   "url": "https://new.kenyalaw.org/akn/ke/judgment/kehc/2024/10297/eng@2024-07-05/source",
+   "ai": null,
+   "nb": "Other",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "real-13",
+   "split": "holdout",
+   "lang": "en",
+   "source": "kenyalaw",
+   "gold": "Conflict of interest",
+   "also_ok": [
+    "Handling of client money",
+    "Professional misconduct or negligence"
+   ],
+   "gold_checked": false,
+   "citation": "Kahiro Kimani v Fatuma Abdalla [2016] KECA 547 (KLR)",
+   "url": "https://new.kenyalaw.org/akn/ke/judgment/keca/2016/547/eng@2016-05-27/source.pdf",
+   "ai": null,
+   "nb": "Handling of client money",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "real-14",
+   "split": "holdout",
+   "lang": "en",
+   "source": "news",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [
+    "Failure to release client file or documents"
+   ],
+   "gold_checked": false,
+   "citation": "Nairobi News, City lawyer accused by widow of theft and sale of family land",
+   "url": "https://nairobinews.nation.africa/?p=80147",
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "real-15",
+   "split": "holdout",
+   "lang": "en",
+   "source": "news",
+   "gold": "Handling of client money",
+   "also_ok": [
+    "Delay or failure to act"
+   ],
+   "gold_checked": false,
+   "citation": "The Standard, Court orders lawyer to repay Sh15.3m to widow, children",
+   "url": "https://standardmedia.co.ke/business/amp/crime-and-justice/article/2001549609/court-orders-lawyer-to-repay-sh153m-to-widow-children",
+   "ai": null,
+   "nb": "Handling of client money",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "real-16",
+   "split": "holdout",
+   "lang": "en",
+   "source": "kenyalaw",
+   "gold": "Failure to release client file or documents",
+   "also_ok": [
+    "Fees or overcharging"
+   ],
+   "gold_checked": false,
+   "citation": "Environment and Land Court ruling [2025] KEELC 2967 (KLR), 1 April 2025",
+   "url": "https://new.kenyalaw.org/akn/ke/judgment/keelc/2025/2967/eng@2025-04-01",
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "real-17",
+   "split": "holdout",
+   "lang": "en",
+   "source": "kenyalaw",
+   "gold": "Failure to release client file or documents",
+   "also_ok": [
+    "Fees or overcharging"
+   ],
+   "gold_checked": false,
+   "citation": "Fidelity Commercial Bank (now SBM Bank) ruling [2025] KEHC 78 (KLR), 16 January 2025",
+   "url": "https://new.kenyalaw.org/akn/ke/judgment/kehc/2025/78/eng@2025-01-16",
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "real-18",
+   "split": "holdout",
+   "lang": "en",
+   "source": "kenyalaw",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [
+    "Delay or failure to act",
+    "Failure to release client file or documents"
+   ],
+   "gold_checked": false,
+   "citation": "National Bank of Kenya Limited v E. Muriu Kamau & another [2009] KEHC 3684 (KLR)",
+   "url": "https://new.kenyalaw.org/akn/ke/judgment/kehc/2009/3684/eng@2009-05-13",
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "real-19",
+   "split": "holdout",
+   "lang": "en",
+   "source": "news",
+   "gold": "Failure to communicate",
+   "also_ok": [
+    "Handling of client money"
+   ],
+   "gold_checked": false,
+   "citation": "The Standard, Agency accuses lawyers of failure to remit clients' money (National Legal Aid Service, general account)",
+   "url": "https://www.standardmedia.co.ke/business/amp/coast/article/2001492577/agency-accuses-lawyers-of-failure-to-remit-clients-money",
+   "ai": null,
+   "nb": "Handling of client money",
    "majority": "Handling of client money"
   }
  ],
