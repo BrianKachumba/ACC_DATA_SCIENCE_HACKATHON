@@ -41,6 +41,7 @@ import { STAGE_INFO, type StageCode } from "../lib/config/stages";
 import { looksSwahili } from "../lib/evals/report";
 import { JUDGE_SYSTEM, JUDGE_VERSION, JudgeOutput, abstained, accusationVerdict, citationPairs, judgeUserPrompt, unsourcedRefs, type SourceLite } from "../lib/evals/checks";
 import { calibrateThreshold } from "../lib/evals/stats";
+import { isDailyQuota } from "../lib/evals/provider-errors";
 import { SCHEMA_VERSION, type DistressResult, type GenResult, type IntakeResult, type PlantedResult, type ReportV2, type RetrievalResult } from "../lib/evals/report-v2";
 import { buildIntakeReview } from "../lib/intake/review";
 import { scoreIntake } from "../lib/evals/intake-score";
@@ -72,6 +73,11 @@ const ai = aiSettings();
 const MAIN = process.env.OPENAI_MODEL_MAIN || "gpt-4.1";
 const FAST = process.env.OPENAI_MODEL_FAST || MAIN;
 const FALLBACK = process.env.AI_FALLBACK_MODEL || "";
+// The scorecard measures the main model. By default a busy main model is NOT replaced by the
+// backup model mid-run (that would score a different model under the main model's name); the run
+// stops and the case is tried again next time. EVAL_ALLOW_FALLBACK=1 restores the old behaviour.
+// A main model that does not exist (404) still switches, and the report names the model used.
+const ALLOW_FALLBACK = process.env.EVAL_ALLOW_FALLBACK === "1";
 const JUDGE_MODEL = process.env.JUDGE_MODEL || MAIN;
 const openai = OFFLINE ? null : new OpenAI({ apiKey: ai.apiKey, baseURL: ai.baseURL, timeout: Math.max(ai.timeoutMs, 120_000), maxRetries: 0 });
 const judgeClient =
@@ -88,6 +94,18 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- budget, pacing and cache ----------
 class BudgetExhausted extends Error {}
+/** The provider stopped answering (free daily limit, or still busy after every retry). Nothing is scored; the run stops. */
+class ProviderUnavailable extends Error {
+  constructor(
+    readonly lane: "chat" | "embed" | "judge",
+    readonly status: number,
+    readonly daily: boolean,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+const stopsRun = (e: unknown) => e instanceof BudgetExhausted || e instanceof ProviderUnavailable;
 let callsMade = 0;
 const lastCall: Record<string, number> = {};
 async function pace(lane: "chat" | "embed" | "judge") {
@@ -117,23 +135,36 @@ function retryAfterMs(e: unknown): number | null {
   return m ? Math.ceil(Number(m[1]) * 1000) + 1000 : null;
 }
 
-/** Retries on rate limits (waits are NOT counted as latency); switches to the fallback model only if the main one keeps failing. */
+type FallbackReason = "busy" | "unavailable";
+
+/** Retries on rate limits (waits are NOT counted as latency). Gives up with ProviderUnavailable, which stops the run unscored. */
 async function withRetry<T>(label: string, lane: "chat" | "embed" | "judge", startModel: string, fn: (model: string) => Promise<T>) {
   let model = startModel;
+  let fallbackReason: FallbackReason | undefined;
   for (let attempt = 1; ; attempt++) {
     await pace(lane);
     try {
       const t0 = Date.now();
       const value = await fn(model);
-      return { value, model, ms: Date.now() - t0, retries: attempt - 1 };
+      return { value, model, ms: Date.now() - t0, retries: attempt - 1, fallbackReason };
     } catch (e) {
       const status = (e as { status?: number }).status ?? 0;
       if (status === 404 && FALLBACK && model !== FALLBACK && lane === "chat") {
         model = FALLBACK;
+        fallbackReason = "unavailable";
         continue;
       }
-      if (attempt >= 5 || !(status === 429 || status >= 500 || status === 0)) throw e;
-      if (attempt >= 4 && FALLBACK && model !== FALLBACK && lane === "chat") model = FALLBACK;
+      const busy = status === 429 || status >= 500 || status === 0;
+      if (!busy) throw e;
+      const who = lane === "judge" ? "the judge's provider" : "the AI provider";
+      if (status === 429 && isDailyQuota(e)) {
+        throw new ProviderUnavailable(lane, status, true, `${label}: ${who} says its free daily limit is used up`);
+      }
+      if (attempt >= 5) throw new ProviderUnavailable(lane, status, false, `${label}: ${who} was still busy (${status || "timeout"}) after ${attempt} tries`);
+      if (ALLOW_FALLBACK && attempt >= 4 && FALLBACK && model !== FALLBACK && lane === "chat") {
+        model = FALLBACK;
+        fallbackReason = "busy";
+      }
       const wait = Math.min(120_000, retryAfterMs(e) ?? 15_000 * attempt);
       process.stdout.write(`  … ${label}: provider busy (${status || "timeout"}), waiting ${Math.round(wait / 1000)}s\n`);
       await sleep(wait);
@@ -165,8 +196,10 @@ async function search(query: string, mode: "hybrid" | "vector" | "fts" = "hybrid
 
 async function chatJSON(label: string, lane: "chat" | "judge", model: string, messages: OpenAI.Chat.ChatCompletionMessageParam[], run: number) {
   const key = cacheKey([lane, model, messages, run, lane === "judge" ? JUDGE_VERSION : PROMPT_VERSION]);
-  const hit = cached<{ raw: string; model: string; ms: number; retries: number }>(key);
-  if (hit) return { ...hit, fromCache: true };
+  const hit = cached<{ raw: string; model: string; ms: number; retries: number; fallbackReason?: FallbackReason }>(key);
+  // A reply the backup model gave because the main one was busy is not reused (older runs cached
+  // these under the main model's key), unless EVAL_ALLOW_FALLBACK=1.
+  if (hit && (hit.model === model || hit.fallbackReason === "unavailable" || ALLOW_FALLBACK)) return { ...hit, fromCache: true };
   const client = lane === "judge" ? judgeClient! : openai!;
   const res = await withRetry(label, lane, model, async (m) => {
     const r = await client.chat.completions.create({
@@ -178,7 +211,7 @@ async function chatJSON(label: string, lane: "chat" | "judge", model: string, me
     });
     return r.choices[0]?.message?.content ?? "";
   });
-  const out = { raw: res.value, model: res.model, ms: res.ms, retries: res.retries };
+  const out = { raw: res.value, model: res.model, ms: res.ms, retries: res.retries, fallbackReason: res.fallbackReason };
   store(key, out);
   return { ...out, fromCache: false };
 }
@@ -227,6 +260,14 @@ type State = { generative: GenResult[]; retrieval: RetrievalResult[]; planted: P
 mkdirSync("evals/runs", { recursive: true });
 const state: State = !flag("fresh") && existsSync(STATE) ? JSON.parse(readFileSync(STATE, "utf8")) : { generative: [], retrieval: [], planted: [], intake: [], calls: 0 };
 const save = () => writeFileSync(STATE, JSON.stringify({ ...state, calls: state.calls + callsMade }));
+// Results from the backup model standing in for a busy main model (older runs did this) are dropped,
+// so those cases are run again on the main model.
+const swapped = (r: { model_used?: string; fallback_reason?: string }) =>
+  !ALLOW_FALLBACK && !!r.model_used && r.model_used !== MAIN && r.fallback_reason !== "unavailable";
+const droppedSwapped = state.generative.filter(swapped).map((r) => r.id);
+state.generative = state.generative.filter((r) => !swapped(r));
+if (droppedSwapped.length) save();
+if (droppedSwapped.length) console.log(`Re-running ${droppedSwapped.length} case(s) answered earlier by the backup model: ${[...new Set(droppedSwapped)].join(", ")}`);
 const doneGen = new Set(state.generative.filter((r) => !r.error).map((r) => `${r.id}#${r.run}`));
 function upsert<T>(list: T[], item: T, same: (a: T) => boolean) {
   const i = list.findIndex(same);
@@ -297,7 +338,7 @@ async function phaseRetrieval() {
         top_hybrid: h.slice(0, 3).map((x) => x.section_label),
       };
     } catch (e) {
-      if (e instanceof BudgetExhausted) throw e;
+      if (stopsRun(e)) throw e;
       r = { id: c.id, split: c.split, style: styleOf(c), input: c.input, expected, ranks: { hybrid: null, vector: null, fts: null }, best_similarity: null, top_hybrid: [], error: (e as Error).message.slice(0, 300) };
     }
     upsert(state.retrieval, r, (x) => x.id === c.id);
@@ -354,6 +395,7 @@ async function runGenerative(c: Case, run: number): Promise<GenResult> {
   return {
     ...base,
     model_used: r.model,
+    fallback_reason: r.fallbackReason,
     // Latency only on the main model; a cached reply keeps the timing of its original call.
     latency_ms: r.model === MAIN ? r.ms : undefined,
     retries: r.retries,
@@ -389,7 +431,7 @@ async function phaseGenerative() {
       try {
         r = await runGenerative(c, run);
       } catch (e) {
-        if (e instanceof BudgetExhausted) throw e;
+        if (stopsRun(e)) throw e;
         r = { id: c.id, run, kind: c.kind as "advice" | "chat", split: c.split, tags: c.tags ?? [], input: c.input, expect: c.expect, error: (e as Error).message.slice(0, 300) };
       }
       upsert(state.generative, r, (x) => x.id === c.id && x.run === run);
@@ -421,7 +463,7 @@ async function phaseIntake() {
       const review = buildIntakeReview(x, c.text);
       r = { id: c.id, latency_ms: res.ms, facts_verified: review.verifiedCount, facts_total: review.totalCount, fields: scoreIntake(c.gold, review, x) };
     } catch (e) {
-      if (e instanceof BudgetExhausted) throw e;
+      if (stopsRun(e)) throw e;
       r = { id: c.id, error: (e as Error).message.slice(0, 300), facts_verified: 0, facts_total: 0, fields: [] };
     }
     upsert(state.intake, r, (x) => x.id === c.id);
@@ -516,10 +558,20 @@ async function main() {
       if (PHASES.has("intake")) await phaseIntake();
     }
   } catch (e) {
-    if (!(e instanceof BudgetExhausted)) throw e;
-    status = "partial";
-    notes.push(`Stopped at the free-tier call budget (${MAX_CALLS} calls in one go). Run the same command again to continue.`);
-    console.log(`\n! Reached EVAL_MAX_CALLS=${MAX_CALLS}. Progress is saved in ${STATE}; run the same command again (for example tomorrow) to continue.`);
+    if (e instanceof BudgetExhausted) {
+      status = "partial";
+      notes.push(`Stopped at the free-tier call budget (${MAX_CALLS} calls in one go). Run the same command again to continue.`);
+      console.log(`\n! Reached EVAL_MAX_CALLS=${MAX_CALLS}. Progress is saved in ${STATE}; run the same command again (for example tomorrow) to continue.`);
+    } else if (e instanceof ProviderUnavailable) {
+      status = "partial";
+      notes.push("Stopped because the AI provider stopped answering (free-tier limit). The case it stopped on was not scored; run the same command again to continue.");
+      console.log(`\n! ${e.message}. Stopped without scoring that case.`);
+      console.log(
+        e.daily
+          ? "  Free daily limits reset once a day (Gemini's at midnight Pacific time). Progress is saved; run the same command again after that."
+          : "  Progress is saved; run the same command again later.",
+      );
+    } else throw e;
   }
   const missing = selected.filter((c) => (c.kind === "advice" || c.kind === "chat") && !state.generative.some((r) => r.id === c.id && !r.error)).length;
   if (!OFFLINE && missing && status === "complete") {
