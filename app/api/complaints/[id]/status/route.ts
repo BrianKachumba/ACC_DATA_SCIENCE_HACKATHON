@@ -1,6 +1,7 @@
 // PATCH: move a complaint's status. Only transitions in the allowed table are accepted
 // (Spec 11.4). Every transition writes a complaint_events row and an audit_log row.
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { notifyStatusBySms } from "@/lib/sms/notify";
 import { z } from "zod";
 import { ApiError, handleError, parseBody, requireApiRole, writeAudit } from "@/lib/api";
 import { COMPLAINT_STATUSES, findTransition } from "@/lib/workflow/status";
@@ -39,6 +40,14 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const { error: e2 } = await supabase.from("complaint_events").insert(events);
     if (e2) throw e2;
     await writeAudit(req, user.id, `status:${c.status}->${body.to}`, "complaint", c.id);
+    // A text to the complainant, if SMS is set up and they gave a phone number (after the response).
+    after(async () => {
+      try {
+        await notifyStatusBySms(c.id, body.to);
+      } catch (e) {
+        console.error("sms failed", e);
+      }
+    });
 
     return NextResponse.json({ ok: true });
   } catch (e) {
