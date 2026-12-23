@@ -23,6 +23,7 @@ the model names), with no code change.
 | Submitted complaint (shared items only) | Complainant | Supabase | ACC staff, every view written to an audit log |
 | Email, letter or walk-in notes (officer intake) | ACC officer | Supabase, staff-only table | ACC staff only; kept until a retention date (one year for now, to agree with the ACC) |
 | Audio milestones (optional) | Complainant | Not stored; only the confirmed text is kept | The complainant |
+| Advocate's response (right of reply) | The advocate, through a private link | Supabase | ACC staff |
 
 Much of this is **sensitive personal data** under section 2 of the Act. A complaint can reveal health, family
 details, marital status or property.
@@ -35,6 +36,9 @@ details, marital status or property.
   story itself are sent, because the AI needs them.
 - **Speech to text (Groq, outside Kenya), only if switched on.** The audio is sent to be transcribed and is not
   kept by HakiLens.
+- **Text messages (Africa's Talking), only if switched on.** The complainant's phone number and a short status
+  text with the complaint reference (no details of the complaint) go to the SMS provider. The demo uses its free
+  sandbox, which sends no real texts.
 - **Hosting.** The app runs on Vercel and the database on Supabase. Both keep data in the regions chosen in their
   settings, which may be outside Kenya.
 - **What HakiLens logs about AI calls.** It never stores the text sent to the AI, only a hash of it, plus the AI's
