@@ -1,6 +1,6 @@
 -- HakiLens: complete database setup in ONE file.
 -- Paste the whole file into Supabase > SQL Editor > New query and click Run once, on a fresh project.
--- It is supabase/migrations/0001 to 0008 joined together, in order.
+-- It is supabase/migrations/0001 to 0009 joined together, in order.
 
 -- ===== 0001_schema.sql =====
 -- HakiLens schema (Spec Section 7). Run in order in the Supabase SQL editor or with `supabase db push`.
@@ -1039,4 +1039,26 @@ create policy reply_links_staff_read on advocate_reply_links for select using (p
 drop policy if exists responses_staff_read on advocate_responses;
 create policy responses_staff_read on advocate_responses for select using (public.is_staff());
 -- No insert, update or delete policies: writes come only from server code with the service role.
+
+-- ===== 0009_kb_explanations.sql =====
+-- 0009: plain-language explanations of law sections, written once by the AI and reused.
+-- One row per section, language and explanation prompt version. Anyone signed in may read them
+-- (the sections are public law); only server code writes them. Safe to run more than once.
+
+create table if not exists kb_explanations (
+  id uuid primary key default gen_random_uuid(),
+  chunk_id uuid not null references kb_chunks(id) on delete cascade,
+  lang text not null check (lang in ('en', 'sw')),
+  prompt_version text not null,
+  explanation text not null,
+  model text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (chunk_id, lang, prompt_version)
+);
+
+alter table kb_explanations enable row level security;
+drop policy if exists kb_explanations_read on kb_explanations;
+create policy kb_explanations_read on kb_explanations for select using (auth.uid() is not null);
+-- No write policies: the server writes with the service role.
 

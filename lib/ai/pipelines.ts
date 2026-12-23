@@ -11,7 +11,9 @@ import {
   PIPELINE_E_COMPLAINT,
   PIPELINE_F_TRIAGE,
   PIPELINE_G_INTAKE,
+  PIPELINE_H_EXPLAIN,
   SHARED_PREAMBLE,
+  explainLanguageLine,
   formatSources,
   languageLine,
 } from "./prompts";
@@ -19,6 +21,7 @@ import {
   AdviceCheckOutput,
   ChatOutput,
   ComplaintDraftOutput,
+  ExplainOutput,
   FollowupsOutput,
   IntakeExtractionOutput,
   SummaryOutput,
@@ -210,5 +213,17 @@ export async function runIntakeExtraction(p: { userId: string; text: string; cha
     // The quotes are the complainant's own words, which may well accuse the advocate; rewriting
     // them would break the evidence check. The officer reviews every field before it is saved.
     safetyScan: false,
+  });
+}
+
+// ---------- H. Plain-language explanation of one law section ----------
+export async function runExplainSection(p: { userId: string; lang: "en" | "sw"; title: string; section: string; text: string }) {
+  return callJSON({
+    feature: "explain_section",
+    userId: p.userId,
+    model: "fast",
+    schema: ExplainOutput,
+    system: [PIPELINE_H_EXPLAIN, explainLanguageLine(p.lang)].join("\n\n"),
+    user: userData("law_section", { document: p.title, section: p.section, text: p.text.slice(0, 6000) }),
   });
 }

@@ -197,6 +197,10 @@ export const IntakeExtractionOutput = z.object({
 });
 export type IntakeExtractionOutput = z.infer<typeof IntakeExtractionOutput>;
 
+// ---------- Pipeline H: plain-language explanation of a law section ----------
+export const ExplainOutput = z.object({ explanation: z.string().min(1).max(1200) });
+export type ExplainOutput = z.infer<typeof ExplainOutput>;
+
 // ---------- Pipeline F: ACC triage ----------
 export const TriageOutput = z.object({
   category: Category,

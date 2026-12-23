@@ -61,6 +61,8 @@ Tick each box as you go. "AI" steps use your Gemini quota; space them out if you
 - [ ] **Gaps to raise** tab (not AI): expect *Copies of filed documents not yet received* and
       *Asked to sign something that was not fully explained*.
 
+- [ ] Open any cited section under the analysis → **Eleza kwa Kiswahili rahisi** (AI, once per section): a short plain Kiswahili explanation appears under the English text, labelled as AI. Opening the same section again is instant (saved).
+
 ### B. Otieno (S6): file a complaint live
 - [ ] **Gaps to raise** tab: expect *No written engagement letter*, *Payments recorded without receipts*,
       *No update recorded from your advocate for 45 days*.

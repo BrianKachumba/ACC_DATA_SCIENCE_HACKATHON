@@ -399,3 +399,22 @@ do $$ begin
   raise notice 'PASS 30: complainants cannot read reply links or responses';
 end $$;
 reset role;
+
+-- 31. Law explanations: signed-in users read them; nobody signed in writes them.
+reset role;
+set request.jwt.claim.sub = '';
+insert into kb_documents (id, title, source_name, doc_type) values ('88888888-0000-0000-0000-000000000008', 'Test Act', 'Test', 'statute') on conflict do nothing;
+insert into kb_chunks (id, document_id, section_label, content) values ('99999999-0000-0000-0000-000000000009', '88888888-0000-0000-0000-000000000008', 's.1', 'Test section.') on conflict do nothing;
+insert into kb_explanations (chunk_id, lang, prompt_version, explanation) values ('99999999-0000-0000-0000-000000000009', 'sw', 'test', 'Maelezo.');
+set role authenticated;
+set request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000001';
+do $$ begin
+  if (select count(*) from kb_explanations) <> 1 then raise exception 'FAIL: signed-in user cannot read explanations'; end if;
+  begin
+    insert into kb_explanations (chunk_id, lang, prompt_version, explanation) values ('99999999-0000-0000-0000-000000000009', 'en', 'test', 'Forged.');
+    raise exception 'FAIL: user wrote an explanation';
+  exception when insufficient_privilege then null;
+  end;
+  raise notice 'PASS 31: explanations are read-only for signed-in users';
+end $$;
+reset role;
