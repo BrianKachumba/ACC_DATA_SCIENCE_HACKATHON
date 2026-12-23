@@ -1,6 +1,7 @@
 // POST (complainant): submit the reviewed complaint pack. The database sets the due date; this triggers
 // ACC triage in the background. GET (staff): the queue with simple filters.
 import { NextResponse, after } from "next/server";
+import { notifyStatusBySms } from "@/lib/sms/notify";
 import { z } from "zod";
 import { ApiError, handleError, parseBody, requireApiRole, writeAudit } from "@/lib/api";
 import { ComplaintPack } from "@/lib/ai/schemas";
@@ -61,6 +62,11 @@ export async function POST(req: Request) {
         await embedWithBackfill(updated.id, 10); // for similar-complaint detection
       } catch (e) {
         console.error("complaint embedding failed", e);
+      }
+      try {
+        await notifyStatusBySms(updated.id, "submitted");
+      } catch (e) {
+        console.error("sms failed", e);
       }
     });
 

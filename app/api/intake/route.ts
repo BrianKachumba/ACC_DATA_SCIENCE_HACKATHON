@@ -3,6 +3,7 @@
 // it in their own name and sets the reference number and the due date (from the received date).
 // Triage and the similarity embedding then run exactly as for portal complaints.
 import { NextResponse, after } from "next/server";
+import { notifyStatusBySms } from "@/lib/sms/notify";
 import { z } from "zod";
 import { ApiError, handleError, parseBody, requireApiRole, writeAudit } from "@/lib/api";
 import { COMPLAINT_CATEGORIES } from "@/lib/config/acc";
@@ -84,6 +85,11 @@ export async function POST(req: Request) {
         await embedWithBackfill(c.id, 10);
       } catch (e) {
         console.error("complaint embedding failed", e);
+      }
+      try {
+        await notifyStatusBySms(c.id, "submitted");
+      } catch (e) {
+        console.error("sms failed", e);
       }
     });
 
