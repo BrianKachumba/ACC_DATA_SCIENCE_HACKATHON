@@ -122,20 +122,37 @@ quote: the words that triggered either flag, or null.
 Check 3, uncited legal claims. List up to 10 short quotes of statements about law or legal
 procedure that carry no [S] citation. Leave the list empty if there are none.`;
 
-export function judgeUserPrompt(p: { question: string; answer: string; pairs: CitationPair[]; sources: SourceLite[] }): string {
-  const src = (id: string) => p.sources.find((s) => s.id === id);
+/**
+ * The judge's user message. Each cited source is given once (not once per pair), and the source
+ * text is shared out within maxSourceChars so the request fits free-tier limits such as Groq's
+ * 8,000 tokens per minute. Only sources that a pair cites are included.
+ */
+export function judgeUserPrompt(p: {
+  question: string;
+  answer: string;
+  pairs: CitationPair[];
+  sources: SourceLite[];
+  maxSourceChars?: number;
+  maxAnswerChars?: number;
+}): string {
+  const maxSource = p.maxSourceChars ?? 9000;
+  const maxAnswer = p.maxAnswerChars ?? 6000;
+  const cited = [...new Set(p.pairs.map((x) => x.source_id))];
+  const given = cited.map((id) => p.sources.find((s) => s.id === id)).filter((s): s is SourceLite => !!s);
+  const each = given.length ? Math.min(2500, Math.floor(maxSource / given.length)) : 0;
+  const clip = (t: string, n: number) => (t.length > n ? `${t.slice(0, n)} [...]` : t);
   return [
     `QUESTION FROM THE USER:\n${p.question}`,
-    `ANSWER BEING CHECKED:\n${p.answer}`,
+    `ANSWER BEING CHECKED:\n${clip(p.answer, maxAnswer)}`,
+    given.length ? `CITED SOURCES:\n${given.map((s) => `SOURCE ${s.id}: ${s.document_title}, ${s.section_label}\n${clip(s.content, each)}`).join("\n\n")}` : "",
     p.pairs.length
       ? `PAIRS TO CHECK:\n${p.pairs
-          .map((x) => {
-            const s = src(x.source_id);
-            return `pair_id ${x.pair_id}\nSENTENCE: ${x.sentence}\nCITED SOURCE ${x.source_id}: ${s ? `${s.document_title}, ${s.section_label}\n${s.content.slice(0, 2500)}` : "(this source id was not given to the assistant)"}`;
-          })
+          .map((x) => `pair_id ${x.pair_id}\nSENTENCE: ${x.sentence}\nCITES: ${given.some((s) => s.id === x.source_id) ? `SOURCE ${x.source_id}` : `${x.source_id} (this source id was not given to the assistant)`}`)
           .join("\n\n")}`
       : "PAIRS TO CHECK: none (return an empty citations list).",
-  ].join("\n\n");
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 }
 
 /** Combine the judge's verdict with the fast pattern layer (either one flags = flagged). */
