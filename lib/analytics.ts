@@ -1,6 +1,7 @@
 // Supervisor analytics (Spec 11.7): pure aggregation over complaints + triage rows.
 import { isOverdue } from "@/lib/config/acc";
 import { normaliseLsk } from "@/lib/lsk";
+import { supervisorWarnings } from "@/lib/warnings";
 
 /** Advocates are listed only when at least this many complaints name the same LSK number. */
 export const REPEAT_ADVOCATE_MIN = 2;
@@ -81,6 +82,7 @@ export function computeAnalytics(
     avgDaysToFirstAction: deltas.length ? Math.round((deltas.reduce((a, b) => a + b, 0) / deltas.length) * 10) / 10 : null,
     completeness,
     repeatAdvocates: byAdvocate,
+    warnings: supervisorWarnings(filed, today),
     byChannel: count(filed, (c) => CHANNEL_LABELS[c.intake_channel ?? "portal"] ?? "Portal"),
     avgDaysReceiptToRegistration: regDays.length ? Math.round((regDays.reduce((a, b) => a + b, 0) / regDays.length) * 10) / 10 : null,
   };

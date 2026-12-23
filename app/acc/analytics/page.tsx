@@ -4,6 +4,7 @@ import { loadAnalytics } from "@/lib/analytics-loader";
 import { Card, PageHeader } from "@/components/ui";
 import { STATUS_LABELS, type ComplaintStatus } from "@/lib/workflow/status";
 import Charts from "./Charts";
+import { SupervisorWarnings } from "../SupervisorWarnings";
 
 export default async function AnalyticsPage() {
   const { supabase } = await requirePageRole(["supervisor"]);
@@ -20,6 +21,7 @@ export default async function AnalyticsPage() {
         <Stat label="Avg days to first officer action" value={a.avgDaysToFirstAction ?? "—"} />
         <Stat label="Avg days from receipt to registration (email, letter, walk-in)" value={a.avgDaysReceiptToRegistration ?? "—"} />
       </div>
+      {a.warnings.length > 0 && <SupervisorWarnings warnings={a.warnings} />}
       <Charts
         sets={[
           { title: "Complaints by category", data: a.byCategory, horizontal: true },
