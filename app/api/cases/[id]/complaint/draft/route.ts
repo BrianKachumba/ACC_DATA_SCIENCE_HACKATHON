@@ -3,6 +3,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ApiError, handleError, loadOwnedCase, parseBody, requireApiRole } from "@/lib/api";
+import { translate } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n-server";
 import { AiFailure, enforceRateLimit } from "@/lib/ai/client";
 import { runComplaintDraft } from "@/lib/ai/pipelines";
 import { loadCaseContext } from "@/lib/db/case-context";
@@ -27,7 +29,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     try {
       res = await runComplaintDraft(user.id, ctx, shared);
     } catch (e) {
-      if (e instanceof AiFailure) throw new ApiError(502, "We could not draft the complaint right now. Please try again.");
+      if (e instanceof AiFailure) throw new ApiError(502, translate(await getLang(profile.preferred_language), "error.draft"));
       throw e;
     }
 

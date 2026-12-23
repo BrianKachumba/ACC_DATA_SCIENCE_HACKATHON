@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { Badge } from "./ui";
 import ACC from "@/config/acc.json";
-import { useT } from "./LangProvider";
+import { useLang, useT } from "./LangProvider";
 import { api } from "@/lib/fetcher";
 
 export type CitationView = { source_id: string; document_title: string; section_label: string; source_url?: string | null; excerpt: string };
@@ -26,7 +26,7 @@ export function AiLabel() {
 export function ConfidenceBadge({ level }: { level: "high" | "medium" | "low" }) {
   const t = useT();
   const tone = level === "high" ? "brand" : level === "medium" ? "warn" : "danger";
-  return <Badge tone={tone}>{t("ai.confidence")}: {level}</Badge>;
+  return <Badge tone={tone}>{t("ai.confidence")}: {t(`ai.confidence.${level}`)}</Badge>;
 }
 
 export function MissingFacts({ items }: { items: string[] }) {
@@ -132,6 +132,7 @@ function ExplainSection({ title, section }: { title: string; section: string }) 
 /** Shown instead of continuing when text suggests danger, violence or self-harm. */
 export function SafetyNotice({ onContinue }: { onContinue?: () => void }) {
   const t = useT();
+  const lang = useLang();
   return (
     <div role="alert" className="rounded-xl border border-danger/30 bg-danger-soft p-5 text-sm text-ink">
       <p className="font-serif text-lg font-semibold text-danger">{t("safety.title")}</p>
@@ -141,7 +142,7 @@ export function SafetyNotice({ onContinue }: { onContinue?: () => void }) {
       <ul className="mt-2 space-y-1">
         {ACC.emergencyContacts.map((c) => (
           <li key={c.label}>
-            <strong>{c.label}:</strong> {c.number}
+            <strong>{lang === "sw" && c.label_sw ? c.label_sw : c.label}:</strong> {lang === "sw" && c.number_sw ? c.number_sw : c.number}
           </li>
         ))}
       </ul>

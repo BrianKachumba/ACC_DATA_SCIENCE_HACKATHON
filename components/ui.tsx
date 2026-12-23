@@ -69,13 +69,13 @@ export function Badge({ tone = "neutral", children }: { tone?: "neutral" | "bran
   );
 }
 
-export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
+export function ErrorBox({ message, onRetry, retryLabel = "Try again" }: { message: string; onRetry?: () => void; retryLabel?: string }) {
   return (
     <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger">
       <span>{message}</span>
       {onRetry && (
         <Button size="sm" variant="secondary" onClick={onRetry}>
-          Try again
+          {retryLabel}
         </Button>
       )}
     </div>

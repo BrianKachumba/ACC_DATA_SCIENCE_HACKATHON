@@ -182,7 +182,7 @@ with **+254700000002** (Otieno's number in the demo data).
 ## 5. Automated checks
 
 ```bash
-npm test               # 252 unit tests
+npm test               # 256 unit tests
 sudo bash supabase/tests/run-local.sh   # 25 database access tests on a throwaway local Postgres
 npm run ai:check       # AI key, models, embeddings, search
 npm run evals:offline  # evaluation checks that need no API key

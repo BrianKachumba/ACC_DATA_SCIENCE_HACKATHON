@@ -32,9 +32,11 @@ export function schemaInstruction(jsonSchema: unknown): string {
   return `\n\nJSON SCHEMA (your entire reply must be one JSON object valid against this):\n${JSON.stringify(jsonSchema)}`;
 }
 
+// The Kiswahili line was changed on 2026-12-23 without bumping PROMPT_VERSION, so the saved English
+// evaluation answers stay valid; the evaluation cache keys on the full prompt, so Kiswahili cases re-run.
 export function languageLine(lang: "en" | "sw"): string {
   return lang === "sw"
-    ? "Write all user-facing text in clear, simple Kiswahili."
+    ? "Write all user-facing text in clear, simple Kiswahili. Call the Advocates Complaints Commission \"Tume ya Malalamiko dhidi ya Mawakili (ACC)\"; never expand ACC in any other way."
     : "Write all user-facing text in clear, simple English.";
 }
 

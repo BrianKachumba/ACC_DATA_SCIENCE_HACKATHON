@@ -8,6 +8,7 @@ import clsx from "clsx";
 import { Badge, Breadcrumbs, Button, Card, ErrorBox, Input, Label, PageHeader, Select, Textarea } from "@/components/ui";
 import { StagedProgress } from "@/components/Progress";
 import { useToast } from "@/components/Toast";
+import { useT } from "@/components/LangProvider";
 import { AiLabel, ConfidenceBadge, Disclaimer, MissingFacts } from "@/components/ai";
 import { COMPLAINT_CATEGORIES, ACC_CONFIG } from "@/lib/config/acc";
 import type { ComplaintPack } from "@/lib/ai/schemas";
@@ -28,6 +29,7 @@ export default function ComplaintFlow({ caseId, caseTitle, stage, milestones, dr
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
+  const t = useT();
 
   async function draftPack() {
     setLoading(true);
@@ -140,7 +142,7 @@ export default function ComplaintFlow({ caseId, caseTitle, stage, milestones, dr
               ))}
             </ul>
           )}
-          {error && <ErrorBox message={error} onRetry={draftPack} />}
+          {error && <ErrorBox message={error} onRetry={draftPack} retryLabel={t("common.tryAgain")} />}
           <div className="flex justify-between">
             <Button variant="ghost" onClick={() => setStep(1)}>← Back</Button>
             <Button onClick={draftPack} disabled={loading}>{loading ? "Drafting…" : `Draft my complaint (${shared.length} shared)`}</Button>
