@@ -148,6 +148,12 @@ Log in as `amina.demo@example.com` → **New case**:
 - [ ] **Fill in by hand** works with no AI call.
 - [ ] Log in as any complainant: the intake complaint is not visible anywhere.
 
+### Advocate right of reply (Officer Achieng, then a private browser window)
+- [ ] Open Kiprono's complaint → **Advocate reply** tab → **Make reply link**. The link shows once; **Print notice letter** opens a draft letter with the link and a respond-by date 14 days away.
+- [ ] Open the link in a private window (no login): the complaint shows without the complainant's phone or email, and says it is an allegation, not a finding.
+- [ ] Send a short response. Opening the link again says the response was received.
+- [ ] Back on the tab: the response is shown, and the link reads *Answered* with the time it was first opened. **Make a new link** withdraws an unanswered one.
+
 ### Supervisor Wekesa
 - [ ] **Analytics**: charts by category, month, status, ageing, completeness, county and channel; *Show table* works.
 - [ ] *Avg days from receipt to registration* shows a number once an intake complaint exists.

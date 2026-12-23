@@ -13,7 +13,7 @@ export default async function ComplaintDetailPage({ params }: { params: Promise<
   const { data: complaint } = await supabase.from("complaints").select("*").eq("id", id).single();
   if (!complaint) notFound();
 
-  const [{ data: milestones }, { data: triage }, { data: events }, { data: staff }, { data: sources }] = await Promise.all([
+  const [{ data: milestones }, { data: triage }, { data: events }, { data: staff }, { data: sources }, { data: replyLinks }, { data: replies }] = await Promise.all([
     complaint.shared_milestone_ids?.length
       ? supabase.from("milestones").select("id, occurred_on, kind, raw_text, advocate_advice_text").in("id", complaint.shared_milestone_ids).order("occurred_on")
       : Promise.resolve({ data: [] }),
@@ -23,6 +23,8 @@ export default async function ComplaintDetailPage({ params }: { params: Promise<
     complaint.intake_channel && complaint.intake_channel !== "portal"
       ? supabase.from("intake_sources").select("id, source_text, file_name, created_at, retain_until").eq("complaint_id", id).order("created_at")
       : Promise.resolve({ data: [] }),
+    supabase.from("advocate_reply_links").select("id, created_at, created_by, respond_by, expires_at, revoked_at, first_opened_at").eq("complaint_id", id).order("created_at", { ascending: false }),
+    supabase.from("advocate_responses").select("id, link_id, responder_name, response_text, submitted_at").eq("complaint_id", id).order("submitted_at", { ascending: false }),
   ]);
 
   // Audit: staff viewed this complaint.
@@ -53,6 +55,8 @@ export default async function ComplaintDetailPage({ params }: { params: Promise<
       staff={staff ?? []}
       views={views ?? []}
       sources={sources ?? []}
+      replyLinks={replyLinks ?? []}
+      replies={replies ?? []}
     />
   );
 }

@@ -13,6 +13,7 @@ import { SOURCE_LABELS, intakeAttribution } from "@/lib/intake/review";
 import { CHANNEL_LABELS } from "@/lib/analytics";
 import { api } from "@/lib/fetcher";
 import SimilarPanel from "./SimilarPanel";
+import AdvocateReplyPanel, { type AdvocateReply, type ReplyLinkRow } from "./AdvocateReplyPanel";
 
 type Complaint = {
   id: string;
@@ -46,7 +47,7 @@ type Triage = {
 };
 type Event = { id: string; actor_id: string | null; event_type: string; payload_json: Record<string, unknown>; created_at: string };
 
-const TABS = ["Overview", "Original", "Timeline", "Evidence", "AI triage", "Similar", "Notes", "Activity", "Messages"] as const;
+const TABS = ["Overview", "Original", "Timeline", "Evidence", "AI triage", "Similar", "Advocate reply", "Notes", "Activity", "Messages"] as const;
 
 const INFO_TEMPLATES = [
   "Please send copies of any receipts or proof of payment to the advocate.",
@@ -63,6 +64,8 @@ export default function ComplaintDetail(props: {
   staff: { id: string; full_name: string | null; role: string }[];
   views: { id: string; actor_id: string | null; action: string; created_at: string }[];
   sources: Source[];
+  replyLinks: ReplyLinkRow[];
+  replies: AdvocateReply[];
 }) {
   const router = useRouter();
   const { complaint: c, triage, me } = props;
@@ -236,6 +239,10 @@ export default function ComplaintDetail(props: {
       {tab === "AI triage" && <TriagePanel complaintId={c.id} triage={triage} busy={busy} run={run} />}
 
       {tab === "Similar" && <SimilarPanel complaintId={c.id} />}
+
+      {tab === "Advocate reply" && (
+        <AdvocateReplyPanel complaintId={c.id} open={["submitted", "under_review", "info_requested"].includes(c.status)} links={props.replyLinks} replies={props.replies} name={name} />
+      )}
 
       {tab === "Notes" && <NotesPanel complaintId={c.id} events={props.events.filter((e) => e.event_type === "note")} name={name} busy={busy} run={run} />}
 
