@@ -152,6 +152,7 @@ Log in as `amina.demo@example.com` → **New case**:
 - [ ] **Analytics**: charts by category, month, status, ageing, completeness, county and channel; *Show table* works.
 - [ ] *Avg days from receipt to registration* shows a number once an intake complaint exists.
 - [ ] Repeat complaints table lists `DEMO/2019/0457` (3, or 4 after Otieno files), labelled "not findings".
+- [ ] The queue and Analytics show a warning: *3 complaints received in the last 90 days name Benson K. Omondi (DEMO/2019/0457)*, with the categories, worded as complaints received, not findings. **See them** lists the three. Officers do not see it.
 - [ ] Open Njoroge (resolved) → **Move to: Closed** with a note (officers cannot do this step).
 - [ ] Reassign Kiprono to Officer Mwangi; Activity shows the assignment.
 - [ ] Activity tab shows the **Access log** (who viewed the complaint).

@@ -1,6 +1,8 @@
 // 11.2 Dashboard home: KPI cards, queue with tabs, search, filters, sort.
 // Default sort: overdue first, then urgency, then oldest.
 import Link from "next/link";
+import { supervisorWarnings } from "@/lib/warnings";
+import { SupervisorWarnings } from "./SupervisorWarnings";
 import { requirePageRole } from "@/lib/auth/roles";
 import { Card, PageHeader } from "@/components/ui";
 import QueueTable, { type QueueRow } from "./QueueTable";
@@ -20,7 +22,7 @@ type Row = {
   assigned_officer_id: string | null;
   intake_channel: string | null;
   received_at: string | null;
-  structured_json: { complainant_details?: { name?: string | null; county?: string | null }; advocate_details?: { name?: string | null } };
+  structured_json: { complainant_details?: { name?: string | null; county?: string | null }; advocate_details?: { name?: string | null; lsk_number?: string | null } };
 };
 type Triage = { complaint_id: string; urgency: "low" | "medium" | "high"; completeness_score: number; suggested_category: string; created_at: string };
 
@@ -28,7 +30,7 @@ const URG = { high: 3, medium: 2, low: 1 } as const;
 
 export default async function AccDashboard({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
-  const { supabase, user } = await requirePageRole(["officer", "supervisor"]);
+  const { supabase, user, profile } = await requirePageRole(["officer", "supervisor"]);
 
   const [{ data: complaints }, { data: triage }, { data: staff }] = await Promise.all([
     supabase
@@ -54,6 +56,9 @@ export default async function AccDashboard({ searchParams }: { searchParams: Pro
     { label: "Resolved this month", value: rows.filter((r) => r.status === "resolved" && r.submitted_at.slice(0, 7) === monthStart).length, href: "/acc?status=resolved" },
   ];
 
+  // Supervisors only: several complaints of one kind naming the same advocate recently.
+  const warnings = profile.role === "supervisor" ? supervisorWarnings(rows, today) : [];
+
   const tab = sp.tab ?? "all";
   const q = (sp.q ?? "").trim().toLowerCase();
   let list = rows.filter((r) => {
@@ -67,7 +72,7 @@ export default async function AccDashboard({ searchParams }: { searchParams: Pro
     if (sp.from && r.submitted_at.slice(0, 10) < sp.from) return false;
     if (sp.to && r.submitted_at.slice(0, 10) > sp.to) return false;
     if (q) {
-      const hay = `${r.reference_number} ${r.structured_json?.complainant_details?.name ?? ""} ${r.structured_json?.advocate_details?.name ?? ""}`.toLowerCase();
+      const hay = `${r.reference_number} ${r.structured_json?.complainant_details?.name ?? ""} ${r.structured_json?.advocate_details?.name ?? ""} ${r.structured_json?.advocate_details?.lsk_number ?? ""}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -119,6 +124,8 @@ export default async function AccDashboard({ searchParams }: { searchParams: Pro
         subtitle="Complaints arrive structured, with a timeline and an AI triage suggestion for human review."
         action={<Link href="/acc/intake/new" className="inline-flex min-h-10 items-center rounded-lg bg-brand px-4 text-sm font-medium text-on-brand hover:bg-brand-dark">New intake (email, letter, walk-in)</Link>}
       />
+
+      {warnings.length > 0 && <SupervisorWarnings warnings={warnings} />}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {kpis.map((k) => (

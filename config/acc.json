@@ -3,6 +3,11 @@
   "complaintDueDays": 30,
   "pauseClockWhileInfoRequested": true,
   "noUpdateDaysThreshold": 30,
+  "supervisorWarnings": {
+    "_note": "A warning when at least minComplaints complaints received within windowDays name the same advocate (LSK number). Complaints received, not findings.",
+    "windowDays": 90,
+    "minComplaints": 3
+  },
   "categories": [
     "Professional misconduct or negligence",
     "Delay or failure to act",
