@@ -18,7 +18,8 @@ export default function PrivacyPage() {
         </section>
         <section>
           <h2 className="font-semibold">AI processing</h2>
-          <p>Your case text is sent to an AI service (OpenAI) to produce summaries and explanations. Phone numbers, email addresses and ID numbers are removed before sending where they are not needed. We use the provider&apos;s strictest data retention setting available to us. AI outputs are labelled as AI generated.</p>
+          <p>Your case text is sent to an AI service (Google Gemini) to produce summaries and explanations. Its servers are outside Kenya. Phone numbers, email addresses and ID numbers are removed before sending. HakiLens does not keep the text it sends, only the AI&apos;s answer. AI outputs are labelled as AI generated.</p>
+          <p>This demonstration uses fictional cases only, on a free AI tier that must not receive real personal data. Before real use, HakiLens moves to an AI service under a data processing agreement, as the Data Protection Act, 2019 requires for data sent outside Kenya.</p>
         </section>
         <section>
           <h2 className="font-semibold">Who can see your information</h2>

@@ -10,6 +10,7 @@ Challenge: build an AI-powered Case Management System for the Advocates Complain
 | **Live demo** | https://acc-data-science-hackathon.vercel.app |
 | **Judge testing guide** | [JUDGES.md](JUDGES.md): logins, a 5-minute tour and a 20-minute deep test |
 | **AI scorecard** | https://acc-data-science-hackathon.vercel.app/evals: 325 test items, checkers tested on planted faults |
+| **Data protection** | [docs/DATA_PROTECTION.md](docs/DATA_PROTECTION.md): what data goes where, and what the Data Protection Act, 2019 needs before real use |
 | **Developer** | Brian Kachumba |
 
 > HakiLens gives legal information, not legal advice. It never judges an advocate.
