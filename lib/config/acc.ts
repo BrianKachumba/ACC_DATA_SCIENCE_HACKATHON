@@ -13,7 +13,33 @@ export function dueDateFrom(submitted: Date, days = acc.complaintDueDays): strin
 
 const CLOSED_STATES = new Set(["resolved", "referred", "closed"]);
 
-export function isOverdue(c: { due_date: string | null; status: string }, today = new Date()): boolean {
-  if (!c.due_date || CLOSED_STATES.has(c.status) || c.status === "draft") return false;
-  return today.toISOString().slice(0, 10) > c.due_date;
+type DueFields = { due_date: string | null; status: string; clock_paused_at?: string | null };
+
+const nairobiDay = (d: Date) => new Date(d.getTime() + 3 * 3600_000).toISOString().slice(0, 10);
+const dayDiff = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / 86_400_000);
+
+/** Whole days the clock has been paused so far (0 when it is running). Same rule as migration 0007. */
+export function pausedDaysSoFar(c: DueFields, today = new Date()): number {
+  if (!ACC_CONFIG.pauseClockWhileInfoRequested || c.status !== "info_requested" || !c.clock_paused_at) return 0;
+  return Math.max(0, dayDiff(nairobiDay(today), nairobiDay(new Date(c.clock_paused_at))));
+}
+
+/** The due date counting a pause in progress: the database moves due_date on only when the pause ends. */
+export function effectiveDueDate(c: DueFields, today = new Date()): string | null {
+  if (!c.due_date) return null;
+  const extra = pausedDaysSoFar(c, today);
+  if (!extra) return c.due_date;
+  const d = new Date(`${c.due_date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + extra);
+  return d.toISOString().slice(0, 10);
+}
+
+export function isPaused(c: DueFields): boolean {
+  return ACC_CONFIG.pauseClockWhileInfoRequested && c.status === "info_requested" && !!c.clock_paused_at;
+}
+
+export function isOverdue(c: DueFields, today = new Date()): boolean {
+  const due = effectiveDueDate(c, today);
+  if (!due || CLOSED_STATES.has(c.status) || c.status === "draft") return false;
+  return nairobiDay(today) > due;
 }

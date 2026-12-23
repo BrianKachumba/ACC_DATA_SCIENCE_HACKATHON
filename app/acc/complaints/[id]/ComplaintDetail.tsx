@@ -6,7 +6,7 @@ import clsx from "clsx";
 import { Badge, Breadcrumbs, Button, Card, ErrorBox, Label, Select, Spinner, Textarea } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 import { Citations, type CitationView } from "@/components/ai";
-import { COMPLAINT_CATEGORIES, isOverdue } from "@/lib/config/acc";
+import { COMPLAINT_CATEGORIES, effectiveDueDate, isOverdue, isPaused } from "@/lib/config/acc";
 import { STATUS_LABELS, allowedNextStatuses, type ComplaintStatus } from "@/lib/workflow/status";
 import type { ComplaintPack } from "@/lib/ai/schemas";
 import { SOURCE_LABELS, intakeAttribution } from "@/lib/intake/review";
@@ -21,6 +21,8 @@ type Complaint = {
   category: string | null;
   assigned_officer_id: string | null;
   due_date: string | null;
+  clock_paused_at?: string | null;
+  paused_days?: number | null;
   submitted_at: string;
   intake_channel?: string | null;
   received_at?: string | null;
@@ -107,7 +109,19 @@ export default function ComplaintDetail(props: {
         <div><p className="text-xs text-muted">Category</p><p className="text-sm">{c.category ?? "—"}</p></div>
         <div><p className="text-xs text-muted">Received</p><p className="text-sm">{CHANNEL_LABELS[c.intake_channel ?? "portal"] ?? "Portal"}{c.received_at ? `, ${new Date(c.received_at).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}` : ""}</p></div>
         <div><p className="text-xs text-muted">Officer</p><p className="text-sm">{c.assigned_officer_id ? name(c.assigned_officer_id) : "Unassigned"}</p></div>
-        <div><p className="text-xs text-muted">Due</p><p className="text-sm">{c.due_date ?? "—"} {overdue && <Badge tone="danger">Overdue</Badge>}</p></div>
+        <div>
+          <p className="text-xs text-muted">Due</p>
+          <p className="text-sm">
+            {effectiveDueDate(c) ?? "—"} {overdue && <Badge tone="danger">Overdue</Badge>}
+            {isPaused(c) && <Badge tone="neutral">Clock paused</Badge>}
+          </p>
+          {(isPaused(c) || (c.paused_days ?? 0) > 0) && (
+            <p className="text-xs text-muted">
+              {isPaused(c) ? "Paused while waiting for the complainant; it restarts when they reply." : ""}
+              {(c.paused_days ?? 0) > 0 ? ` Moved on ${c.paused_days} day${c.paused_days === 1 ? "" : "s"} for earlier waits.` : ""}
+            </p>
+          )}
+        </div>
         <div className="ml-auto flex flex-wrap gap-2">
           {!c.assigned_officer_id && (
             <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(() => api(`/api/complaints/${c.id}/assign`, { method: "POST", json: { officer_id: me.id } }))}>Assign to me</Button>

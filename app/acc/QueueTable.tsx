@@ -19,6 +19,8 @@ export type QueueRow = {
   officer: string | null;
   due: string | null;
   overdue: boolean;
+  /** The 30-day clock is paused while the ACC waits for the complainant. */
+  paused?: boolean;
   channel: string;
 };
 
@@ -130,6 +132,8 @@ export default function QueueTable({ rows }: { rows: QueueRow[] }) {
                       <span className="inline-flex items-center gap-1 font-medium text-danger">
                         <Clock className="h-3.5 w-3.5" aria-hidden /> {r.due} · Overdue
                       </span>
+                    ) : r.paused ? (
+                      <span className="text-muted" title="The clock is paused while the ACC waits for the complainant">{r.due} · Paused</span>
                     ) : (
                       r.due ?? "—"
                     )}
