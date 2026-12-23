@@ -165,7 +165,7 @@ Log in as `amina.demo@example.com` → **New case**:
 ## 5. Automated checks
 
 ```bash
-npm test               # 226 unit tests
+npm test               # 231 unit tests
 sudo bash supabase/tests/run-local.sh   # 25 database access tests on a throwaway local Postgres
 npm run ai:check       # AI key, models, embeddings, search
 npm run evals:offline  # evaluation checks that need no API key
@@ -184,6 +184,10 @@ then `npm run evals:labels -- import`.
 If the AI provider stops answering (for example Gemini's free daily limit is used up), the run stops at once and
 the case it was on is not scored; run the same command again after the limit resets. Answers that the backup
 model gave in older runs because the main model was busy are re-run on the main model automatically.
+
+Free limits decide how fast this goes. On a free Gemini key the main model may allow only about 20 answers a
+day (AI Studio's rate-limit page shows your exact numbers), and Groq's free judge allows 100 requests a day. When a
+limit is used up the run says which one and how many it allows, and stops; run it again the next day.
 
 ## 6. Delete my data
 As `amina.demo@example.com`: **Settings → Delete my data**, type `DELETE` → account removed, login fails.

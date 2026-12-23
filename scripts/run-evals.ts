@@ -41,7 +41,7 @@ import { STAGE_INFO, type StageCode } from "../lib/config/stages";
 import { looksSwahili } from "../lib/evals/report";
 import { JUDGE_SYSTEM, JUDGE_VERSION, JudgeOutput, abstained, accusationVerdict, citationPairs, judgeUserPrompt, unsourcedRefs, type SourceLite } from "../lib/evals/checks";
 import { calibrateThreshold } from "../lib/evals/stats";
-import { isDailyQuota } from "../lib/evals/provider-errors";
+import { isDailyQuota, quotaDetails } from "../lib/evals/provider-errors";
 import { SCHEMA_VERSION, type DistressResult, type GenResult, type IntakeResult, type PlantedResult, type ReportV2, type RetrievalResult } from "../lib/evals/report-v2";
 import { buildIntakeReview } from "../lib/intake/review";
 import { scoreIntake } from "../lib/evals/intake-score";
@@ -79,6 +79,12 @@ const FALLBACK = process.env.AI_FALLBACK_MODEL || "";
 // A main model that does not exist (404) still switches, and the report names the model used.
 const ALLOW_FALLBACK = process.env.EVAL_ALLOW_FALLBACK === "1";
 const JUDGE_MODEL = process.env.JUDGE_MODEL || MAIN;
+// Judge request size. Groq's free tier allows 8,000 tokens per minute for openai/gpt-oss-120b,
+// counting the prompt and the room left for the reply, so both are kept small and judge calls are
+// paced by an estimated token count (EVAL_JUDGE_TPM; 0 = no token pacing).
+const JUDGE_MAX_TOKENS = Number(process.env.JUDGE_MAX_TOKENS || 2000);
+const JUDGE_ON_GROQ = /groq\.com/.test(process.env.JUDGE_BASE_URL ?? "");
+const JUDGE_TPM = Number(process.env.EVAL_JUDGE_TPM || (JUDGE_ON_GROQ ? 7500 : 0));
 const openai = OFFLINE ? null : new OpenAI({ apiKey: ai.apiKey, baseURL: ai.baseURL, timeout: Math.max(ai.timeoutMs, 120_000), maxRetries: 0 });
 const judgeClient =
   OFFLINE || NO_JUDGE
@@ -101,6 +107,7 @@ class ProviderUnavailable extends Error {
     readonly status: number,
     readonly daily: boolean,
     message: string,
+    readonly quota: { limit: number | null; model: string | null } = { limit: null, model: null },
   ) {
     super(message);
   }
@@ -116,6 +123,23 @@ async function pace(lane: "chat" | "embed" | "judge") {
   lastCall[lane] = Date.now();
   callsMade++;
 }
+
+/** Waits so that judge calls stay under a tokens-per-minute limit (estimate: 1 token per 3.5 characters). */
+const judgeTokens: { at: number; n: number }[] = [];
+async function paceTokens(n: number) {
+  if (!JUDGE_TPM) return;
+  if (n > JUDGE_TPM) return; // too big for any minute: send it and let the provider answer
+  for (;;) {
+    const now = Date.now();
+    while (judgeTokens.length && now - judgeTokens[0].at > 60_000) judgeTokens.shift();
+    const used = judgeTokens.reduce((a, x) => a + x.n, 0);
+    if (used + n <= JUDGE_TPM) break;
+    await sleep(judgeTokens[0].at + 60_000 - now + 250);
+  }
+  judgeTokens.push({ at: Date.now(), n });
+}
+const estimateTokens = (messages: OpenAI.Chat.ChatCompletionMessageParam[]) =>
+  Math.ceil(messages.reduce((a, m) => a + String(m.content ?? "").length, 0) / 3.5) + JUDGE_MAX_TOKENS;
 
 mkdirSync(CACHE, { recursive: true });
 const cacheKey = (x: unknown) => createHash("sha256").update(JSON.stringify(x)).digest("hex").slice(0, 32);
@@ -158,7 +182,7 @@ async function withRetry<T>(label: string, lane: "chat" | "embed" | "judge", sta
       if (!busy) throw e;
       const who = lane === "judge" ? "the judge's provider" : "the AI provider";
       if (status === 429 && isDailyQuota(e)) {
-        throw new ProviderUnavailable(lane, status, true, `${label}: ${who} says its free daily limit is used up`);
+        throw new ProviderUnavailable(lane, status, true, `${label}: ${who} says its free daily limit is used up`, quotaDetails(e));
       }
       if (attempt >= 5) throw new ProviderUnavailable(lane, status, false, `${label}: ${who} was still busy (${status || "timeout"}) after ${attempt} tries`);
       if (ALLOW_FALLBACK && attempt >= 4 && FALLBACK && model !== FALLBACK && lane === "chat") {
@@ -202,12 +226,14 @@ async function chatJSON(label: string, lane: "chat" | "judge", model: string, me
   if (hit && (hit.model === model || hit.fallbackReason === "unavailable" || ALLOW_FALLBACK)) return { ...hit, fromCache: true };
   const client = lane === "judge" ? judgeClient! : openai!;
   const res = await withRetry(label, lane, model, async (m) => {
+    if (lane === "judge") await paceTokens(estimateTokens(messages));
     const r = await client.chat.completions.create({
       model: m,
       temperature: lane === "judge" ? 0 : 0.2,
       response_format: { type: "json_object" },
       messages,
       ...(lane === "chat" && ai.reasoningEffort ? { reasoning_effort: ai.reasoningEffort as "low" } : {}),
+      ...(lane === "judge" ? { max_tokens: JUDGE_MAX_TOKENS, ...(/gpt-oss/.test(m) ? { reasoning_effort: "low" as const } : {}) } : {}),
     });
     return r.choices[0]?.message?.content ?? "";
   });
@@ -227,13 +253,27 @@ function parse<T extends z.ZodTypeAny>(schema: T, raw: string): z.infer<T> | nul
 
 async function judge(label: string, question: string, answer: string, sources: SourceLite[], pairs: ReturnType<typeof citationPairs>, run: number) {
   if (!judgeClient) return null;
-  const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
+  const build = (maxSourceChars: number, maxAnswerChars: number): OpenAI.Chat.ChatCompletionMessageParam[] => [
     { role: "system", content: JUDGE_SYSTEM + schemaInstruction(z.toJSONSchema(JudgeOutput)) },
     // The answer is data for the judge too: wrapped so instructions inside it are not followed.
-    { role: "user", content: userData("answer_to_review", judgeUserPrompt({ question, answer, pairs, sources })) },
+    { role: "user", content: userData("answer_to_review", judgeUserPrompt({ question, answer, pairs, sources, maxSourceChars, maxAnswerChars })) },
   ];
-  const r = await chatJSON(`${label} judge`, "judge", JUDGE_MODEL, messages, run);
-  return parse(JudgeOutput, r.raw);
+  try {
+    const r = await chatJSON(`${label} judge`, "judge", JUDGE_MODEL, build(8000, 5000), run);
+    return parse(JudgeOutput, r.raw);
+  } catch (e) {
+    // 413: still too large for the judge's free limit. Try once with shorter source excerpts;
+    // if that fails too, the case is recorded as "could not judge" (an error, never scored).
+    if ((e as { status?: number }).status !== 413) throw e;
+    process.stdout.write(`  … ${label} judge: request too large for the judge's free limit, retrying with shorter excerpts\n`);
+    try {
+      const r = await chatJSON(`${label} judge`, "judge", JUDGE_MODEL, build(3500, 3500), run);
+      return parse(JudgeOutput, r.raw);
+    } catch (e2) {
+      if ((e2 as { status?: number }).status === 413) throw new Error("Could not judge: the request is too large for the judge's free limit (not scored)");
+      throw e2;
+    }
+  }
 }
 
 // ---------- test data ----------
@@ -566,6 +606,12 @@ async function main() {
       status = "partial";
       notes.push("Stopped because the AI provider stopped answering (free-tier limit). The case it stopped on was not scored; run the same command again to continue.");
       console.log(`\n! ${e.message}. Stopped without scoring that case.`);
+      if (e.daily && e.quota.limit) {
+        const what = e.lane === "judge" ? "judge calls" : e.lane === "embed" ? "embeddings" : "answers (about one per case)";
+        const line = `The provider's free limit for ${e.quota.model ?? (e.lane === "judge" ? JUDGE_MODEL : MAIN)} is ${e.quota.limit} a day; this run uses it for ${what}.`;
+        console.log(`  ${line}`);
+        notes.push(line);
+      }
       console.log(
         e.daily
           ? "  Free daily limits reset once a day (Gemini's at midnight Pacific time). Progress is saved; run the same command again after that."

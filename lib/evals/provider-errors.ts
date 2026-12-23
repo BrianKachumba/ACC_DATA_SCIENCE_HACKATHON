@@ -16,3 +16,22 @@ export function isDailyQuota(e: unknown): boolean {
   }
   return /per ?day|daily/i.test(`${String(err.message ?? "")} ${body}`);
 }
+
+/**
+ * The daily limit a provider names in its 429, when it does: Gemini says
+ * "Quota exceeded for metric: ..., limit: 20, model: gemini-...", Groq says
+ * "on requests per day (RPD): Limit 100". Returns null when no number is given.
+ */
+export function quotaDetails(e: unknown): { limit: number | null; model: string | null } {
+  const err = (e ?? {}) as { message?: unknown; error?: unknown };
+  let body = "";
+  try {
+    body = JSON.stringify(err.error ?? "");
+  } catch {
+    body = "";
+  }
+  const text = `${String(err.message ?? "")} ${body}`;
+  const limit = text.match(/limit:?\s*(\d+)/i) ?? text.match(/"quotaValue"\s*:\s*"?(\d+)/);
+  const model = text.match(/model:\s*([\w./-]+)/i) ?? text.match(/"model"\s*:\s*"([\w./-]+)"/);
+  return { limit: limit ? Number(limit[1]) : null, model: model ? model[1].replace(/[.,]$/, "") : null };
+}

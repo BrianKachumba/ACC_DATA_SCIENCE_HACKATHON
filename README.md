@@ -147,7 +147,7 @@ Deployment: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 | Command | What it proves |
 |---|---|
-| `npm test` | 226 unit tests: Process-check rules, status workflow (and that the database enforces the same one), AI output schemas, accusation and distress patterns, redaction, intake quote checking, duplicate and LSK rules, evaluation statistics and checkers, knowledge-base integrity, seed data, translations |
+| `npm test` | 231 unit tests: Process-check rules, status workflow (and that the database enforces the same one), AI output schemas, accusation and distress patterns, redaction, intake quote checking, duplicate and LSK rules, evaluation statistics and checkers, knowledge-base integrity, seed data, translations |
 | `sudo bash supabase/tests/run-local.sh` | 25 database access tests on a local Postgres: users cannot see each other's cases; staff see only filed complaints and shared entries; staff cannot rewrite a complaint, skip the workflow or widen what they can see; complainants cannot set due dates or assignments; officer intake rules; nobody can promote themselves |
 | `npm run evals:offline` | The evaluation checks that need no API key (distress screen, checker tests on planted answers) |
 | `npm run evals` | The full AI evaluation on free-tier keys (paced, cached, resumable); refreshes `/evals` |
