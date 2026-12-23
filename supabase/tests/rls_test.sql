@@ -371,3 +371,31 @@ do $$ begin
   raise notice 'PASS 28: the pause fields are set by the database only';
 end $$;
 reset role;
+
+-- 29. Advocate reply links and responses: staff read them, nobody signed in writes them.
+reset role;
+set request.jwt.claim.sub = '';
+insert into advocate_reply_links (id, complaint_id, token_hash, respond_by, expires_at)
+values ('77777777-0000-0000-0000-000000000007', '66666666-0000-0000-0000-000000000006', 'hash-of-a-test-token', current_date + 14, now() + interval '21 days');
+insert into advocate_responses (complaint_id, link_id, responder_name, response_text)
+values ('66666666-0000-0000-0000-000000000006', '77777777-0000-0000-0000-000000000007', 'Test Advocate', 'My response.');
+set role authenticated;
+set request.jwt.claim.sub = 'cccccccc-0000-0000-0000-000000000003';
+do $$ begin
+  if (select count(*) from advocate_reply_links) <> 1 or (select count(*) from advocate_responses) <> 1 then raise exception 'FAIL: staff cannot read reply links or responses'; end if;
+  begin
+    insert into advocate_responses (complaint_id, link_id, responder_name, response_text)
+    values ('66666666-0000-0000-0000-000000000006', '77777777-0000-0000-0000-000000000007', 'Officer', 'Forged');
+    raise exception 'FAIL: staff wrote a response';
+  exception when insufficient_privilege then null;
+  end;
+  update advocate_reply_links set revoked_at = now();
+  if (select count(*) from advocate_reply_links where revoked_at is not null) <> 0 then raise exception 'FAIL: staff changed a link directly'; end if;
+  raise notice 'PASS 29: staff read reply links and responses but cannot write them directly';
+end $$;
+set request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000001';
+do $$ begin
+  if (select count(*) from advocate_reply_links) <> 0 or (select count(*) from advocate_responses) <> 0 then raise exception 'FAIL: complainant reads reply links or responses'; end if;
+  raise notice 'PASS 30: complainants cannot read reply links or responses';
+end $$;
+reset role;

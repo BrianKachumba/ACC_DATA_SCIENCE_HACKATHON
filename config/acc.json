@@ -2,6 +2,11 @@
   "_note": "CONFIRM EVERY VALUE WITH THE ADVOCATES COMPLAINTS COMMISSION BEFORE LAUNCH. These are placeholders, not the official ACC timelines or categories.",
   "complaintDueDays": 30,
   "pauseClockWhileInfoRequested": true,
+  "advocateReply": {
+    "_note": "Days the advocate has to respond (counted from the day the link is made), and how long the link keeps working.",
+    "respondWithinDays": 14,
+    "linkValidDays": 30
+  },
   "noUpdateDaysThreshold": 30,
   "supervisorWarnings": {
     "_note": "A warning when at least minComplaints complaints received within windowDays name the same advocate (LSK number). Complaints received, not findings.",

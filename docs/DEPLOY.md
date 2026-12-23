@@ -11,9 +11,10 @@ Run any migration you have not run yet, in order (each is safe to run once):
   database, officer intake, duplicate check, retrieval comparison for the evals)
 - `supabase/migrations/0007_pause_clock.sql` (the 30-day clock pauses while the ACC waits for information from
   the complainant). Run it **before** deploying code that includes it: the queue page reads its new column.
+- `supabase/migrations/0008_advocate_reply.sql` (the advocate's right of reply: reply links and responses).
 
 Before you run 0006 or later on the live project, run the local access tests (`sudo bash supabase/tests/run-local.sh`,
-28 tests) or check that the GitHub Actions *database-access-rules* job is green.
+30 tests) or check that the GitHub Actions *database-access-rules* job is green.
 
 ## 2. Import the repo
 1. Go to **vercel.com** → sign in with GitHub (the BrianKachumba account).
