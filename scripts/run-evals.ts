@@ -570,6 +570,7 @@ function triageRows(ai: TriageAi[]): TriageRow[] {
       gold: c.gold.category,
       also_ok: c.gold.also_ok,
       gold_checked: !!triageGold[c.id],
+      ...(c.citation ? { citation: c.citation, url: c.url } : {}),
       ai: a?.ai ?? null,
       ...(a?.error ? { ai_error: a.error } : {}),
       ...(a?.model ? { ai_model: a.model } : {}),

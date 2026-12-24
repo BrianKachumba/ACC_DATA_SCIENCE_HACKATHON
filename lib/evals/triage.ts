@@ -19,8 +19,9 @@ export type TriageCase = {
   source: string;
   text: string;
   gold: { category: string; also_ok: string[] };
-  /** For kenyalaw cases: the decision the facts come from. */
+  /** For real cases: the decision or news report the facts come from, and where to read it. */
   citation?: string;
+  url?: string;
 };
 
 /** One case in the report. ai is null when the AI has not been run on it yet or failed. */
@@ -38,6 +39,8 @@ export type TriageRow = {
   ai_model?: string;
   nb: string;
   majority: string;
+  citation?: string;
+  url?: string;
 };
 
 // ---------- text ----------
@@ -215,6 +218,31 @@ export function topConfusions(m: MethodMetrics, k = 3) {
     .flatMap(([g, row]) => Object.entries(row).filter(([p, n]) => p !== g && n > 0).map(([p, n]) => ({ gold: g, predicted: p, n })))
     .sort((a, b) => b.n - a.n)
     .slice(0, k);
+}
+
+/** The share of each category in a real mix of complaints, from counts per category. */
+export function mixShares(counts: { category: string; count: number }[]): Record<string, number> {
+  const total = counts.reduce((a, c) => a + c.count, 0);
+  const out: Record<string, number> = {};
+  for (const c of counts) out[c.category] = (out[c.category] ?? 0) + (total ? c.count / total : 0);
+  return out;
+}
+
+/**
+ * Accuracy the method would get on complaints that arrive in the given mix: each category's
+ * recall weighted by its share. Categories with no test cases are left out and the rest
+ * re-weighted; covered says how much of the mix the test set could measure.
+ */
+export function mixWeightedAccuracy(m: MethodMetrics, shares: Record<string, number>): { accuracy: number | null; covered: number } {
+  let covered = 0;
+  let sum = 0;
+  for (const c of m.per_class) {
+    const w = shares[c.label] ?? 0;
+    if (!w || c.recall == null) continue;
+    covered += w;
+    sum += w * c.recall;
+  }
+  return { accuracy: covered ? sum / covered : null, covered };
 }
 
 /** For the label sheet: "3", "fees or overcharging" and "Fees or overcharging" all mean the same category. */

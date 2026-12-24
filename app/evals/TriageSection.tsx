@@ -1,6 +1,7 @@
 // Complaint category test on /evals: the AI against two non-AI baselines, with a confusion matrix.
 import { COMPLAINT_CATEGORIES } from "@/lib/config/acc";
-import { aiVsBaseline, methodMetrics, topConfusions, type Method, type MethodMetrics, type TriageRow } from "@/lib/evals/triage";
+import mixRaw from "@/config/acc-complaint-mix.json";
+import { aiVsBaseline, methodMetrics, mixShares, mixWeightedAccuracy, topConfusions, type Method, type MethodMetrics, type TriageRow } from "@/lib/evals/triage";
 import type { Rate } from "@/lib/evals/stats";
 import { Card } from "@/components/ui";
 
@@ -16,6 +17,7 @@ const SHORT: Record<string, string> = {
   Other: "Other",
 };
 const short = (c: string) => SHORT[c] ?? c;
+const SHARES = mixShares(mixRaw.acc_labels);
 
 function Acc({ r }: { r: Rate }) {
   if (!r.n) return <span className="text-muted">–</span>;
@@ -32,6 +34,7 @@ function MethodRow({ name, m }: { name: string; m: MethodMetrics }) {
       <td className="py-1.5 pr-3">{name}</td>
       <td className="py-1.5 pr-3">{m.n ? <Acc r={m.accuracy} /> : <span className="text-muted">Not run yet</span>}</td>
       <td className="py-1.5 pr-3 tabular-nums">{m.n ? pct(m.macro_f1) : "–"}</td>
+      <td className="py-1.5 pr-3 tabular-nums">{m.n ? pct(mixWeightedAccuracy(m, SHARES).accuracy) : "–"}</td>
       <td className="py-1.5 pr-3 tabular-nums">{m.n ? pct(m.by_lang.en.rate) : "–"}</td>
       <td className="py-1.5 pr-3 tabular-nums">{m.n ? pct(m.by_lang.sw.rate) : "–"}</td>
       <td className="py-1.5 tabular-nums">{m.n ? pct(m.by_lang.sheng.rate) : "–"}</td>
@@ -83,9 +86,10 @@ export default function TriageSection({ rows, model, agreement }: { rows: Triage
   const labels = [...COMPLAINT_CATEGORIES];
   const groups = [
     { key: "written", title: "Written test complaints, held back", rows: rows.filter((r) => r.source === "synthetic" && r.split === "holdout") },
-    { key: "real", title: "Facts from published tribunal decisions", rows: rows.filter((r) => r.source === "kenyalaw") },
+    { key: "real", title: "Real complaints, from published court decisions and news reports", rows: rows.filter((r) => r.source !== "synthetic") },
   ].filter((g) => g.rows.length);
   const main = groups[0];
+  const real = groups.find((g) => g.key === "real");
   const m = (method: Method, rs = main.rows) => methodMetrics(rs, method, labels);
   const ai = m("ai");
   const vs = aiVsBaseline(main.rows);
@@ -116,6 +120,7 @@ export default function TriageSection({ rows, model, agreement }: { rows: Triage
                   <th className="py-1 pr-3">Method</th>
                   <th className="py-1 pr-3">Right category (95% interval)</th>
                   <th className="py-1 pr-3">Macro F1</th>
+                  <th className="py-1 pr-3">At the ACC&apos;s mix</th>
                   <th className="py-1 pr-3">English</th>
                   <th className="py-1 pr-3">Kiswahili</th>
                   <th className="py-1">Sheng</th>
@@ -131,6 +136,23 @@ export default function TriageSection({ rows, model, agreement }: { rows: Triage
         ))}
 
         <div className="mt-3 space-y-1 text-sm">
+          <p className="text-xs text-muted">
+            &ldquo;At the ACC&apos;s mix&rdquo; weights each category by its share of the {mixRaw.acc_labels.reduce((a, c) => a + c.count, 0)} complaints the ACC classified from{" "}
+            {mixRaw.period} ({mixRaw.source}): {pct(SHARES["Handling of client money"])} were about client money. So always answering &ldquo;client money&rdquo; would be right{" "}
+            {pct(SHARES["Handling of client money"])} of the time on real intake, which is why macro F1 and the rare categories matter more than the headline rate. The mapping from the
+            ACC&apos;s labels to these categories is ours.
+          </p>
+          {real && (
+            <p>
+              The word-count classifier gets {pct(m("nb").accuracy.rate)} of the written complaints right but {pct(m("nb", real.rows).accuracy.rate)} of the real ones: the words it
+              learns from test complaints do not carry over well to how real complaints are told.
+              {m("ai", real.rows).n > 0 && ` The AI gets ${pct(m("ai").accuracy.rate)} and ${pct(m("ai", real.rows).accuracy.rate)}.`}
+            </p>
+          )}
+          <p className="text-xs text-muted">
+            The real complaints are retold in the first person, without names, from the facts each source reports; all are in English, because published decisions are.
+            {" "}They are scored but never used to train the word-count classifier.
+          </p>
           <p className="text-xs text-muted">
             Language split of the held-back complaints: {langs.en} English, {langs.sw} Kiswahili, {langs.sheng} Sheng or mixed. Macro F1 weighs every category equally, so a method
             cannot score well by always picking the common ones.
@@ -157,6 +179,28 @@ export default function TriageSection({ rows, model, agreement }: { rows: Triage
               : "The categories were written with the test set and have not yet been checked by a person on the team (npm run evals:triage-labels)."}
           </p>
         </div>
+
+        {groups.some((g) => g.key === "real") && (
+          <details className="mt-3 text-xs">
+            <summary className="cursor-pointer text-muted">Where the real complaints come from</summary>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5">
+              {rows
+                .filter((r) => r.source !== "synthetic" && r.citation)
+                .map((r) => (
+                  <li key={r.id}>
+                    {r.url ? (
+                      <a href={r.url} className="text-brand underline" rel="noopener noreferrer" target="_blank">
+                        {r.citation}
+                      </a>
+                    ) : (
+                      r.citation
+                    )}{" "}
+                    <span className="text-muted">({short(r.gold)})</span>
+                  </li>
+                ))}
+            </ul>
+          </details>
+        )}
 
         <Confusion m={shown} labels={labels} who={ai.n ? "AI triage, held-back complaints" : "Word-count classifier, held-back complaints"} />
       </Card>

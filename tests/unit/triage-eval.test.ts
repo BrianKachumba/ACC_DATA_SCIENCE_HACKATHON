@@ -5,6 +5,8 @@ import {
   baselinePredictions,
   majorityLabel,
   mcnemar,
+  mixShares,
+  mixWeightedAccuracy,
   methodMetrics,
   predictNaiveBayes,
   readCategory,
@@ -32,6 +34,15 @@ const row = (id: string, gold: string, ai: string | null, nb: string, lang: Tria
 
 describe("triage test set", () => {
   const cases = JSON.parse(readFileSync("tests/ai-evals/triage.json", "utf8")) as TriageCase[];
+  it("real complaints name their source, are held back and never train the baseline", () => {
+    const real = cases.filter((c) => c.source !== "synthetic");
+    expect(real.length).toBeGreaterThanOrEqual(15);
+    for (const c of real) {
+      expect(c.split).toBe("holdout");
+      expect(c.citation).toBeTruthy();
+      expect(c.url).toMatch(/^https:\/\//);
+    }
+  });
   it("uses only the ACC's own categories, with unique ids", () => {
     expect(new Set(cases.map((c) => c.id)).size).toBe(cases.length);
     for (const c of cases) {
@@ -42,7 +53,7 @@ describe("triage test set", () => {
   });
   it("has every category and language in both splits", () => {
     for (const s of ["dev", "holdout"]) {
-      const xs = cases.filter((c) => c.split === s);
+      const xs = cases.filter((c) => c.split === s && c.source === "synthetic");
       expect(new Set(xs.map((c) => c.gold.category)).size).toBe(LABELS.length);
       expect(new Set(xs.map((c) => c.lang))).toEqual(new Set(["en", "sw", "sheng"]));
     }
@@ -130,5 +141,24 @@ describe("metrics", () => {
     expect(readCategory(" other ", LABELS)).toBe("Other");
     expect(readCategory("9", LABELS)).toBeNull();
     expect(readCategory("", LABELS)).toBeNull();
+  });
+  it("weights recall by the ACC's real mix", () => {
+    const shares = mixShares([
+      { category: "A", count: 3 },
+      { category: "B", count: 1 },
+      { category: "A", count: 0 },
+    ]);
+    expect(shares).toEqual({ A: 0.75, B: 0.25 });
+    // A always right, B always wrong: 75% at this mix.
+    const m = methodMetrics([row("1", "A", "A", "A"), row("2", "B", "A", "A")], "ai", ["A", "B"]);
+    expect(mixWeightedAccuracy(m, shares)).toEqual({ accuracy: 0.75, covered: 1 });
+    // A category with no test cases is left out of the weighting.
+    const onlyA = methodMetrics([row("1", "A", "A", "A")], "ai", ["A", "B"]);
+    expect(mixWeightedAccuracy(onlyA, shares)).toEqual({ accuracy: 1, covered: 0.75 });
+  });
+  it("the ACC mix file maps every label to a HakiLens category", () => {
+    const mix = JSON.parse(readFileSync("config/acc-complaint-mix.json", "utf8")) as { acc_labels: { category: string; count: number }[] };
+    for (const l of mix.acc_labels) expect(LABELS).toContain(l.category);
+    expect(mix.acc_labels.reduce((a, l) => a + l.count, 0)).toBe(147);
   });
 });

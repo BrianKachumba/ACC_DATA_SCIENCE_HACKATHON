@@ -1,0 +1,15 @@
+{
+  "_note": "Complaints the Advocates Complaints Commission classified between 1 July and 30 September 2026, as reported by The Kenya Times on 8 November 2026 (Daisy Moraa). The mapping from the ACC's own labels to HakiLens's categories is ours, not the ACC's. Replace with the ACC's official figures when available.",
+  "period": "1 July to 30 September 2026",
+  "source": "The Kenya Times, 8 November 2026",
+  "source_url": "https://thekenyatimes.com/law/kenyan-lawyers-complaint/",
+  "acc_labels": [
+    { "label": "Withholding funds", "count": 76, "category": "Handling of client money" },
+    { "label": "Failure to account for clients' money", "count": 32, "category": "Handling of client money" },
+    { "label": "Failure to render professional services", "count": 21, "category": "Delay or failure to act" },
+    { "label": "Failure to inform clients", "count": 7, "category": "Failure to communicate" },
+    { "label": "Failure to act with integrity", "count": 5, "category": "Professional misconduct or negligence" },
+    { "label": "Overcharging", "count": 4, "category": "Fees or overcharging" },
+    { "label": "Withholding clients' documents", "count": 2, "category": "Failure to release client file or documents" }
+  ]
+}
