@@ -5,6 +5,7 @@ import { z } from "zod";
 import { ApiError, handleError, parseBody, requireApiRole, writeAudit } from "@/lib/api";
 import { createAdminClient } from "@/lib/db/admin";
 import { hashReplyToken, newReplyToken, replyDates } from "@/lib/reply/token";
+import { publicBaseUrl } from "@/lib/site-url";
 import type { ComplaintPack } from "@/lib/ai/schemas";
 
 const OPEN = new Set(["submitted", "under_review", "info_requested"]);
@@ -40,7 +41,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       .single();
     if (error) throw error;
     await writeAudit(req, user.id, "advocate_link_created", "complaint", c.id);
-    const base = (process.env.NEXT_PUBLIC_SITE_URL || new URL(req.url).origin).replace(/\/$/, "");
+    const base = publicBaseUrl(new URL(req.url).origin);
     return NextResponse.json({ linkId: (link as { id: string }).id, token, url: `${base}/reply/${token}`, respondBy, expiresAt });
   } catch (e) {
     return handleError(e);
