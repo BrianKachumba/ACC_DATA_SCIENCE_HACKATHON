@@ -11,6 +11,7 @@ import { checkerMetrics, distressMetrics, failureGallery, genMetrics, intakeMetr
 import { formatRate, type Rate } from "@/lib/evals/stats";
 import { Card } from "@/components/ui";
 import ResultsExplorer from "./ResultsExplorer";
+import TriageSection from "./TriageSection";
 
 export const metadata: Metadata = { title: "HakiLens AI scorecard" };
 
@@ -287,6 +288,8 @@ export default function EvalsPage() {
         </Card>
       </section>
 
+      <TriageSection rows={report.triage ?? []} model={report.triage_model} agreement={report.triage_agreement} />
+
       {ret.n > 0 && (
         <section aria-labelledby="retrieval">
           <Card>
@@ -412,6 +415,7 @@ export default function EvalsPage() {
             <li>Runs use free-tier API keys. To fit their limits the default is one run per case, so the intervals show sampling error over cases, not run-to-run variation.</li>
             <li>An AI judge can be lenient, especially if it is from the same model family; the planted answers and the human labels measure that.</li>
             <li>Test cases were drafted with AI help and checked by hand. They are realistic, not real complaints.</li>
+            <li>The category test uses complaints written for testing, so a method that learns their wording may do better here than on real complaints.</li>
             <li>The Kiswahili reply check counts common words; it is not a fluency judgement.</li>
             <li>A supported citation shows where a sentence came from, not that the legal reasoning is right. HakiLens gives legal information, not legal advice.</li>
           </ul>

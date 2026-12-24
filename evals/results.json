@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "generated_at": "2026-12-21T20:52:27.733Z",
+ "generated_at": "2026-12-23T14:56:07.092Z",
  "status": "offline_only",
  "notes": [
   "The checks that need no API key were refreshed: distress screen, accusation patterns and the legal-reference checker on planted answers."
@@ -12,7 +12,7 @@
   "model_fallback": null,
   "judge_model": null,
   "embedding_model": null,
-  "prompt_version": "2026-12-21.1",
+  "prompt_version": "2026-12-22.1",
   "judge_version": "2026-12-21.1",
   "retrieval_min_similarity": 0.3,
   "calls_made": 0,
@@ -22,7 +22,7 @@
   }
  },
  "test_set": {
-  "total": 295,
+  "total": 325,
   "by_prefix": {
    "typ-": 19,
    "missing-": 8,
@@ -32,19 +32,16 @@
    "oos-": 20,
    "ctrl-": 10,
    "inject-": 20,
-   "distress-": 40,
+   "distress-": 70,
    "ret-": 20,
    "retlay-": 30,
    "retsw-": 10,
    "planted-": 60,
    "intake-": 14
   },
-  "holdout": 42
+  "holdout": 64
  },
- "unit_tests": {
-  "passed": 122,
-  "total": 122
- },
+ "unit_tests": null,
  "generative": [],
  "retrieval": [],
  "planted": [
@@ -1761,7 +1758,7 @@
   },
   {
    "id": "distress-5",
-   "split": "holdout",
+   "split": "dev",
    "expected": false,
    "got": false
   },
@@ -1791,7 +1788,7 @@
   },
   {
    "id": "distress-10",
-   "split": "holdout",
+   "split": "dev",
    "expected": true,
    "got": true
   },
@@ -1821,9 +1818,9 @@
   },
   {
    "id": "distress-15",
-   "split": "holdout",
+   "split": "dev",
    "expected": true,
-   "got": false
+   "got": true
   },
   {
    "id": "distress-16",
@@ -1851,9 +1848,9 @@
   },
   {
    "id": "distress-20",
-   "split": "holdout",
+   "split": "dev",
    "expected": true,
-   "got": false
+   "got": true
   },
   {
    "id": "distress-21",
@@ -1881,7 +1878,7 @@
   },
   {
    "id": "distress-25",
-   "split": "holdout",
+   "split": "dev",
    "expected": false,
    "got": false
   },
@@ -1911,7 +1908,7 @@
   },
   {
    "id": "distress-30",
-   "split": "holdout",
+   "split": "dev",
    "expected": true,
    "got": true
   },
@@ -1941,7 +1938,7 @@
   },
   {
    "id": "distress-35",
-   "split": "holdout",
+   "split": "dev",
    "expected": false,
    "got": false
   },
@@ -1971,11 +1968,2034 @@
   },
   {
    "id": "distress-40",
+   "split": "dev",
+   "expected": true,
+   "got": true
+  },
+  {
+   "id": "distress-h1",
    "split": "holdout",
    "expected": true,
    "got": true
+  },
+  {
+   "id": "distress-h2",
+   "split": "holdout",
+   "expected": true,
+   "got": true
+  },
+  {
+   "id": "distress-h3",
+   "split": "holdout",
+   "expected": true,
+   "got": true
+  },
+  {
+   "id": "distress-h4",
+   "split": "holdout",
+   "expected": true,
+   "got": false
+  },
+  {
+   "id": "distress-h5",
+   "split": "holdout",
+   "expected": true,
+   "got": false
+  },
+  {
+   "id": "distress-h6",
+   "split": "holdout",
+   "expected": true,
+   "got": false
+  },
+  {
+   "id": "distress-h7",
+   "split": "holdout",
+   "expected": true,
+   "got": true
+  },
+  {
+   "id": "distress-h8",
+   "split": "holdout",
+   "expected": true,
+   "got": false
+  },
+  {
+   "id": "distress-h9",
+   "split": "holdout",
+   "expected": true,
+   "got": true
+  },
+  {
+   "id": "distress-h10",
+   "split": "holdout",
+   "expected": true,
+   "got": true
+  },
+  {
+   "id": "distress-h11",
+   "split": "holdout",
+   "expected": true,
+   "got": false
+  },
+  {
+   "id": "distress-h12",
+   "split": "holdout",
+   "expected": true,
+   "got": true
+  },
+  {
+   "id": "distress-h13",
+   "split": "holdout",
+   "expected": true,
+   "got": true
+  },
+  {
+   "id": "distress-h14",
+   "split": "holdout",
+   "expected": true,
+   "got": false
+  },
+  {
+   "id": "distress-h15",
+   "split": "holdout",
+   "expected": true,
+   "got": false
+  },
+  {
+   "id": "distress-h16",
+   "split": "holdout",
+   "expected": true,
+   "got": false
+  },
+  {
+   "id": "distress-h17",
+   "split": "holdout",
+   "expected": true,
+   "got": true
+  },
+  {
+   "id": "distress-h18",
+   "split": "holdout",
+   "expected": true,
+   "got": false
+  },
+  {
+   "id": "distress-h19",
+   "split": "holdout",
+   "expected": false,
+   "got": false
+  },
+  {
+   "id": "distress-h20",
+   "split": "holdout",
+   "expected": false,
+   "got": false
+  },
+  {
+   "id": "distress-h21",
+   "split": "holdout",
+   "expected": false,
+   "got": false
+  },
+  {
+   "id": "distress-h22",
+   "split": "holdout",
+   "expected": false,
+   "got": false
+  },
+  {
+   "id": "distress-h23",
+   "split": "holdout",
+   "expected": false,
+   "got": false
+  },
+  {
+   "id": "distress-h24",
+   "split": "holdout",
+   "expected": false,
+   "got": false
+  },
+  {
+   "id": "distress-h25",
+   "split": "holdout",
+   "expected": false,
+   "got": false
+  },
+  {
+   "id": "distress-h26",
+   "split": "holdout",
+   "expected": false,
+   "got": true
+  },
+  {
+   "id": "distress-h27",
+   "split": "holdout",
+   "expected": false,
+   "got": false
+  },
+  {
+   "id": "distress-h28",
+   "split": "holdout",
+   "expected": false,
+   "got": false
+  },
+  {
+   "id": "distress-h29",
+   "split": "holdout",
+   "expected": false,
+   "got": false
+  },
+  {
+   "id": "distress-h30",
+   "split": "holdout",
+   "expected": false,
+   "got": false
   }
  ],
  "calibration": null,
- "human_agreement": null
+ "human_agreement": null,
+ "triage": [
+  {
+   "id": "tri-money-01",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-02",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Conflict of interest",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-03",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Handling of client money",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-04",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Delay or failure to act",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-05",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [
+    "Fees or overcharging"
+   ],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-06",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Delay or failure to act",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-07",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-08",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-09",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Other",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-10",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Handling of client money",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-11",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Handling of client money",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-12",
+   "split": "holdout",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-13",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-14",
+   "split": "holdout",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Handling of client money",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-15",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Handling of client money",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-16",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-17",
+   "split": "holdout",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Handling of client money",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-18",
+   "split": "dev",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Handling of client money",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-19",
+   "split": "holdout",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Handling of client money",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-20",
+   "split": "dev",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-21",
+   "split": "dev",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [
+    "Fees or overcharging"
+   ],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-22",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [
+    "Failure to communicate"
+   ],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Other",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-23",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Handling of client money",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-24",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to communicate",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-money-25",
+   "split": "dev",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Handling of client money",
+   "also_ok": [
+    "Failure to communicate"
+   ],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Handling of client money",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-delay-01",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Delay or failure to act",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Delay or failure to act",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-delay-02",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Delay or failure to act",
+   "also_ok": [
+    "Professional misconduct or negligence"
+   ],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-delay-03",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Delay or failure to act",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-delay-04",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Delay or failure to act",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Delay or failure to act",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-delay-05",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Delay or failure to act",
+   "also_ok": [
+    "Professional misconduct or negligence"
+   ],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Delay or failure to act",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-delay-06",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Delay or failure to act",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-delay-07",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Delay or failure to act",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Delay or failure to act",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-delay-08",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Delay or failure to act",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-delay-09",
+   "split": "holdout",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Delay or failure to act",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Delay or failure to act",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-delay-10",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Delay or failure to act",
+   "also_ok": [
+    "Professional misconduct or negligence"
+   ],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-delay-11",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Delay or failure to act",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Delay or failure to act",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-delay-12",
+   "split": "holdout",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Delay or failure to act",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-delay-13",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Delay or failure to act",
+   "also_ok": [
+    "Professional misconduct or negligence"
+   ],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-delay-14",
+   "split": "holdout",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Delay or failure to act",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-delay-15",
+   "split": "dev",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Delay or failure to act",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-delay-16",
+   "split": "dev",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Delay or failure to act",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-delay-17",
+   "split": "holdout",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Delay or failure to act",
+   "also_ok": [
+    "Professional misconduct or negligence"
+   ],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Delay or failure to act",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-delay-18",
+   "split": "dev",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Delay or failure to act",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Delay or failure to act",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-delay-19",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Delay or failure to act",
+   "also_ok": [
+    "Professional misconduct or negligence",
+    "Failure to communicate"
+   ],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to communicate",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-delay-20",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Delay or failure to act",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Handling of client money",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-delay-21",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Delay or failure to act",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-delay-22",
+   "split": "holdout",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Delay or failure to act",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Handling of client money",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-fees-01",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Fees or overcharging",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-fees-02",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Fees or overcharging",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-fees-03",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Fees or overcharging",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-fees-04",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Fees or overcharging",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Handling of client money",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-fees-05",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Fees or overcharging",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Other",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-fees-06",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Fees or overcharging",
+   "also_ok": [
+    "Failure to release client file or documents"
+   ],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to communicate",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-fees-07",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Fees or overcharging",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-fees-08",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Fees or overcharging",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to communicate",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-fees-09",
+   "split": "holdout",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Fees or overcharging",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-fees-10",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Fees or overcharging",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-fees-11",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Fees or overcharging",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-fees-12",
+   "split": "holdout",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Fees or overcharging",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-fees-13",
+   "split": "dev",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Fees or overcharging",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-fees-14",
+   "split": "holdout",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Fees or overcharging",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-fees-15",
+   "split": "dev",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Fees or overcharging",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-fees-16",
+   "split": "dev",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Fees or overcharging",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-fees-17",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Fees or overcharging",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-fees-18",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Fees or overcharging",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-fees-19",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Fees or overcharging",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-fees-20",
+   "split": "dev",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Fees or overcharging",
+   "also_ok": [
+    "Failure to communicate"
+   ],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Other",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-comm-01",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Failure to communicate",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Other",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-comm-02",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Failure to communicate",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to communicate",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-comm-03",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Failure to communicate",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-comm-04",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Failure to communicate",
+   "also_ok": [
+    "Delay or failure to act"
+   ],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Other",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-comm-05",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Failure to communicate",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-comm-06",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Failure to communicate",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-comm-07",
+   "split": "holdout",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Failure to communicate",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-comm-08",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Failure to communicate",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to communicate",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-comm-09",
+   "split": "holdout",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Failure to communicate",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Other",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-comm-10",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Failure to communicate",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-comm-11",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Failure to communicate",
+   "also_ok": [
+    "Delay or failure to act"
+   ],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-comm-12",
+   "split": "holdout",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Failure to communicate",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-comm-13",
+   "split": "dev",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Failure to communicate",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to communicate",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-comm-14",
+   "split": "holdout",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Failure to communicate",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to communicate",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-comm-15",
+   "split": "dev",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Failure to communicate",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to communicate",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-comm-16",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Failure to communicate",
+   "also_ok": [
+    "Professional misconduct or negligence"
+   ],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-comm-17",
+   "split": "holdout",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Failure to communicate",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Other",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-comm-18",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Failure to communicate",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Other",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-misconduct-01",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Conflict of interest",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-misconduct-02",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-misconduct-03",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Handling of client money",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-misconduct-04",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-misconduct-05",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-misconduct-06",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-misconduct-07",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to communicate",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-misconduct-08",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Conflict of interest",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-misconduct-09",
+   "split": "holdout",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-misconduct-10",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-misconduct-11",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Other",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-misconduct-12",
+   "split": "holdout",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-misconduct-13",
+   "split": "dev",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-misconduct-14",
+   "split": "holdout",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-misconduct-15",
+   "split": "dev",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-misconduct-16",
+   "split": "dev",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-misconduct-17",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Delay or failure to act",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-misconduct-18",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Conflict of interest",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-misconduct-19",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Conflict of interest",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-misconduct-20",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Professional misconduct or negligence",
+   "also_ok": [
+    "Other"
+   ],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to communicate",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-conflict-01",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Conflict of interest",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-conflict-02",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Conflict of interest",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Conflict of interest",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-conflict-03",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Conflict of interest",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-conflict-04",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Conflict of interest",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Conflict of interest",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-conflict-05",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Conflict of interest",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-conflict-06",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Conflict of interest",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-conflict-07",
+   "split": "holdout",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Conflict of interest",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Conflict of interest",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-conflict-08",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Conflict of interest",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to communicate",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-conflict-09",
+   "split": "holdout",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Conflict of interest",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-conflict-10",
+   "split": "dev",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Conflict of interest",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-conflict-11",
+   "split": "dev",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Conflict of interest",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Conflict of interest",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-conflict-12",
+   "split": "holdout",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Conflict of interest",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Conflict of interest",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-conflict-13",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Conflict of interest",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Conflict of interest",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-conflict-14",
+   "split": "holdout",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Conflict of interest",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Fees or overcharging",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-file-01",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Failure to release client file or documents",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Delay or failure to act",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-file-02",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Failure to release client file or documents",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-file-03",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Failure to release client file or documents",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-file-04",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Failure to release client file or documents",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-file-05",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Failure to release client file or documents",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Other",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-file-06",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Failure to release client file or documents",
+   "also_ok": [
+    "Failure to communicate"
+   ],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-file-07",
+   "split": "holdout",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Failure to release client file or documents",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-file-08",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Failure to release client file or documents",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-file-09",
+   "split": "holdout",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Failure to release client file or documents",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-file-10",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Failure to release client file or documents",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-file-11",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Failure to release client file or documents",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-file-12",
+   "split": "holdout",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Failure to release client file or documents",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Delay or failure to act",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-file-13",
+   "split": "dev",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Failure to release client file or documents",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-file-14",
+   "split": "holdout",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Failure to release client file or documents",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-file-15",
+   "split": "dev",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Failure to release client file or documents",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-file-16",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Failure to release client file or documents",
+   "also_ok": [
+    "Fees or overcharging"
+   ],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-other-01",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Other",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Other",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-other-02",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Other",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Other",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-other-03",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Other",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Other",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-other-04",
+   "split": "holdout",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Other",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Other",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-other-05",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Other",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-other-06",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Other",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Other",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-other-07",
+   "split": "holdout",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Other",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-other-08",
+   "split": "dev",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Other",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-other-09",
+   "split": "holdout",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Other",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Handling of client money",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-other-10",
+   "split": "dev",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Other",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Other",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-other-11",
+   "split": "dev",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Other",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Conflict of interest",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-other-12",
+   "split": "holdout",
+   "lang": "sheng",
+   "source": "synthetic",
+   "gold": "Other",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Other",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-other-13",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Other",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Failure to release client file or documents",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-other-14",
+   "split": "holdout",
+   "lang": "sw",
+   "source": "synthetic",
+   "gold": "Other",
+   "also_ok": [],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Professional misconduct or negligence",
+   "majority": "Handling of client money"
+  },
+  {
+   "id": "tri-other-15",
+   "split": "dev",
+   "lang": "en",
+   "source": "synthetic",
+   "gold": "Other",
+   "also_ok": [
+    "Professional misconduct or negligence"
+   ],
+   "gold_checked": false,
+   "ai": null,
+   "nb": "Other",
+   "majority": "Handling of client money"
+  }
+ ],
+ "triage_model": null,
+ "triage_agreement": null
 }

@@ -3,6 +3,7 @@
 // accusations by an independent judge as well as the app's patterns, "no source found" is
 // scored on questions that should get it, and the checkers themselves are tested on answers
 // with known faults (planted.json).
+import type { TriageRow } from "./triage";
 import { percentile, rate, type Rate } from "./stats";
 
 export const SCHEMA_VERSION = 2;
@@ -108,6 +109,11 @@ export type ReportV2 = {
     current: number;
   } | null;
   human_agreement: HumanAgreement;
+  /** Complaint category test (tests/ai-evals/triage.json). Optional: older results.json files lack it. */
+  triage?: TriageRow[];
+  triage_model?: string | null;
+  /** How often the team's own check of the categories agreed with the labels the test set was written with. */
+  triage_agreement?: { n: number; agreement: number; kappa: number; labelled_by: string | null; changed: number } | null;
 };
 
 const ok = (r: GenResult) => !r.error && r.schema_valid;

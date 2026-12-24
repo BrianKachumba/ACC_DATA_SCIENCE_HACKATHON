@@ -206,6 +206,25 @@ Free limits decide how fast this goes. On a free Gemini key the main model may a
 day (AI Studio's rate-limit page shows your exact numbers), and Groq's free judge allows 100 requests a day. When a
 limit is used up the run says which one and how many it allows, and stops; run it again the next day.
 
+**Complaint category test (triage accuracy).** `tests/ai-evals/triage.json` holds 150 complaints written for
+testing (69 English, 46 Kiswahili, 35 Sheng or mixed), each with the ACC category it belongs to; 90 are for
+practice (dev) and 60 are held back. `/evals` compares the AI's category with two methods that use no AI: a
+word-count classifier (naive Bayes) trained on the 90 practice complaints, and always picking the most common
+category. It shows accuracy with 95% intervals, macro F1, the split by language, a confusion matrix, and an exact
+McNemar test of whether the AI beats the word-count classifier by more than chance. The two baselines need no
+API key and are refreshed by `npm run evals:offline`.
+
+To score the AI on the held-back complaints: `npm run evals -- --phases triage --split holdout`. That is about 60
+answers and 60 embeddings. On a free Gemini key the main model's daily limit may stop it after about 20; run the
+same command on the next days and it carries on. `EVAL_TRIAGE_MODEL=fast` scores the fast model instead, which has
+a larger free limit; the page names the model used.
+
+Before the final, have someone on the team check the categories without seeing them:
+`npm run evals:triage-labels -- export` writes `evals/labels/triage-labels.csv` (shuffled, no categories shown).
+Fill `human_category` with the category's number (1 to 8, printed by the command) or its name, and `labelled_by`
+with your name. Then `npm run evals:triage-labels -- import`: it reports agreement and Cohen's kappa, and your
+category replaces the test set's wherever the two differ. Run `npm run evals:offline` to update `/evals`.
+
 ## 6. Delete my data
 As `amina.demo@example.com`: **Settings → Delete my data**, type `DELETE` → account removed, login fails.
 Run `npm run seed` to bring her back.
