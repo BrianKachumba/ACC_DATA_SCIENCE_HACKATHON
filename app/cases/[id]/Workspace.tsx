@@ -224,7 +224,7 @@ export default function Workspace(props: {
                   <StagedProgress steps={[t("ws.checkStep1"), t("ws.checkStep2"), t("ws.checkStep3"), t("ws.checkStep4")]} every={6000} />
                 </Card>
               )}
-              {analysisError && <ErrorBox message={analysisError.msg} onRetry={() => analyse(analysisError.id)} />}
+              {analysisError && <ErrorBox message={analysisError.msg} onRetry={() => analyse(analysisError.id)} retryLabel={t("common.tryAgain")} />}
               {activeAnalysis ? (
                 <>
                   {analyses.length > 1 && (
@@ -552,7 +552,7 @@ function Chat({ caseId, initial, prefill, onPrefillUsed, onSafety }: { caseId: s
 
       <div className="border-t border-line/70 bg-card px-3 pb-3 pt-3 sm:px-6">
         <div className="mx-auto max-w-2xl space-y-2">
-          {error && <ErrorBox message={error} onRetry={() => send()} />}
+          {error && <ErrorBox message={error} onRetry={() => send()} retryLabel={t("common.tryAgain")} />}
           {notice && <p role="status" className="text-xs text-muted">{notice}</p>}
           <form
             onSubmit={(e) => { e.preventDefault(); send(); }}
@@ -737,7 +737,7 @@ function ProcessCheck({ caseId, onAsk }: { caseId: string; onAsk: (q: string) =>
         <Badge>{t("pc.badge")}</Badge>
       </div>
       <p className="mt-1 text-xs text-muted">{t("pc.desc")}</p>
-      {error && <div className="mt-3"><ErrorBox message={error} onRetry={load} /></div>}
+      {error && <div className="mt-3"><ErrorBox message={error} onRetry={load} retryLabel={t("common.tryAgain")} /></div>}
       {!gaps && !error && <div className="mt-3"><Spinner /></div>}
       {gaps && gaps.length === 0 && <p className="mt-4 text-sm">{t("pc.none")}</p>}
       {gaps && gaps.length > 0 && (

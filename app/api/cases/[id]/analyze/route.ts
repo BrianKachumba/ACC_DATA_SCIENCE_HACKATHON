@@ -2,6 +2,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ApiError, handleError, loadOwnedCase, parseBody, requireApiRole } from "@/lib/api";
+import { translate } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n-server";
 import { AiFailure, enforceRateLimit } from "@/lib/ai/client";
 import { runAdviceCheck } from "@/lib/ai/pipelines";
 import { PROMPT_VERSION } from "@/lib/ai/prompts";
@@ -27,7 +29,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     try {
       res = await runAdviceCheck(user.id, ctx, advice, m.raw_text);
     } catch (e) {
-      if (e instanceof AiFailure) throw new ApiError(502, "We could not complete the analysis right now. Please try again.");
+      if (e instanceof AiFailure) throw new ApiError(502, translate(await getLang(profile.preferred_language), "error.analyze"));
       throw e;
     }
 

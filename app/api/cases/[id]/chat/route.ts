@@ -3,6 +3,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ApiError, handleError, loadOwnedCase, parseBody, requireApiRole } from "@/lib/api";
+import { translate } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n-server";
 import { AiFailure, enforceRateLimit } from "@/lib/ai/client";
 import { runChat } from "@/lib/ai/pipelines";
 import { detectDistress } from "@/lib/ai/safety";
@@ -30,7 +32,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     try {
       res = await runChat(user.id, ctx, (history ?? []).reverse(), message);
     } catch (e) {
-      if (e instanceof AiFailure) throw new ApiError(502, "The assistant could not answer right now. Please try again.");
+      if (e instanceof AiFailure) throw new ApiError(502, translate(await getLang(profile.preferred_language), "error.chat"));
       throw e;
     }
 

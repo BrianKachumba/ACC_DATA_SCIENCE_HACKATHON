@@ -27,11 +27,15 @@
   "emergencyContacts": [
     {
       "label": "Police / emergency",
-      "number": "999 or 112"
+      "number": "999 or 112",
+      "label_sw": "Polisi / dharura",
+      "number_sw": "999 au 112"
     },
     {
       "label": "National gender-based violence helpline",
-      "number": "1195"
+      "number": "1195",
+      "label_sw": "Namba ya kitaifa ya msaada kuhusu ukatili wa kijinsia",
+      "number_sw": "1195"
     }
   ],
   "lskAdvocateSearchUrl": "https://online.lsk.or.ke/",

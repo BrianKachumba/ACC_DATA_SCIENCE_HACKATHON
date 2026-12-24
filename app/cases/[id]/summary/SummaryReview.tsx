@@ -8,6 +8,7 @@ import { Check, Pencil, Plus, Trash2 } from "lucide-react";
 import { Badge, Breadcrumbs, Button, Card, ErrorBox, PageHeader, Textarea } from "@/components/ui";
 import { StagedProgress } from "@/components/Progress";
 import { useToast } from "@/components/Toast";
+import { useT } from "@/components/LangProvider";
 import { AiLabel, Disclaimer } from "@/components/ai";
 import { api } from "@/lib/fetcher";
 import type { ConfirmedSummary, SummaryItem } from "@/lib/ai/schemas";
@@ -42,6 +43,7 @@ export default function SummaryReview({ caseId, caseTitle, initial, alreadyConfi
   const [note, setNote] = useState("");
   const [showRegen, setShowRegen] = useState(false);
   const toast = useToast();
+  const t = useT();
 
   const generate = useCallback(async (regenNote?: string) => {
     setLoading(true);
@@ -107,7 +109,7 @@ export default function SummaryReview({ caseId, caseTitle, initial, alreadyConfi
           <StagedProgress steps={["Reading your description…", "Picking out facts, people and dates…", "Marking anything that is assumed…", "Writing your summary…"]} every={4000} />
         </Card>
       )}
-      {error && <ErrorBox message={error} onRetry={() => generate()} />}
+      {error && <ErrorBox message={error} onRetry={() => generate()} retryLabel={t("common.tryAgain")} />}
 
       {draft && !loading && (
         <>
