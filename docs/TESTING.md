@@ -224,9 +224,9 @@ limit is used up the run says which one and how many it allows, and stops; run i
 
 **Complaint category test (triage accuracy).** `tests/ai-evals/triage.json` holds 150 complaints written for
 testing (69 English, 46 Kiswahili, 35 Sheng or mixed), each with the ACC category it belongs to; 90 are for
-practice (dev) and 60 are held back. `/evals` compares the AI's category with two methods that use no AI: a
-word-count classifier (naive Bayes) trained on the 90 practice complaints, and always picking the most common
-category. It shows accuracy with 95% intervals, macro F1, the split by language, a confusion matrix, and an exact
+practice (dev) and 60 are held back. `/evals` compares the AI's category with three methods that send nothing to an AI
+provider: a word-count classifier (naive Bayes) trained on the 90 practice complaints, sentence embeddings with a
+logistic regression trained on the same 90, and always picking the most common category. It shows accuracy with 95% intervals, macro F1, the split by language, a confusion matrix, and an exact
 McNemar test of whether the AI beats the word-count classifier by more than chance. The two baselines need no
 API key and are refreshed by `npm run evals:offline`.
 
@@ -236,10 +236,27 @@ classifier never trains on them. A separate table shows how each method does on 
 column weights each category by the ACC's own count of complaints for July to September 2026
 (`config/acc-complaint-mix.json`, from a news report; replace it with official figures when you have them).
 
-To score the AI on the held-back complaints: `npm run evals -- --phases triage --split holdout`. That is about 80
-answers and 80 embeddings. On a free Gemini key the main model's daily limit may stop it after about 20; run the
-same command on the next days and it carries on. `EVAL_TRIAGE_MODEL=fast` scores the fast model instead, which has
-a larger free limit; the page names the model used.
+To score the AI on the held-back complaints: `npm run evals -- --phases triage --split holdout`. Triage uses
+consensus voting (below), so that is 3 answers per complaint, about 240 answers and 80 embeddings. On a free
+Gemini key the main model's daily limit may stop it after about 20; run the same command on the next days and it
+carries on. `EVAL_TRIAGE_MODEL=fast` scores the fast model instead, which has a larger free limit; the page names
+the model used. `--votes 1` gets a first AI score at a third of the cost; a later run without it adds runs 2 and 3
+and re-uses run 1.
+
+**Consensus voting (the confidence an officer sees).** Triage asks the AI for the category 3 times
+(`TRIAGE_VOTES`, 1 switches it off) at temperature 0.7 (`TRIAGE_VOTE_TEMPERATURE`) and takes the majority. All 3
+agreeing is *high* confidence, 2 of 3 *medium*, a three-way split *low*. The officer's AI triage tab shows the level,
+how the runs voted, and how often that level was right on the test complaints. `/evals` measures exactly that:
+accuracy at each level, the majority against the first run alone, and a calibration error (0 when the share of runs
+that agreed matches how often they were right). Apply `supabase/migrations/0011_triage_votes.sql` to store the
+votes; until then triage is saved without them. Voting triples the AI calls per complaint; for a demo on a tight
+free limit, set `TRIAGE_VOTES=1` or `AI_RESPONSE_CACHE_HOURS`.
+
+**Embedding baseline.** `npm install --no-save @huggingface/transformers` once, then `npm run evals:embed`: it
+downloads multilingual-e5-small (about 120 MB, once) and turns each test complaint into 384 numbers on your own
+computer, so no complaint text goes to an AI provider. It writes `evals/triage-embeddings.json`; commit it. Then
+`npm run evals:offline` trains the logistic regression on the 90 practice complaints (regularisation chosen by
+5-fold cross-validation on them) and scores it on the held-back and real complaints. No API key needed.
 
 Before the final, have someone on the team check the categories without seeing them:
 `npm run evals:triage-labels -- export` writes `evals/labels/triage-labels.csv` (shuffled, no categories shown).

@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "generated_at": "2026-12-23T15:04:24.578Z",
+ "generated_at": "2026-12-25T20:21:36.630Z",
  "status": "offline_only",
  "notes": [
   "The checks that need no API key were refreshed: distress screen, accusation patterns and the legal-reference checker on planted answers."
@@ -2166,7 +2166,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-money-02",
@@ -2178,7 +2180,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Conflict of interest",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Conflict of interest"
   },
   {
    "id": "tri-money-03",
@@ -2190,7 +2194,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Handling of client money",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-money-04",
@@ -2202,7 +2208,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Delay or failure to act",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Delay or failure to act"
   },
   {
    "id": "tri-money-05",
@@ -2216,7 +2224,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-money-06",
@@ -2228,7 +2238,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Delay or failure to act",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-money-07",
@@ -2240,7 +2252,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Failure to release client file or documents"
   },
   {
    "id": "tri-money-08",
@@ -2252,7 +2266,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-money-09",
@@ -2264,7 +2280,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Other",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Conflict of interest"
   },
   {
    "id": "tri-money-10",
@@ -2276,7 +2294,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Handling of client money",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-money-11",
@@ -2288,7 +2308,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Handling of client money",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-money-12",
@@ -2300,7 +2322,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Fees or overcharging"
   },
   {
    "id": "tri-money-13",
@@ -2312,7 +2336,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-money-14",
@@ -2324,7 +2350,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Handling of client money",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "tri-money-15",
@@ -2336,7 +2364,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Handling of client money",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-money-16",
@@ -2348,7 +2378,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-money-17",
@@ -2360,7 +2392,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Handling of client money",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Failure to communicate"
   },
   {
    "id": "tri-money-18",
@@ -2372,7 +2406,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Handling of client money",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-money-19",
@@ -2384,7 +2420,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Handling of client money",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "tri-money-20",
@@ -2396,7 +2434,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-money-21",
@@ -2410,7 +2450,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-money-22",
@@ -2424,7 +2466,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Other",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Other"
   },
   {
    "id": "tri-money-23",
@@ -2436,7 +2480,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Handling of client money",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-money-24",
@@ -2448,7 +2494,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to communicate",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Fees or overcharging"
   },
   {
    "id": "tri-money-25",
@@ -2462,7 +2510,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Handling of client money",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-delay-01",
@@ -2474,7 +2524,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Delay or failure to act",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-delay-02",
@@ -2488,7 +2540,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Professional misconduct or negligence"
   },
   {
    "id": "tri-delay-03",
@@ -2500,7 +2554,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-delay-04",
@@ -2512,7 +2568,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Delay or failure to act",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Delay or failure to act"
   },
   {
    "id": "tri-delay-05",
@@ -2526,7 +2584,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Delay or failure to act",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-delay-06",
@@ -2538,7 +2598,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-delay-07",
@@ -2550,7 +2612,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Delay or failure to act",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Delay or failure to act"
   },
   {
    "id": "tri-delay-08",
@@ -2562,7 +2626,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-delay-09",
@@ -2574,7 +2640,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Delay or failure to act",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Delay or failure to act"
   },
   {
    "id": "tri-delay-10",
@@ -2588,7 +2656,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-delay-11",
@@ -2600,7 +2670,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Delay or failure to act",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-delay-12",
@@ -2612,7 +2684,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Failure to release client file or documents"
   },
   {
    "id": "tri-delay-13",
@@ -2626,7 +2700,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-delay-14",
@@ -2638,7 +2714,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "tri-delay-15",
@@ -2650,7 +2728,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-delay-16",
@@ -2662,7 +2742,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-delay-17",
@@ -2676,7 +2758,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Delay or failure to act",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Delay or failure to act"
   },
   {
    "id": "tri-delay-18",
@@ -2688,7 +2772,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Delay or failure to act",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-delay-19",
@@ -2703,7 +2789,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to communicate",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Failure to communicate"
   },
   {
    "id": "tri-delay-20",
@@ -2715,7 +2803,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Handling of client money",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-delay-21",
@@ -2727,7 +2817,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-delay-22",
@@ -2739,7 +2831,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Handling of client money",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "tri-fees-01",
@@ -2751,7 +2845,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-fees-02",
@@ -2763,7 +2859,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Fees or overcharging"
   },
   {
    "id": "tri-fees-03",
@@ -2775,7 +2873,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-fees-04",
@@ -2787,7 +2887,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Handling of client money",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "tri-fees-05",
@@ -2799,7 +2901,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Other",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-fees-06",
@@ -2813,7 +2917,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to communicate",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-fees-07",
@@ -2825,7 +2931,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "tri-fees-08",
@@ -2837,7 +2945,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to communicate",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-fees-09",
@@ -2849,7 +2959,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Failure to release client file or documents"
   },
   {
    "id": "tri-fees-10",
@@ -2861,7 +2973,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-fees-11",
@@ -2873,7 +2987,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-fees-12",
@@ -2885,7 +3001,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Fees or overcharging"
   },
   {
    "id": "tri-fees-13",
@@ -2897,7 +3015,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-fees-14",
@@ -2909,7 +3029,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "tri-fees-15",
@@ -2921,7 +3043,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-fees-16",
@@ -2933,7 +3057,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-fees-17",
@@ -2945,7 +3071,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Fees or overcharging"
   },
   {
    "id": "tri-fees-18",
@@ -2957,7 +3085,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-fees-19",
@@ -2969,7 +3099,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Fees or overcharging"
   },
   {
    "id": "tri-fees-20",
@@ -2983,7 +3115,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Other",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-comm-01",
@@ -2995,7 +3129,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Other",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-comm-02",
@@ -3007,7 +3143,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to communicate",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Failure to communicate"
   },
   {
    "id": "tri-comm-03",
@@ -3019,7 +3157,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-comm-04",
@@ -3033,7 +3173,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Other",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Other"
   },
   {
    "id": "tri-comm-05",
@@ -3045,7 +3187,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-comm-06",
@@ -3057,7 +3201,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-comm-07",
@@ -3069,7 +3215,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Fees or overcharging"
   },
   {
    "id": "tri-comm-08",
@@ -3081,7 +3229,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to communicate",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-comm-09",
@@ -3093,7 +3243,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Other",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "tri-comm-10",
@@ -3105,7 +3257,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-comm-11",
@@ -3119,7 +3273,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-comm-12",
@@ -3131,7 +3287,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Fees or overcharging"
   },
   {
    "id": "tri-comm-13",
@@ -3143,7 +3301,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to communicate",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-comm-14",
@@ -3155,7 +3315,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to communicate",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Fees or overcharging"
   },
   {
    "id": "tri-comm-15",
@@ -3167,7 +3329,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to communicate",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-comm-16",
@@ -3181,7 +3345,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-comm-17",
@@ -3193,7 +3359,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Other",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Other"
   },
   {
    "id": "tri-comm-18",
@@ -3205,7 +3373,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Other",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-misconduct-01",
@@ -3217,7 +3387,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Conflict of interest",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-misconduct-02",
@@ -3229,7 +3401,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Delay or failure to act"
   },
   {
    "id": "tri-misconduct-03",
@@ -3241,7 +3415,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Handling of client money",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-misconduct-04",
@@ -3253,7 +3429,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Professional misconduct or negligence"
   },
   {
    "id": "tri-misconduct-05",
@@ -3265,7 +3443,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-misconduct-06",
@@ -3277,7 +3457,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-misconduct-07",
@@ -3289,7 +3471,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to communicate",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Fees or overcharging"
   },
   {
    "id": "tri-misconduct-08",
@@ -3301,7 +3485,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Conflict of interest",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-misconduct-09",
@@ -3313,7 +3499,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Professional misconduct or negligence"
   },
   {
    "id": "tri-misconduct-10",
@@ -3325,7 +3513,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-misconduct-11",
@@ -3337,7 +3527,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Other",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-misconduct-12",
@@ -3349,7 +3541,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Conflict of interest"
   },
   {
    "id": "tri-misconduct-13",
@@ -3361,7 +3555,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-misconduct-14",
@@ -3373,7 +3569,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Professional misconduct or negligence"
   },
   {
    "id": "tri-misconduct-15",
@@ -3385,7 +3583,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-misconduct-16",
@@ -3397,7 +3597,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-misconduct-17",
@@ -3409,7 +3611,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Delay or failure to act",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Professional misconduct or negligence"
   },
   {
    "id": "tri-misconduct-18",
@@ -3421,7 +3625,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Conflict of interest",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-misconduct-19",
@@ -3433,7 +3639,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Conflict of interest",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Conflict of interest"
   },
   {
    "id": "tri-misconduct-20",
@@ -3447,7 +3655,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to communicate",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-conflict-01",
@@ -3459,7 +3669,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-conflict-02",
@@ -3471,7 +3683,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Conflict of interest",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Conflict of interest"
   },
   {
    "id": "tri-conflict-03",
@@ -3483,7 +3697,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-conflict-04",
@@ -3495,7 +3711,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Conflict of interest",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Conflict of interest"
   },
   {
    "id": "tri-conflict-05",
@@ -3507,7 +3725,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-conflict-06",
@@ -3519,7 +3739,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-conflict-07",
@@ -3531,7 +3753,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Conflict of interest",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "tri-conflict-08",
@@ -3543,7 +3767,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to communicate",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-conflict-09",
@@ -3555,7 +3781,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Failure to release client file or documents"
   },
   {
    "id": "tri-conflict-10",
@@ -3567,7 +3795,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-conflict-11",
@@ -3579,7 +3809,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Conflict of interest",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-conflict-12",
@@ -3591,7 +3823,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Conflict of interest",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Conflict of interest"
   },
   {
    "id": "tri-conflict-13",
@@ -3603,7 +3837,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Conflict of interest",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-conflict-14",
@@ -3615,7 +3851,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Professional misconduct or negligence"
   },
   {
    "id": "tri-file-01",
@@ -3627,7 +3865,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Delay or failure to act",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-file-02",
@@ -3639,7 +3879,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Failure to release client file or documents"
   },
   {
    "id": "tri-file-03",
@@ -3651,7 +3893,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-file-04",
@@ -3663,7 +3907,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Failure to release client file or documents"
   },
   {
    "id": "tri-file-05",
@@ -3675,7 +3921,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Other",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-file-06",
@@ -3689,7 +3937,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-file-07",
@@ -3701,7 +3951,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Failure to release client file or documents"
   },
   {
    "id": "tri-file-08",
@@ -3713,7 +3965,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-file-09",
@@ -3725,7 +3979,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Other"
   },
   {
    "id": "tri-file-10",
@@ -3737,7 +3993,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-file-11",
@@ -3749,7 +4007,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-file-12",
@@ -3761,7 +4021,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Delay or failure to act",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Delay or failure to act"
   },
   {
    "id": "tri-file-13",
@@ -3773,7 +4035,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-file-14",
@@ -3785,7 +4049,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "tri-file-15",
@@ -3797,7 +4063,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-file-16",
@@ -3811,7 +4079,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-other-01",
@@ -3823,7 +4093,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Other",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-other-02",
@@ -3835,7 +4107,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Other",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Other"
   },
   {
    "id": "tri-other-03",
@@ -3847,7 +4121,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Other",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-other-04",
@@ -3859,7 +4135,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Other",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "tri-other-05",
@@ -3871,7 +4149,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-other-06",
@@ -3883,7 +4163,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Other",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-other-07",
@@ -3895,7 +4177,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Failure to release client file or documents"
   },
   {
    "id": "tri-other-08",
@@ -3907,7 +4191,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-other-09",
@@ -3919,7 +4205,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Handling of client money",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "tri-other-10",
@@ -3931,7 +4219,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Other",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-other-11",
@@ -3943,7 +4233,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Conflict of interest",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-other-12",
@@ -3955,7 +4247,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Other",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Professional misconduct or negligence"
   },
   {
    "id": "tri-other-13",
@@ -3967,7 +4261,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "tri-other-14",
@@ -3979,7 +4275,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Professional misconduct or negligence",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Other"
   },
   {
    "id": "tri-other-15",
@@ -3993,7 +4291,9 @@
    "gold_checked": false,
    "ai": null,
    "nb": "Other",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": null
   },
   {
    "id": "real-01",
@@ -4009,7 +4309,9 @@
    "url": "https://new.kenyalaw.org/akn/ke/judgment/kehc/2024/11034/eng@2024-09-09",
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "real-02",
@@ -4023,7 +4325,9 @@
    "url": "https://new.kenyalaw.org/akn/ke/judgment/kehc/2025/2134/eng@2025-02-07",
    "ai": null,
    "nb": "Other",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Other"
   },
   {
    "id": "real-03",
@@ -4037,7 +4341,9 @@
    "url": "https://new.kenyalaw.org/akn/ke/judgment/keca/2004/164/eng@2004-04-02",
    "ai": null,
    "nb": "Other",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "real-04",
@@ -4051,7 +4357,9 @@
    "url": "https://new.kenyalaw.org/akn/ke/judgment/kehc/2014/8867/eng@2014-07-14",
    "ai": null,
    "nb": "Handling of client money",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "real-05",
@@ -4065,7 +4373,9 @@
    "url": "https://new.kenyalaw.org/akn/ke/judgment/keca/1999/165/eng@1999-12-17",
    "ai": null,
    "nb": "Handling of client money",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "real-06",
@@ -4082,7 +4392,9 @@
    "url": "https://new.kenyalaw.org/akn/ke/judgment/kehc/2003/623/eng@2003-06-19",
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Failure to communicate"
   },
   {
    "id": "real-07",
@@ -4098,7 +4410,9 @@
    "url": "https://new.kenyalaw.org/akn/ke/judgment/keca/2023/203/eng@2023-02-17",
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "real-08",
@@ -4112,7 +4426,9 @@
    "url": "https://new.kenyalaw.org/akn/ke/judgment/kehc/2024/7816/eng@2024-06-28",
    "ai": null,
    "nb": "Conflict of interest",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Conflict of interest"
   },
   {
    "id": "real-09",
@@ -4128,7 +4444,9 @@
    "url": "https://www.standardmedia.co.ke/crime-and-justice/article/2001561337/lawyer-accused-of-inflating-fees-from-sh50k-to-sh3m-demanding-land",
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "real-10",
@@ -4144,7 +4462,9 @@
    "url": "https://www.citizen.digital/news/nairobi-lawyer-anthony-oluoch-sued-by-client-over-unfair-legal-fees-196612",
    "ai": null,
    "nb": "Conflict of interest",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "real-11",
@@ -4160,7 +4480,9 @@
    "url": "https://streamlinefeed.co.ke/news/lsk-petitioned-to-disbar-nairobi-advocate-over-missing-title-deeds",
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Failure to release client file or documents"
   },
   {
    "id": "real-12",
@@ -4176,7 +4498,9 @@
    "url": "https://new.kenyalaw.org/akn/ke/judgment/kehc/2024/10297/eng@2024-07-05/source",
    "ai": null,
    "nb": "Other",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "real-13",
@@ -4193,7 +4517,9 @@
    "url": "https://new.kenyalaw.org/akn/ke/judgment/keca/2016/547/eng@2016-05-27/source.pdf",
    "ai": null,
    "nb": "Handling of client money",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "real-14",
@@ -4209,7 +4535,9 @@
    "url": "https://nairobinews.nation.africa/?p=80147",
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Failure to release client file or documents"
   },
   {
    "id": "real-15",
@@ -4225,7 +4553,9 @@
    "url": "https://standardmedia.co.ke/business/amp/crime-and-justice/article/2001549609/court-orders-lawyer-to-repay-sh153m-to-widow-children",
    "ai": null,
    "nb": "Handling of client money",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "real-16",
@@ -4241,7 +4571,9 @@
    "url": "https://new.kenyalaw.org/akn/ke/judgment/keelc/2025/2967/eng@2025-04-01",
    "ai": null,
    "nb": "Fees or overcharging",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "real-17",
@@ -4257,7 +4589,9 @@
    "url": "https://new.kenyalaw.org/akn/ke/judgment/kehc/2025/78/eng@2025-01-16",
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   },
   {
    "id": "real-18",
@@ -4274,7 +4608,9 @@
    "url": "https://new.kenyalaw.org/akn/ke/judgment/kehc/2009/3684/eng@2009-05-13",
    "ai": null,
    "nb": "Failure to release client file or documents",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Other"
   },
   {
    "id": "real-19",
@@ -4290,9 +4626,18 @@
    "url": "https://www.standardmedia.co.ke/business/amp/coast/article/2001492577/agency-accuses-lawyers-of-failure-to-remit-clients-money",
    "ai": null,
    "nb": "Handling of client money",
-   "majority": "Handling of client money"
+   "majority": "Handling of client money",
+   "emb": null,
+   "tfidf": "Handling of client money"
   }
  ],
  "triage_model": null,
+ "triage_votes": null,
+ "triage_embedding": null,
+ "triage_tfidf": {
+  "features": 218,
+  "trained_on": 90,
+  "lambda": 0.01
+ },
  "triage_agreement": null
 }

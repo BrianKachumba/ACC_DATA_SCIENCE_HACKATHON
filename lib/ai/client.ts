@@ -54,6 +54,10 @@ type CallOptions<T extends z.ZodTypeAny> = {
   model?: "main" | "fast";
   /** Scan output for accusatory / directive phrases (default true). */
   safetyScan?: boolean;
+  /** Sampling temperature (default 0.2). Triage voting uses a higher one so the runs are independent. */
+  temperature?: number;
+  /** Keeps repeated runs of the same request apart in the response cache and ai_logs, e.g. "vote2". */
+  cacheTag?: string;
 };
 
 export type CallResult<T> = { data: T; model: string; flagged: boolean };
@@ -64,12 +68,14 @@ export async function callJSON<T extends z.ZodTypeAny>(opts: CallOptions<T>): Pr
   let usedFallback = false;
   const system = opts.system + schemaInstruction(z.toJSONSchema(opts.schema));
   const userText = redact(opts.user);
+  // What the response cache matches on: the request, plus the run number for repeated runs.
+  const hashText = opts.cacheTag ? `${userText}\n#${opts.cacheTag}` : userText;
   const started = Date.now();
   const budget = aiBudget();
 
   // Rehearsed demos: an identical request (same feature, prompts, input and user) made recently
   // gets the same validated answer again, instantly and without using the free-tier quota.
-  const hit = await cachedAnswer(opts.feature, opts.userId, userText, budget.responseCacheHours, opts.schema);
+  const hit = await cachedAnswer(opts.feature, opts.userId, hashText, budget.responseCacheHours, opts.schema);
   if (hit) return { data: hit.data, model: `${hit.model} (cached)`, flagged: false };
   const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
     { role: "system", content: system },
@@ -94,7 +100,7 @@ export async function callJSON<T extends z.ZodTypeAny>(opts: CallOptions<T>): Pr
       const res = await openai().chat.completions.create(
         {
           model,
-          temperature: 0.2,
+          temperature: opts.temperature ?? 0.2,
           response_format: { type: "json_object" },
           messages,
           ...(aiSettings().reasoningEffort ? { reasoning_effort: aiSettings().reasoningEffort as "low" } : {}),
@@ -152,7 +158,7 @@ export async function callJSON<T extends z.ZodTypeAny>(opts: CallOptions<T>): Pr
     userId: opts.userId,
     feature: opts.feature,
     model,
-    input: userText,
+    input: hashText,
     output: result ?? { error: lastError },
     latency: Date.now() - started,
     flagged,

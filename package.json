@@ -18,7 +18,9 @@
     "db:setup-file": "tsx scripts/build-setup-sql.ts",
     "evals:offline": "tsx scripts/run-evals.ts --offline",
     "evals:labels": "tsx scripts/evals-labels.ts",
-    "evals:triage-labels": "tsx scripts/evals-triage-labels.ts"
+    "evals:triage-labels": "tsx scripts/evals-triage-labels.ts",
+    "evals:embed": "tsx scripts/embed-triage.ts",
+    "triage:model": "tsx scripts/build-triage-model.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

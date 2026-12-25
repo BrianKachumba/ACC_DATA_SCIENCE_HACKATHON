@@ -112,6 +112,11 @@ export type ReportV2 = {
   /** Complaint category test (tests/ai-evals/triage.json). Optional: older results.json files lack it. */
   triage?: TriageRow[];
   triage_model?: string | null;
+  /** Consensus voting settings of the run that produced the AI's triage answers. */
+  triage_votes?: { runs: number; temperature: number } | null;
+  /** The embedding baseline: which model made the vectors, how many dev cases trained it, chosen lambda. */
+  triage_embedding?: { model: string; trained_on: number; lambda: number | null } | null;
+  triage_tfidf?: { features: number; trained_on: number; lambda: number | null } | null;
   /** How often the team's own check of the categories agreed with the labels the test set was written with. */
   triage_agreement?: { n: number; agreement: number; kappa: number; labelled_by: string | null; changed: number } | null;
 };

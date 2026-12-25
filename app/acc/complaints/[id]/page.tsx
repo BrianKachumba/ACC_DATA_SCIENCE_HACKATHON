@@ -6,6 +6,16 @@ import { createHash } from "crypto";
 import { requirePageRole } from "@/lib/auth/roles";
 import { createAdminClient } from "@/lib/db/admin";
 import ComplaintDetail, { type OutboundRow } from "./ComplaintDetail";
+import evalsRaw from "@/evals/results.json";
+import { voteCalibration, type TriageRow } from "@/lib/evals/triage";
+
+// How often each triage confidence level was right on the held-back and real test complaints
+// (/evals), so the label the officer sees comes with its measured rate. Null until it is measured.
+const calibration = (() => {
+  const rows = ((evalsRaw as { triage?: TriageRow[] }).triage ?? []).filter((r) => r.split === "holdout");
+  const cal = voteCalibration(rows);
+  return cal ? Object.fromEntries(cal.levels.map((l) => [l.level, { k: l.accuracy.k, n: l.accuracy.n }])) : null;
+})();
 
 export default async function ComplaintDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -52,6 +62,7 @@ export default async function ComplaintDetailPage({ params }: { params: Promise<
       complaint={complaint}
       milestones={milestones ?? []}
       triage={triage ?? null}
+      triageCalibration={calibration}
       events={events ?? []}
       staff={staff ?? []}
       views={views ?? []}

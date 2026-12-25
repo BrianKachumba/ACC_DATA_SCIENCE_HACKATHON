@@ -31,6 +31,7 @@ import {
 import { finaliseCitations, retrieve } from "./rag";
 import { userData } from "./safety";
 import { STAGE_INFO, type StageCode } from "@/lib/config/stages";
+import { majorityVote, triageVotes, voteTemperature } from "@/lib/triage-vote";
 
 type Lang = "en" | "sw";
 
@@ -178,24 +179,39 @@ export async function runComplaintDraft(userId: string, ctx: CaseContext, shared
 }
 
 // ---------- F. ACC triage ----------
+// Consensus voting: the same request runs TRIAGE_VOTES times (default 3) in parallel at a sampling
+// temperature above 0, and the majority category wins. The share of runs that agree is the
+// category's confidence, which /evals checks against how often each level was right. Urgency,
+// provisions and the rationale come from the first run that chose the winning category.
+// Retrieval runs once, so every vote sees the same sources. TRIAGE_VOTES=1 restores one call.
 export async function runTriage(pack: unknown, categoryHint: string | null) {
   const sources = await retrieve({
     question: `advocate complaint ${categoryHint ?? ""} ${JSON.stringify(pack).slice(0, 1200)}`,
     extraTerms: "Advocates Act Advocates Complaints Commission complaint misconduct",
   });
-  const res = await callJSON({
-    feature: "triage",
-    userId: null,
-    schema: TriageOutput,
-    system: system(PIPELINE_F_TRIAGE, "en", formatSources(sources)),
-    user: userData("complaint_pack", pack),
-  });
+  const n = triageVotes();
+  const request = (i: number) =>
+    callJSON({
+      feature: "triage",
+      userId: null,
+      schema: TriageOutput,
+      system: system(PIPELINE_F_TRIAGE, "en", formatSources(sources)),
+      user: userData("complaint_pack", pack),
+      ...(n > 1 ? { temperature: voteTemperature(), cacheTag: `vote${i + 1}` } : {}),
+    });
+  const settled = await Promise.allSettled(Array.from({ length: n }, (_, i) => request(i)));
+  const runs = settled.flatMap((s) => (s.status === "fulfilled" ? [s.value] : []));
+  if (!runs.length) throw (settled[0] as PromiseRejectedResult).reason;
+  const vote = majorityVote(runs.map((r) => r.data.category), n)!;
+  const res = runs.find((r) => r.data.category === vote.category)!;
+
   // Provisions must point at a retrieved source; drop any that do not (cite or say not found).
   const retrievedIds = new Set(sources.map((s) => s.id));
   res.data.relevant_provisions = res.data.relevant_provisions.filter((p) => retrievedIds.has(p.source_id));
   res.data.citations = [...res.data.citations, ...res.data.relevant_provisions.map((p) => ({ source_id: p.source_id }))];
   const { output, citations } = finaliseCitations(res.data, sources);
-  return { ...res, data: output, citations };
+  const models = [...new Set(runs.map((r) => r.model))];
+  return { ...res, model: models.join(", "), data: output, citations, vote };
 }
 
 // ---------- G. Officer intake extraction (ACC staff) ----------

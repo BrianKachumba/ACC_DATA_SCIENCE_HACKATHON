@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
+import { voteLevel, type VoteLevel } from "@/lib/triage-vote";
 import { Badge, Breadcrumbs, Button, Card, ErrorBox, Label, Select, Spinner, Textarea } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 import { Citations, type CitationView } from "@/components/ai";
@@ -46,8 +47,13 @@ type Triage = {
   officer_overrode: boolean;
   model_used: string | null;
   created_at: string;
+  /** Consensus voting (migration 0011): runs per category, plus _answered and _requested. */
+  category_votes?: Record<string, number> | null;
+  category_agreement?: number | null;
 };
 type Event = { id: string; actor_id: string | null; event_type: string; payload_json: Record<string, unknown>; created_at: string };
+
+type TriageCalibration = Partial<Record<VoteLevel, { k: number; n: number }>>;
 
 const TABS = ["Overview", "Original", "Timeline", "Evidence", "AI triage", "Similar", "Advocate reply", "Notes", "Activity", "Messages"] as const;
 
@@ -62,6 +68,7 @@ export default function ComplaintDetail(props: {
   complaint: Complaint;
   milestones: Milestone[];
   triage: Triage | null;
+  triageCalibration?: TriageCalibration | null;
   events: Event[];
   staff: { id: string; full_name: string | null; role: string }[];
   views: { id: string; actor_id: string | null; action: string; created_at: string }[];
@@ -239,7 +246,7 @@ export default function ComplaintDetail(props: {
         </Card>
       )}
 
-      {tab === "AI triage" && <TriagePanel complaintId={c.id} triage={triage} busy={busy} run={run} />}
+      {tab === "AI triage" && <TriagePanel complaintId={c.id} triage={triage} calibration={props.triageCalibration ?? null} busy={busy} run={run} />}
 
       {tab === "Similar" && <SimilarPanel complaintId={c.id} />}
 
@@ -331,7 +338,27 @@ function StatusActions({ complaintId, transitions, busy, run }: { complaintId: s
   );
 }
 
-function TriagePanel({ complaintId, triage, busy, run }: { complaintId: string; triage: Triage | null; busy: boolean; run: (fn: () => Promise<unknown>) => void }) {
+/** How the AI's runs voted on the category, and how often that level was right on the test set. */
+function VoteNote({ triage, calibration }: { triage: Triage; calibration: TriageCalibration | null }) {
+  const v = triage.category_votes;
+  if (!v || triage.category_agreement == null) return null;
+  const answered = Number(v._answered ?? 0);
+  const agree = Number(v[triage.suggested_category] ?? 0);
+  if (!answered) return null;
+  const level = voteLevel(agree, answered);
+  const measured = calibration?.[level];
+  return (
+    <div className="mt-1 text-xs text-muted">
+      <p>
+        Confidence <span className="font-medium capitalize text-ink">{level}</span>: {agree} of {answered} AI runs chose this
+        {answered < Number(v._requested ?? answered) ? ` (${Number(v._requested) - answered} did not answer)` : ""}.
+      </p>
+      <p>{measured && measured.n ? `On the test complaints, ${level} confidence was right ${measured.k} of ${measured.n} times.` : "Not yet measured on the test complaints."}</p>
+    </div>
+  );
+}
+
+function TriagePanel({ complaintId, triage, calibration, busy, run }: { complaintId: string; triage: Triage | null; calibration: TriageCalibration | null; busy: boolean; run: (fn: () => Promise<unknown>) => void }) {
   const [overriding, setOverriding] = useState(false);
   const [cat, setCat] = useState(triage?.suggested_category ?? COMPLAINT_CATEGORIES[0]);
   const [urg, setUrg] = useState(triage?.urgency ?? "medium");
@@ -352,8 +379,14 @@ function TriagePanel({ complaintId, triage, busy, run }: { complaintId: string; 
         {triage.officer_overrode && <Badge tone="warn">Overridden by officer</Badge>}
         <span className="ml-auto text-xs text-muted">{triage.model_used} · {new Date(triage.created_at).toLocaleString("en-KE")}</span>
       </div>
+      {triage.model_used?.startsWith("fallback") && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-warn-soft p-3 text-sm ring-1 ring-warn/30">
+          <span>The AI was unavailable, so this is the word-model fallback (category only; no legal provisions). Its accuracy is on the scorecard.</span>
+          <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(() => api(`/api/complaints/${complaintId}/triage`, { method: "POST" }))}>Re-run AI triage</Button>
+        </div>
+      )}
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-lg bg-paper p-3"><p className="text-xs text-muted">Suggested category</p><p className="font-medium">{triage.suggested_category}</p></div>
+        <div className="rounded-lg bg-paper p-3"><p className="text-xs text-muted">Suggested category</p><p className="font-medium">{triage.suggested_category}</p><VoteNote triage={triage} calibration={calibration} /></div>
         <div className="rounded-lg bg-paper p-3">
           <p className="text-xs text-muted">Completeness</p>
           <p className="font-medium">{triage.completeness_score}%</p>

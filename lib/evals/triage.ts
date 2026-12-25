@@ -9,6 +9,8 @@
 //    is predicting; on the holdout split it is trained on every dev case.
 // The AI is never trained on these cases, so the holdout split is a fair test for all three.
 import { rate, type Rate } from "./stats";
+import { chooseLambda, predictLogReg, trainLogReg } from "./logreg";
+import { voteLevel, type VoteLevel } from "../triage-vote";
 
 export type TriageLang = "en" | "sw" | "sheng";
 export type TriageCase = {
@@ -37,8 +39,15 @@ export type TriageRow = {
   ai: string | null;
   ai_error?: string;
   ai_model?: string;
+  /** Consensus voting: every run's category in order, and the share of runs that chose ai. */
+  ai_votes?: (string | null)[];
+  ai_agreement?: number;
   nb: string;
   majority: string;
+  /** Sentence embeddings + logistic regression; null when the case has no embedding yet. */
+  emb?: string | null;
+  /** TF-IDF word features + logistic regression (no download, no API); null on dev cases. */
+  tfidf?: string | null;
   citation?: string;
   url?: string;
 };
@@ -119,6 +128,116 @@ export function majorityLabel(labels: string[], fallback: string): string {
   return best;
 }
 
+/** Sentence embeddings for the triage cases (evals/triage-embeddings.json), by case id. */
+export type TriageEmbeddings = { model: string; vectors: Record<string, { h: string; v: number[] }> };
+
+/** Short hash of a case's text, so an embedding is only used for the exact text it was made from. */
+export function textHash(text: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+/**
+ * Logistic regression on sentence embeddings: trained on every dev case that has an embedding,
+ * with lambda chosen by 5-fold cross-validation on those dev cases, then used on the holdout.
+ * Dev cases get null: /evals shows only held-back cases, and leave-one-out would mean 90 more
+ * trainings for numbers nobody reads.
+ */
+export function embeddingPredictions(cases: TriageCase[], labels: string[], emb: TriageEmbeddings | null) {
+  const out = new Map<string, string | null>();
+  const vec = (c: TriageCase) => {
+    const e = emb?.vectors[c.id];
+    return e && e.h === textHash(c.text) ? e.v : null;
+  };
+  const dev = cases.filter((c) => c.split === "dev" && vec(c));
+  if (!emb || dev.length < 10) {
+    for (const c of cases) out.set(c.id, null);
+    return { predictions: out, lambda: null as number | null, trained_on: 0 };
+  }
+  const X = dev.map((c) => vec(c)!);
+  const y = dev.map((c) => c.gold.category);
+  const { lambda } = chooseLambda(X, y, labels);
+  const model = trainLogReg(X, y, labels, { lambda });
+  for (const c of cases) {
+    const v = vec(c);
+    out.set(c.id, c.split === "holdout" && v ? predictLogReg(model, v) : null);
+  }
+  return { predictions: out, lambda, trained_on: dev.length };
+}
+
+// ---------- TF-IDF + logistic regression ----------
+// A trained word model that needs no download and no API: the strongest "classic" baseline, and
+// the model the app falls back to when the AI provider's free quota runs out (lib/triage-fallback).
+
+export type TfidfVectorizer = { vocab: string[]; idf: number[] };
+
+/** Vocabulary from the training texts: terms in at least minDf texts, the maxFeatures most frequent. */
+export function fitTfidf(texts: string[], opts: { minDf?: number; maxFeatures?: number } = {}): TfidfVectorizer {
+  const minDf = opts.minDf ?? 2;
+  const maxFeatures = opts.maxFeatures ?? 1500;
+  const df = new Map<string, number>();
+  for (const t of texts) for (const w of new Set(tokens(t))) df.set(w, (df.get(w) ?? 0) + 1);
+  const kept = [...df.entries()].filter(([, n]) => n >= minDf).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, maxFeatures);
+  const n = texts.length;
+  return { vocab: kept.map(([w]) => w), idf: kept.map(([, k]) => Math.log((1 + n) / (1 + k)) + 1) };
+}
+
+/** Sublinear TF times IDF, L2-normalised (the usual scikit-learn settings). */
+export function tfidfVector(v: TfidfVectorizer, text: string, index?: Map<string, number>): number[] {
+  const idx = index ?? new Map(v.vocab.map((w, i) => [w, i]));
+  const tf = new Map<number, number>();
+  for (const w of tokens(text)) {
+    const i = idx.get(w);
+    if (i !== undefined) tf.set(i, (tf.get(i) ?? 0) + 1);
+  }
+  const x = new Array(v.vocab.length).fill(0);
+  for (const [i, c] of tf) x[i] = (1 + Math.log(c)) * v.idf[i];
+  const norm = Math.sqrt(x.reduce((a, b) => a + b * b, 0)) || 1;
+  return x.map((a) => a / norm);
+}
+
+/**
+ * Train the TF-IDF model on dev cases. The minimum document frequency and lambda are chosen by
+ * 5-fold cross-validation on dev only (the vocabulary is rebuilt inside each fold, so the left-out
+ * fold never shapes it). The held-back cases play no part in any choice.
+ */
+export function trainTfidfModel(dev: { text: string; label: string }[], labels: string[], grid = { minDf: [1, 2, 3], lambda: [0.001, 0.01, 0.1, 1] }, k = 5) {
+  let best = { minDf: grid.minDf[0], lambda: grid.lambda[0], accuracy: -1 };
+  for (const minDf of grid.minDf)
+    for (const lambda of grid.lambda) {
+      let right = 0;
+      for (let f = 0; f < k; f++) {
+        const tr = dev.filter((_, i) => i % k !== f);
+        const te = dev.filter((_, i) => i % k === f);
+        const v = fitTfidf(tr.map((d) => d.text), { minDf, maxFeatures: 5000 });
+        const idx = new Map(v.vocab.map((w, i) => [w, i]));
+        const m = trainLogReg(tr.map((d) => tfidfVector(v, d.text, idx)), tr.map((d) => d.label), labels, { lambda });
+        right += te.filter((d) => predictLogReg(m, tfidfVector(v, d.text, idx)) === d.label).length;
+      }
+      const accuracy = right / Math.max(1, dev.length);
+      // Ties go to the simpler model: higher minDf, then stronger regularisation.
+      if (accuracy > best.accuracy || (accuracy === best.accuracy && (minDf > best.minDf || (minDf === best.minDf && lambda > best.lambda)))) best = { minDf, lambda, accuracy };
+    }
+  const vec = fitTfidf(dev.map((d) => d.text), { minDf: best.minDf, maxFeatures: 5000 });
+  const index = new Map(vec.vocab.map((w, i) => [w, i]));
+  const model = trainLogReg(dev.map((d) => tfidfVector(vec, d.text, index)), dev.map((d) => d.label), labels, { lambda: best.lambda });
+  return { vectorizer: vec, model, lambda: best.lambda, minDf: best.minDf, cvAccuracy: best.accuracy };
+}
+
+export function tfidfPredictions(cases: TriageCase[], labels: string[]) {
+  const dev = cases.filter((c) => c.split === "dev");
+  const out = new Map<string, string | null>();
+  if (dev.length < 10) {
+    for (const c of cases) out.set(c.id, null);
+    return { predictions: out, lambda: null as number | null, features: 0, trained_on: 0, minDf: null as number | null, cvAccuracy: null as number | null };
+  }
+  const { vectorizer, model, lambda, minDf, cvAccuracy } = trainTfidfModel(dev.map((c) => ({ text: c.text, label: c.gold.category })), labels);
+  const index = new Map(vectorizer.vocab.map((w, i) => [w, i]));
+  for (const c of cases) out.set(c.id, c.split === "holdout" ? predictLogReg(model, tfidfVector(vectorizer, c.text, index)) : null);
+  return { predictions: out, lambda, features: vectorizer.vocab.length, trained_on: dev.length, minDf, cvAccuracy };
+}
+
 /** Baseline predictions for every case: dev by leave-one-out on dev, holdout trained on all dev. */
 export function baselinePredictions(cases: TriageCase[], labels: string[]): Map<string, { nb: string; majority: string }> {
   const dev = cases.filter((c) => c.split === "dev");
@@ -136,8 +255,19 @@ export function baselinePredictions(cases: TriageCase[], labels: string[]): Map<
 }
 
 // ---------- metrics ----------
-export type Method = "ai" | "nb" | "majority";
-const predOf = (r: TriageRow, m: Method) => (m === "ai" ? r.ai : m === "nb" ? r.nb : r.majority);
+export type Method = "ai" | "nb" | "majority" | "emb" | "tfidf" | "ai_first";
+const predOf = (r: TriageRow, m: Method): string | null =>
+  m === "ai"
+    ? r.ai
+    : m === "nb"
+      ? r.nb
+      : m === "majority"
+        ? r.majority
+        : m === "emb"
+          ? (r.emb ?? null)
+          : m === "tfidf"
+            ? (r.tfidf ?? null)
+            : (r.ai_votes?.[0] ?? null);
 
 export type ClassStats = { label: string; support: number; precision: number | null; recall: number | null; f1: number | null };
 export type MethodMetrics = {
@@ -206,10 +336,68 @@ export function mcnemar(pairs: [boolean, boolean][]): { b: number; c: number; p:
   return { b, c, p: Math.min(1, 2 * tail) };
 }
 
-/** AI against the naive Bayes baseline on the cases where both have an answer. */
-export function aiVsBaseline(rows: TriageRow[]) {
-  const both = rows.filter((r) => r.ai != null);
-  return { n: both.length, ...mcnemar(both.map((r) => [r.ai === r.gold, r.nb === r.gold])) };
+/** AI against a baseline (naive Bayes by default) on the cases where both have an answer. */
+export function aiVsBaseline(rows: TriageRow[], baseline: "nb" | "emb" = "nb") {
+  const both = rows.filter((r) => r.ai != null && predOf(r, baseline) != null);
+  return { n: both.length, ...mcnemar(both.map((r) => [r.ai === r.gold, predOf(r, baseline) === r.gold])) };
+}
+
+// ---------- consensus voting: is the agreement a calibrated confidence? ----------
+export type VoteCalibration = {
+  /** Cases with at least one voting run answered. */
+  n: number;
+  runs: number;
+  /** Accuracy at each confidence level, highest first. share = fraction of cases at that level. */
+  levels: { level: VoteLevel; n: number; share: number; accuracy: Rate }[];
+  /** Accuracy by how many runs agreed, e.g. "3 of 3". */
+  by_agree: { agree: number; answered: number; n: number; accuracy: Rate }[];
+  /** The majority vote against the first run alone, on the same cases (does voting itself help?). */
+  majority: Rate;
+  first_run: Rate;
+  /** Expected calibration error with agreement as the predicted chance of being right (0 = perfect). */
+  ece: number | null;
+  /** True when accuracy does not rise as agreement falls: higher levels are at least as accurate. */
+  ordered: boolean | null;
+};
+
+export function voteCalibration(rows: TriageRow[]): VoteCalibration | null {
+  const vs = rows.filter((r) => r.ai && r.ai_votes && r.ai_votes.filter(Boolean).length > 0);
+  if (!vs.length) return null;
+  const right = (r: TriageRow) => r.ai === r.gold;
+  const counts = (r: TriageRow) => {
+    const answered = r.ai_votes!.filter(Boolean).length;
+    const agree = r.ai_votes!.filter((v) => v === r.ai).length;
+    return { answered, agree };
+  };
+  const levels = (["high", "medium", "low"] as VoteLevel[]).map((level) => {
+    const xs = vs.filter((r) => {
+      const c = counts(r);
+      return voteLevel(c.agree, c.answered) === level;
+    });
+    return { level, n: xs.length, share: xs.length / vs.length, accuracy: rate(xs.filter(right).length, xs.length) };
+  });
+  const keys = [...new Set(vs.map((r) => `${counts(r).agree}/${counts(r).answered}`))];
+  const by_agree = keys
+    .map((k) => {
+      const [agree, answered] = k.split("/").map(Number);
+      const xs = vs.filter((r) => `${counts(r).agree}/${counts(r).answered}` === k);
+      return { agree, answered, n: xs.length, accuracy: rate(xs.filter(right).length, xs.length) };
+    })
+    .sort((a, b) => b.agree / b.answered - a.agree / a.answered || b.answered - a.answered);
+  const ece = by_agree.reduce((a, g) => a + (g.n / vs.length) * Math.abs((g.accuracy.rate ?? 0) - g.agree / g.answered), 0);
+  const present = levels.filter((l) => l.n > 0).map((l) => l.accuracy.rate ?? 0);
+  const ordered = present.length < 2 ? null : present.every((x, i) => i === 0 || present[i - 1] >= x);
+  const first = vs.filter((r) => r.ai_votes![0]);
+  return {
+    n: vs.length,
+    runs: Math.max(...vs.map((r) => r.ai_votes!.length)),
+    levels,
+    by_agree,
+    majority: rate(first.filter(right).length, first.length),
+    first_run: rate(first.filter((r) => r.ai_votes![0] === r.gold).length, first.length),
+    ece,
+    ordered,
+  };
 }
 
 /** The categories the AI confuses most often (gold → predicted), largest first. */

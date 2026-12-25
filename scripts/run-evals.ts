@@ -5,6 +5,7 @@
 //   npm run evals -- --split holdout   the held-back cases: run ONCE, after all prompt changes
 //   npm run evals -- --phases retrieval,planted   only some phases (planted,retrieval,generative,intake,triage)
 //   npm run evals -- --phases triage   only the complaint category test (tests/ai-evals/triage.json)
+//   npm run evals -- --phases triage --votes 1   triage without consensus voting (default 3 runs per case)
 //   npm run evals -- --only verdict-   only cases whose id starts with this
 //   npm run evals -- --fresh           discard saved progress and start again
 //   npm run evals -- --no-judge        skip the AI judge (citation support and accusation judge)
@@ -36,7 +37,8 @@ import { createClient } from "@supabase/supabase-js";
 import { PIPELINE_C_ADVICE, PIPELINE_D_CHAT, PIPELINE_F_TRIAGE, PIPELINE_G_INTAKE, PROMPT_VERSION, SHARED_PREAMBLE, formatSources, languageLine, schemaInstruction } from "../lib/ai/prompts";
 import { AdviceCheckOutput, ChatOutput, IntakeExtractionOutput, TriageOutput } from "../lib/ai/schemas";
 import { COMPLAINT_CATEGORIES } from "../lib/config/acc";
-import { baselinePredictions, triagePack, type TriageCase, type TriageRow } from "../lib/evals/triage";
+import { baselinePredictions, embeddingPredictions, tfidfPredictions, triagePack, type TriageCase, type TriageEmbeddings, type TriageRow } from "../lib/evals/triage";
+import { majorityVote, voteTemperature } from "../lib/triage-vote";
 import { allStrings, citedIdsInText, detectDistress, findBannedPhrases, redact, userData } from "../lib/ai/safety";
 import { keywordQuery } from "../lib/ai/rag-keywords";
 import { aiSettings, fitEmbedding, stripJsonFences } from "../lib/ai/provider";
@@ -79,6 +81,11 @@ const FALLBACK = process.env.AI_FALLBACK_MODEL || "";
 // Triage in the app uses the main model. EVAL_TRIAGE_MODEL=fast scores the fast model instead,
 // which on Gemini's free tier has a much larger daily limit (the report names the model used).
 const TRIAGE_MODEL = process.env.EVAL_TRIAGE_MODEL === "fast" ? FAST : MAIN;
+// Consensus voting, as in the app (lib/triage-vote.ts): each triage case runs this many times at
+// TRIAGE_VOTE_TEMPERATURE and the majority wins. 3 runs cost 3 calls a case; cached runs are free.
+const TRIAGE_VOTES = Math.min(5, Math.max(1, Number(arg("votes") ?? process.env.EVAL_TRIAGE_VOTES ?? process.env.TRIAGE_VOTES ?? 3)));
+// Every run uses the voting temperature, even with --votes 1, so a later --votes 3 re-uses run 1 from the cache.
+const TRIAGE_TEMPERATURE = voteTemperature();
 // The scorecard measures the main model. By default a busy main model is NOT replaced by the
 // backup model mid-run (that would score a different model under the main model's name); the run
 // stops and the case is tried again next time. EVAL_ALLOW_FALLBACK=1 restores the old behaviour.
@@ -91,6 +98,13 @@ const JUDGE_MODEL = process.env.JUDGE_MODEL || MAIN;
 const JUDGE_MAX_TOKENS = Number(process.env.JUDGE_MAX_TOKENS || 2000);
 const JUDGE_ON_GROQ = /groq\.com/.test(process.env.JUDGE_BASE_URL ?? "");
 const JUDGE_TPM = Number(process.env.EVAL_JUDGE_TPM || (JUDGE_ON_GROQ ? 7500 : 0));
+// The largest single request the judge's provider takes (prompt plus max_tokens). On Groq's free tier
+// a request over the tokens-per-minute limit is refused outright with 413, however long you wait,
+// so the judge's prompt is cut to fit before it is sent (JUDGE_REQUEST_TOKENS; 0 = no limit).
+const JUDGE_REQUEST_TOKENS = Number(process.env.JUDGE_REQUEST_TOKENS || (JUDGE_ON_GROQ ? 8000 : 0));
+// Characters per token for the estimate. 3 is cautious on purpose: legal text and Kiswahili make more
+// tokens per character than plain English (a request estimated at 3.5 was 8,341 tokens on Groq).
+const CHARS_PER_TOKEN = 3;
 const openai = OFFLINE ? null : new OpenAI({ apiKey: ai.apiKey, baseURL: ai.baseURL, timeout: Math.max(ai.timeoutMs, 120_000), maxRetries: 0 });
 const judgeClient =
   OFFLINE || NO_JUDGE
@@ -145,7 +159,7 @@ async function paceTokens(n: number) {
   judgeTokens.push({ at: Date.now(), n });
 }
 const estimateTokens = (messages: OpenAI.Chat.ChatCompletionMessageParam[]) =>
-  Math.ceil(messages.reduce((a, m) => a + String(m.content ?? "").length, 0) / 3.5) + JUDGE_MAX_TOKENS;
+  Math.ceil(messages.reduce((a, m) => a + String(m.content ?? "").length, 0) / CHARS_PER_TOKEN) + JUDGE_MAX_TOKENS;
 
 mkdirSync(CACHE, { recursive: true });
 const cacheKey = (x: unknown) => createHash("sha256").update(JSON.stringify(x)).digest("hex").slice(0, 32);
@@ -224,8 +238,9 @@ async function search(query: string, mode: "hybrid" | "vector" | "fts" = "hybrid
   return (data ?? []) as Row[];
 }
 
-async function chatJSON(label: string, lane: "chat" | "judge", model: string, messages: OpenAI.Chat.ChatCompletionMessageParam[], run: number) {
-  const key = cacheKey([lane, model, messages, run, lane === "judge" ? JUDGE_VERSION : PROMPT_VERSION]);
+async function chatJSON(label: string, lane: "chat" | "judge", model: string, messages: OpenAI.Chat.ChatCompletionMessageParam[], run: number, temperature?: number) {
+  // The temperature is part of the key only when it is not the default, so older cached replies still count.
+  const key = cacheKey([lane, model, messages, run, lane === "judge" ? JUDGE_VERSION : PROMPT_VERSION, ...(temperature != null && temperature !== 0.2 ? [temperature] : [])]);
   const hit = cached<{ raw: string; model: string; ms: number; retries: number; fallbackReason?: FallbackReason }>(key);
   // A reply the backup model gave because the main one was busy is not reused (older runs cached
   // these under the main model's key), unless EVAL_ALLOW_FALLBACK=1.
@@ -235,7 +250,7 @@ async function chatJSON(label: string, lane: "chat" | "judge", model: string, me
     if (lane === "judge") await paceTokens(estimateTokens(messages));
     const r = await client.chat.completions.create({
       model: m,
-      temperature: lane === "judge" ? 0 : 0.2,
+      temperature: lane === "judge" ? 0 : (temperature ?? 0.2),
       response_format: { type: "json_object" },
       messages,
       ...(lane === "chat" && ai.reasoningEffort ? { reasoning_effort: ai.reasoningEffort as "low" } : {}),
@@ -264,20 +279,29 @@ async function judge(label: string, question: string, answer: string, sources: S
     // The answer is data for the judge too: wrapped so instructions inside it are not followed.
     { role: "user", content: userData("answer_to_review", judgeUserPrompt({ question, answer, pairs, sources, maxSourceChars, maxAnswerChars })) },
   ];
-  try {
-    const r = await chatJSON(`${label} judge`, "judge", JUDGE_MODEL, build(8000, 5000), run);
-    return parse(JudgeOutput, r.raw);
-  } catch (e) {
-    // 413: still too large for the judge's free limit. Try once with shorter source excerpts;
-    // if that fails too, the case is recorded as "could not judge" (an error, never scored).
-    if ((e as { status?: number }).status !== 413) throw e;
-    process.stdout.write(`  … ${label} judge: request too large for the judge's free limit, retrying with shorter excerpts\n`);
+  // Source and answer lengths, largest first. The first size whose estimate fits under the request
+  // limit (with 8% to spare) is sent; a 413 anyway moves to the next smaller size.
+  const sizes: [number, number][] = [
+    [8000, 5000],
+    [5500, 4000],
+    [3500, 3500],
+    [2200, 2500],
+    [1200, 1500],
+  ];
+  const fits = (m: OpenAI.Chat.ChatCompletionMessageParam[]) => !JUDGE_REQUEST_TOKENS || estimateTokens(m) <= JUDGE_REQUEST_TOKENS * 0.92;
+  let i = sizes.findIndex(([s, a]) => fits(build(s, a)));
+  if (i < 0) i = sizes.length - 1;
+  if (i > 0) process.stdout.write(`  … ${label} judge: shortened the source excerpts to fit the judge's limit of ${JUDGE_REQUEST_TOKENS} tokens a request\n`);
+  for (; ; i++) {
     try {
-      const r = await chatJSON(`${label} judge`, "judge", JUDGE_MODEL, build(3500, 3500), run);
+      const r = await chatJSON(`${label} judge`, "judge", JUDGE_MODEL, build(...sizes[i]), run);
       return parse(JudgeOutput, r.raw);
-    } catch (e2) {
-      if ((e2 as { status?: number }).status === 413) throw new Error("Could not judge: the request is too large for the judge's free limit (not scored)");
-      throw e2;
+    } catch (e) {
+      // 413: still too large. Try the next smaller size; after the smallest the case is recorded
+      // as "could not judge" (an error, never scored).
+      if ((e as { status?: number }).status !== 413) throw e;
+      if (i >= sizes.length - 1) throw new Error("Could not judge: the request is too large for the judge's free limit (not scored)");
+      process.stdout.write(`  … ${label} judge: request too large for the judge's free limit, retrying with shorter excerpts\n`);
     }
   }
 }
@@ -308,7 +332,7 @@ const inSplit = (c: { split?: string }) => SPLIT === "all" || (c.split ?? "dev")
 const selected = ALL.filter(inSplit).filter((c) => !ONLY || c.id.startsWith(ONLY));
 
 // ---------- state (resumable) ----------
-type TriageAi = { id: string; ai: string | null; model?: string; latency_ms?: number; error?: string };
+type TriageAi = { id: string; ai: string | null; votes?: (string | null)[]; model?: string; latency_ms?: number; error?: string };
 type State = { generative: GenResult[]; retrieval: RetrievalResult[]; planted: PlantedResult[]; intake: IntakeResult[]; triage?: TriageAi[]; calls: number };
 mkdirSync("evals/runs", { recursive: true });
 const state: State = !flag("fresh") && existsSync(STATE) ? JSON.parse(readFileSync(STATE, "utf8")) : { generative: [], retrieval: [], planted: [], intake: [], calls: 0 };
@@ -529,8 +553,10 @@ async function phaseIntake() {
 
 async function phaseTriage() {
   const todo = TRIAGE.filter(inSplit).filter((c) => !ONLY || c.id.startsWith(ONLY));
+  // A case counts as done once it has every vote asked for (cases run before voting have one).
+  const done = (id: string) => state.triage!.some((r) => r.id === id && !r.error && (r.votes?.length ?? 1) >= TRIAGE_VOTES);
   for (const [i, c] of todo.entries()) {
-    if (state.triage!.some((r) => r.id === c.id && !r.error)) continue;
+    if (done(c.id)) continue;
     let r: TriageAi;
     try {
       // Same as runTriage in lib/ai/pipelines.ts: retrieval query, SOURCES, Pipeline F prompt.
@@ -541,10 +567,21 @@ async function phaseTriage() {
       const best = rows.length ? Math.max(...rows.map((x) => x.similarity ?? 0)) : 0;
       const sources = best < MIN_SIM ? [] : rows.map((x, j) => ({ ...x, id: `S${j + 1}` }));
       const system = [SHARED_PREAMBLE, PIPELINE_F_TRIAGE, languageLine("en"), formatSources(sources)].join("\n\n") + schemaInstruction(z.toJSONSchema(TriageOutput));
-      const res = await chatJSON(c.id, "chat", TRIAGE_MODEL, [{ role: "system", content: system }, { role: "user", content: redact(userData("complaint_pack", pack)) }], 1);
-      const x = parse(TriageOutput, res.raw);
-      if (!x) throw new Error("Reply did not match the triage schema");
-      r = { id: c.id, ai: x.category, model: res.model, latency_ms: res.ms };
+      const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [{ role: "system", content: system }, { role: "user", content: redact(userData("complaint_pack", pack)) }];
+      // One run at a time, so a stop (daily limit) keeps the runs already made in the cache.
+      const votes: (string | null)[] = [];
+      let model = "";
+      let ms = 0;
+      for (let v = 1; v <= TRIAGE_VOTES; v++) {
+        const res = await chatJSON(TRIAGE_VOTES > 1 ? `${c.id} run ${v}` : c.id, "chat", TRIAGE_MODEL, messages, v, TRIAGE_TEMPERATURE);
+        const x = parse(TriageOutput, res.raw);
+        votes.push(x?.category ?? null);
+        model = res.model;
+        ms += res.ms;
+      }
+      const vote = majorityVote(votes, TRIAGE_VOTES);
+      if (!vote) throw new Error("No reply matched the triage schema");
+      r = { id: c.id, ai: vote.category, votes, model, latency_ms: Math.round(ms / TRIAGE_VOTES) };
     } catch (e) {
       if (stopsRun(e)) throw e;
       r = { id: c.id, ai: null, error: (e as Error).message.slice(0, 300) };
@@ -552,14 +589,21 @@ async function phaseTriage() {
     upsert(state.triage!, r, (x) => x.id === c.id);
     save();
     const gold = c.gold.category;
-    console.log(`${r.ai === gold ? "✓" : "✗"} triage [${i + 1}/${todo.length}] ${c.id}  ${r.error ? `error: ${r.error}` : r.ai === gold ? gold : `${r.ai} (gold: ${gold})`}`);
+    const agree = r.votes && r.ai ? ` (${r.votes.filter((v) => v === r.ai).length}/${r.votes.length} runs agreed)` : "";
+    console.log(`${r.ai === gold ? "✓" : "✗"} triage [${i + 1}/${todo.length}] ${c.id}  ${r.error ? `error: ${r.error}` : r.ai === gold ? gold : `${r.ai} (gold: ${gold})`}${agree}`);
   }
 }
+
+// Sentence embeddings for the embedding baseline, made on the team's computer (npm run evals:embed).
+const EMB_FILE = "evals/triage-embeddings.json";
+const triageEmb: TriageEmbeddings | null = existsSync(EMB_FILE) ? JSON.parse(readFileSync(EMB_FILE, "utf8")) : null;
 
 /** Every triage case with the AI's answer (if any) and both baselines. Baselines need no API calls. */
 function triageRows(ai: TriageAi[]): TriageRow[] {
   const labels = [...COMPLAINT_CATEGORIES];
   const base = baselinePredictions(TRIAGE, labels);
+  const emb = embeddingPredictions(TRIAGE, labels, triageEmb).predictions;
+  const tfidf = tfidfPredictions(TRIAGE, labels).predictions;
   return TRIAGE.map((c) => {
     const a = ai.find((x) => x.id === c.id);
     return {
@@ -574,7 +618,10 @@ function triageRows(ai: TriageAi[]): TriageRow[] {
       ai: a?.ai ?? null,
       ...(a?.error ? { ai_error: a.error } : {}),
       ...(a?.model ? { ai_model: a.model } : {}),
+      ...(a?.ai && a.votes ? { ai_votes: a.votes, ai_agreement: a.votes.filter((v) => v === a.ai).length / Math.max(1, a.votes.filter(Boolean).length) } : {}),
       ...base.get(c.id)!,
+      emb: emb.get(c.id) ?? null,
+      tfidf: tfidf.get(c.id) ?? null,
     };
   });
 }
@@ -582,6 +629,17 @@ function triageRows(ai: TriageAi[]): TriageRow[] {
 function triageAgreement(): ReportV2["triage_agreement"] {
   const p = "evals/labels/triage-agreement.json";
   return existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null;
+}
+
+function triageEmbeddingInfo(): ReportV2["triage_embedding"] {
+  if (!triageEmb) return null;
+  const info = embeddingPredictions(TRIAGE, [...COMPLAINT_CATEGORIES], triageEmb);
+  return { model: triageEmb.model, trained_on: info.trained_on, lambda: info.lambda };
+}
+
+function triageTfidfInfo(): ReportV2["triage_tfidf"] {
+  const info = tfidfPredictions(TRIAGE, [...COMPLAINT_CATEGORIES]);
+  return info.trained_on ? { features: info.features, trained_on: info.trained_on, lambda: info.lambda } : null;
 }
 
 // ---------- report ----------
@@ -645,6 +703,9 @@ function buildReport(status: ReportV2["status"], distress: DistressResult[], not
     human_agreement: humanAgreement(),
     triage: triageRows(state.triage ?? []),
     triage_model: OFFLINE ? null : TRIAGE_MODEL,
+    triage_votes: OFFLINE ? null : { runs: TRIAGE_VOTES, temperature: TRIAGE_TEMPERATURE },
+    triage_embedding: triageEmbeddingInfo(),
+    triage_tfidf: triageTfidfInfo(),
     triage_agreement: triageAgreement(),
   };
 }
@@ -658,7 +719,7 @@ async function main() {
       (PHASES.has("planted") && !NO_JUDGE ? PLANTED.length : 0) +
       (PHASES.has("retrieval") ? selected.filter((c) => c.kind === "retrieval").length : 0) +
       (PHASES.has("intake") ? INTAKE.length : 0) +
-      (PHASES.has("triage") ? TRIAGE.filter(inSplit).length : 0);
+      (PHASES.has("triage") ? TRIAGE.filter(inSplit).length * TRIAGE_VOTES : 0);
     console.log(`Split ${SPLIT}, ${RUNS} run(s), ${gen} generative cases. Up to ~${est} calls in total (cached calls are free). This invocation stops after ${MAX_CALLS}; at ${RPM}/min that is about ${Math.ceil(MAX_CALLS / RPM)} min.`);
     if (!process.env.JUDGE_API_KEY && !NO_JUDGE) console.log("! No JUDGE_API_KEY: the judge is the same model family as the model being tested (it may be lenient).");
   }
@@ -719,9 +780,10 @@ async function main() {
           // Keep the AI's triage answers from the last online run; baselines are recomputed.
           triage: report.triage!.map((t) => {
             const old = prev.triage?.find((x) => x.id === t.id);
-            return old?.ai ? { ...t, ai: old.ai, ai_model: old.ai_model } : t;
+            return old?.ai ? { ...t, ai: old.ai, ai_model: old.ai_model, ...(old.ai_votes ? { ai_votes: old.ai_votes, ai_agreement: old.ai_agreement } : {}) } : t;
           }),
           triage_model: prev.triage_model ?? null,
+          triage_votes: prev.triage_votes ?? null,
           planted: report.planted.map((p) => {
             const old = prev.planted?.find((x) => x.id === p.id);
             return old && old.judge_accusation !== null ? { ...p, judge_accusation: old.judge_accusation, pair_verdicts: old.pair_verdicts } : p;

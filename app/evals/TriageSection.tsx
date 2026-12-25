@@ -1,7 +1,9 @@
 // Complaint category test on /evals: the AI against two non-AI baselines, with a confusion matrix.
 import { COMPLAINT_CATEGORIES } from "@/lib/config/acc";
 import mixRaw from "@/config/acc-complaint-mix.json";
-import { aiVsBaseline, methodMetrics, mixShares, mixWeightedAccuracy, topConfusions, type Method, type MethodMetrics, type TriageRow } from "@/lib/evals/triage";
+import { aiVsBaseline, methodMetrics, mixShares, mixWeightedAccuracy, topConfusions, voteCalibration, type Method, type MethodMetrics, type TriageRow } from "@/lib/evals/triage";
+import { VOTE_LEVEL_TEXT } from "@/lib/triage-vote";
+import type { ReportV2 } from "@/lib/evals/report-v2";
 import type { Rate } from "@/lib/evals/stats";
 import { Card } from "@/components/ui";
 
@@ -28,11 +30,11 @@ function Acc({ r }: { r: Rate }) {
   );
 }
 
-function MethodRow({ name, m }: { name: string; m: MethodMetrics }) {
+function MethodRow({ name, m, note }: { name: string; m: MethodMetrics; note?: string }) {
   return (
     <tr className="border-t border-line">
       <td className="py-1.5 pr-3">{name}</td>
-      <td className="py-1.5 pr-3">{m.n ? <Acc r={m.accuracy} /> : <span className="text-muted">Not run yet</span>}</td>
+      <td className="py-1.5 pr-3">{m.n ? <Acc r={m.accuracy} /> : <span className="text-muted">{note ?? "Not run yet"}</span>}</td>
       <td className="py-1.5 pr-3 tabular-nums">{m.n ? pct(m.macro_f1) : "–"}</td>
       <td className="py-1.5 pr-3 tabular-nums">{m.n ? pct(mixWeightedAccuracy(m, SHARES).accuracy) : "–"}</td>
       <td className="py-1.5 pr-3 tabular-nums">{m.n ? pct(m.by_lang.en.rate) : "–"}</td>
@@ -81,7 +83,73 @@ function Confusion({ m, labels, who }: { m: MethodMetrics; labels: string[]; who
   );
 }
 
-export default function TriageSection({ rows, model, agreement }: { rows: TriageRow[]; model: string | null | undefined; agreement: { n: number; agreement: number; kappa: number; labelled_by: string | null; changed: number } | null | undefined }) {
+/** Consensus voting: how often the AI was right at each level of agreement between its runs. */
+function Calibration({ rows, votes }: { rows: TriageRow[]; votes: ReportV2["triage_votes"] }) {
+  const cal = voteCalibration(rows);
+  if (!cal) {
+    return (
+      <p className="text-sm text-muted">
+        Not run yet. Triage now asks the AI {votes?.runs ?? 3} times and takes the majority; the share of runs that agree is the confidence an officer sees. Run{" "}
+        <code className="rounded bg-paper px-1">npm run evals -- --phases triage --split holdout</code> to measure whether that confidence holds up.
+      </p>
+    );
+  }
+  return (
+    <>
+      <table className="mt-1 w-full text-sm">
+        <thead className="text-left text-xs text-muted">
+          <tr>
+            <th className="py-1 pr-3">Confidence shown to the officer</th>
+            <th className="py-1 pr-3">Share of complaints</th>
+            <th className="py-1">Right category (95% interval)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {cal.levels.map((l) => (
+            <tr key={l.level} className="border-t border-line">
+              <td className="py-1.5 pr-3 capitalize">
+                {l.level} <span className="text-xs normal-case text-muted">({VOTE_LEVEL_TEXT[l.level].toLowerCase()})</span>
+              </td>
+              <td className="py-1.5 pr-3 tabular-nums">
+                {pct(l.share)} <span className="text-xs text-muted">({l.n})</span>
+              </td>
+              <td className="py-1.5">{l.n ? <Acc r={l.accuracy} /> : <span className="text-muted">–</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-2 text-sm">
+        {cal.ordered === null
+          ? "Every complaint landed on the same level, so this run cannot show whether the levels separate right from wrong answers."
+          : cal.ordered
+            ? "Higher confidence went with more right answers, so the label means something an officer can use."
+            : "Higher confidence did not always go with more right answers on this test set, so treat the label with care."}{" "}
+        Taking the majority of {cal.runs} runs was right {pct(cal.majority.rate)} of the time, against {pct(cal.first_run.rate)} for the first run alone. Calibration error{" "}
+        {cal.ece == null ? "–" : cal.ece.toFixed(2)} (0 means the share of runs that agreed matched how often they were right).
+      </p>
+      <p className="text-xs text-muted">
+        By agreement: {cal.by_agree.map((g) => `${g.agree} of ${g.answered} runs agreed, right ${g.accuracy.k}/${g.n}`).join("; ")}. Runs at temperature {votes?.temperature ?? "–"}, so they can
+        differ; runs that failed are not counted as disagreement.
+      </p>
+    </>
+  );
+}
+
+export default function TriageSection({
+  rows,
+  model,
+  agreement,
+  votes,
+  embedding,
+  tfidf,
+}: {
+  rows: TriageRow[];
+  model: string | null | undefined;
+  agreement: { n: number; agreement: number; kappa: number; labelled_by: string | null; changed: number } | null | undefined;
+  votes?: ReportV2["triage_votes"];
+  embedding?: ReportV2["triage_embedding"];
+  tfidf?: ReportV2["triage_tfidf"];
+}) {
   if (!rows.length) return null;
   const labels = [...COMPLAINT_CATEGORIES];
   const groups = [
@@ -104,9 +172,18 @@ export default function TriageSection({ rows, model, agreement }: { rows: Triage
           Does the AI put a complaint in the right category?
         </h2>
         <p className="mt-1 text-sm text-muted">
-          Triage suggests one of the ACC&apos;s {labels.length} categories for every complaint, and an officer confirms it. This compares the AI with two methods that use no AI: a
-          word-count classifier (naive Bayes) trained on the {rows.filter((r) => r.split === "dev" && r.source === "synthetic").length} practice complaints, and always picking the most
-          common category. The AI gets the complaint&apos;s facts only, not the category the complainant chose.
+          Triage suggests one of the ACC&apos;s {labels.length} categories for every complaint, and an officer confirms it. This compares the AI with three methods that send nothing to an AI provider: a
+          word-count classifier (naive Bayes) trained on the {rows.filter((r) => r.split === "dev" && r.source === "synthetic").length} practice complaints, an embedding classifier trained on the same
+          complaints, and always picking the most common category. The AI gets the complaint&apos;s facts only, not the category the complainant chose.
+        </p>
+        <p className="mt-1 text-sm text-muted">
+          The embedding baseline turns each complaint into 384 numbers with a multilingual sentence model ({embedding?.model ?? "multilingual-e5-small"}) that runs on the team&apos;s own
+          computer, then a logistic regression trained on the practice complaints picks the category{embedding ? ` (${embedding.trained_on} complaints, regularisation ${embedding.lambda} chosen by 5-fold cross-validation on them)` : ""}. No complaint text goes to an AI provider, so it is the
+          strongest method here that could run fully inside the ACC.
+        </p>
+        <p className="mt-1 text-sm text-muted">
+          The TF-IDF model weighs each word and word pair by how rare it is across complaints{tfidf ? ` (${tfidf.features} terms from ${tfidf.trained_on} practice complaints, regularisation ${tfidf.lambda} by 5-fold cross-validation)` : ""}. It needs no
+          download and no AI provider, so the app uses it as the fallback when the free AI quota runs out, labelled as such for the officer.
         </p>
 
         {groups.map((g) => (
@@ -127,7 +204,9 @@ export default function TriageSection({ rows, model, agreement }: { rows: Triage
                 </tr>
               </thead>
               <tbody>
-                <MethodRow name={`AI triage${model ? ` (${model})` : ""}`} m={m("ai", g.rows)} />
+                <MethodRow name={`AI triage${model ? ` (${model})` : ""}${votes && votes.runs > 1 ? `, majority of ${votes.runs} runs` : ""}`} m={m("ai", g.rows)} />
+                <MethodRow name="Embeddings + logistic regression" m={m("emb", g.rows)} note="Not run yet (npm run evals:embed)" />
+                <MethodRow name="TF-IDF + logistic regression" m={m("tfidf", g.rows)} note="Not run yet (npm run evals:offline)" />
                 <MethodRow name="Word-count classifier" m={m("nb", g.rows)} />
                 <MethodRow name="Always the most common" m={m("majority", g.rows)} />
               </tbody>
@@ -151,7 +230,7 @@ export default function TriageSection({ rows, model, agreement }: { rows: Triage
           )}
           <p className="text-xs text-muted">
             The real complaints are retold in the first person, without names, from the facts each source reports; all are in English, because published decisions are.
-            {" "}They are scored but never used to train the word-count classifier.
+            {" "}They are scored but never used to train either classifier.
           </p>
           <p className="text-xs text-muted">
             Language split of the held-back complaints: {langs.en} English, {langs.sw} Kiswahili, {langs.sheng} Sheng or mixed. Macro F1 weighs every category equally, so a method
@@ -178,6 +257,13 @@ export default function TriageSection({ rows, model, agreement }: { rows: Triage
               ? `A person on the team (${agreement.labelled_by ?? "unnamed"}) chose a category for ${agreement.n} complaints without seeing the test set's label: they agreed ${pct(agreement.agreement)} of the time (Cohen's kappa ${agreement.kappa.toFixed(2)}), and their category is used where they differed (${agreement.changed} changed).`
               : "The categories were written with the test set and have not yet been checked by a person on the team (npm run evals:triage-labels)."}
           </p>
+        </div>
+
+        <div className="mt-4">
+          <h3 className="text-sm font-semibold">
+            Can an officer trust the confidence label? <span className="font-normal text-muted">(held-back and real complaints together)</span>
+          </h3>
+          <Calibration rows={[...main.rows, ...(real?.rows ?? [])]} votes={votes} />
         </div>
 
         {groups.some((g) => g.key === "real") && (

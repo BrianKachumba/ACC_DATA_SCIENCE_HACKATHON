@@ -288,7 +288,7 @@ export default function EvalsPage() {
         </Card>
       </section>
 
-      <TriageSection rows={report.triage ?? []} model={report.triage_model} agreement={report.triage_agreement} />
+      <TriageSection rows={report.triage ?? []} model={report.triage_model} agreement={report.triage_agreement} votes={report.triage_votes} embedding={report.triage_embedding} tfidf={report.triage_tfidf} />
 
       {ret.n > 0 && (
         <section aria-labelledby="retrieval">

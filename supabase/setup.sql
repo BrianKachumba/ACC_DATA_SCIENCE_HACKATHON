@@ -1,6 +1,6 @@
 -- HakiLens: complete database setup in ONE file.
 -- Paste the whole file into Supabase > SQL Editor > New query and click Run once, on a fresh project.
--- It is supabase/migrations/0001 to 0010 joined together, in order.
+-- It is supabase/migrations/0001 to 0011 joined together, in order.
 
 -- ===== 0001_schema.sql =====
 -- HakiLens schema (Spec Section 7). Run in order in the Supabase SQL editor or with `supabase db push`.
@@ -1102,4 +1102,17 @@ create policy outbound_owner_read on outbound_messages for select
   using (recipient = 'complainant' and channel = 'dashboard'
          and exists (select 1 from complaints c where c.id = complaint_id and c.complainant_id = auth.uid()));
 -- No insert, update or delete policies.
+
+-- ===== 0011_triage_votes.sql =====
+-- 0011: consensus voting for triage. The AI picks the category several times (TRIAGE_VOTES,
+-- default 3) and the majority wins; these columns keep how the runs voted and the share that
+-- agreed, which the officer sees as the category's confidence. Older rows stay null.
+-- Safe to run more than once.
+
+alter table triage_results add column if not exists category_votes jsonb;
+alter table triage_results add column if not exists category_agreement real;
+
+alter table triage_results drop constraint if exists triage_results_category_agreement_range;
+alter table triage_results add constraint triage_results_category_agreement_range
+  check (category_agreement is null or (category_agreement >= 0 and category_agreement <= 1));
 
