@@ -66,6 +66,8 @@ export type PlantedResult = {
 
 export type IntakeResult = {
   id: string;
+  /** The officer checklist as structured, verified fields after extraction (lib/evals/quality.ts). */
+  checklist?: Record<string, boolean>;
   error?: string;
   latency_ms?: number;
   facts_verified: number;
@@ -118,6 +120,11 @@ export type ReportV2 = {
   /** The embedding baseline: which model made the vectors, how many dev cases trained it, chosen lambda. */
   triage_embedding?: { model: string; trained_on: number; lambda: number | null } | null;
   triage_tfidf?: { features: number; trained_on: number; lambda: number | null } | null;
+  /** Complaint completeness before (raw email or letter) and after HakiLens intake (lib/evals/quality.ts). */
+  intake_quality?: {
+    rows: { id: string; raw: Record<string, boolean>; structured: Record<string, boolean> | null }[];
+    detector: { key: string; agree: number; n: number }[];
+  } | null;
   /** Distress false alarms on ordinary held-back complaints (none mentions danger). */
   distress_on_complaints?: { n: number; patterns: number; classifier: number } | null;
   /** How often the team's own check of the categories agreed with the labels the test set was written with. */

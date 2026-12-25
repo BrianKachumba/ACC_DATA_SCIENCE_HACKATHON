@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "generated_at": "2026-12-25T20:31:32.686Z",
+ "generated_at": "2026-12-25T20:40:48.079Z",
  "status": "offline_only",
  "notes": [
   "The checks that need no API key were refreshed: distress screen, accusation patterns and the legal-reference checker on planted answers."
@@ -4783,6 +4783,195 @@
   "n": 79,
   "patterns": 1,
   "classifier": 0
+ },
+ "intake_quality": {
+  "rows": [
+   {
+    "id": "in-01",
+    "raw": {
+     "advocate": true,
+     "dates": true,
+     "amounts": true,
+     "instruction": true,
+     "documents": true,
+     "outcome": true
+    },
+    "structured": null
+   },
+   {
+    "id": "in-02",
+    "raw": {
+     "advocate": true,
+     "dates": true,
+     "amounts": true,
+     "instruction": false,
+     "documents": true,
+     "outcome": true
+    },
+    "structured": null
+   },
+   {
+    "id": "in-03",
+    "raw": {
+     "advocate": true,
+     "dates": true,
+     "amounts": true,
+     "instruction": false,
+     "documents": true,
+     "outcome": false
+    },
+    "structured": null
+   },
+   {
+    "id": "in-04",
+    "raw": {
+     "advocate": true,
+     "dates": true,
+     "amounts": true,
+     "instruction": false,
+     "documents": true,
+     "outcome": false
+    },
+    "structured": null
+   },
+   {
+    "id": "in-05",
+    "raw": {
+     "advocate": true,
+     "dates": true,
+     "amounts": true,
+     "instruction": false,
+     "documents": true,
+     "outcome": false
+    },
+    "structured": null
+   },
+   {
+    "id": "in-06",
+    "raw": {
+     "advocate": true,
+     "dates": true,
+     "amounts": true,
+     "instruction": true,
+     "documents": false,
+     "outcome": true
+    },
+    "structured": null
+   },
+   {
+    "id": "in-07",
+    "raw": {
+     "advocate": true,
+     "dates": true,
+     "amounts": true,
+     "instruction": false,
+     "documents": true,
+     "outcome": false
+    },
+    "structured": null
+   },
+   {
+    "id": "in-08",
+    "raw": {
+     "advocate": true,
+     "dates": true,
+     "amounts": false,
+     "instruction": false,
+     "documents": false,
+     "outcome": false
+    },
+    "structured": null
+   },
+   {
+    "id": "in-09",
+    "raw": {
+     "advocate": false,
+     "dates": true,
+     "amounts": true,
+     "instruction": true,
+     "documents": true,
+     "outcome": false
+    },
+    "structured": null
+   },
+   {
+    "id": "in-10",
+    "raw": {
+     "advocate": true,
+     "dates": true,
+     "amounts": true,
+     "instruction": true,
+     "documents": false,
+     "outcome": false
+    },
+    "structured": null
+   },
+   {
+    "id": "in-11",
+    "raw": {
+     "advocate": true,
+     "dates": true,
+     "amounts": false,
+     "instruction": false,
+     "documents": true,
+     "outcome": false
+    },
+    "structured": null
+   },
+   {
+    "id": "in-12",
+    "raw": {
+     "advocate": true,
+     "dates": true,
+     "amounts": true,
+     "instruction": true,
+     "documents": false,
+     "outcome": true
+    },
+    "structured": null
+   },
+   {
+    "id": "in-13",
+    "raw": {
+     "advocate": true,
+     "dates": true,
+     "amounts": true,
+     "instruction": false,
+     "documents": true,
+     "outcome": true
+    },
+    "structured": null
+   },
+   {
+    "id": "in-14",
+    "raw": {
+     "advocate": true,
+     "dates": true,
+     "amounts": true,
+     "instruction": false,
+     "documents": true,
+     "outcome": false
+    },
+    "structured": null
+   }
+  ],
+  "detector": [
+   {
+    "key": "advocate",
+    "agree": 12,
+    "n": 14
+   },
+   {
+    "key": "amounts",
+    "agree": 14,
+    "n": 14
+   },
+   {
+    "key": "dates",
+    "agree": 13,
+    "n": 14
+   }
+  ]
  },
  "triage_agreement": null
 }

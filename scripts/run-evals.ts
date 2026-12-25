@@ -40,6 +40,7 @@ import { COMPLAINT_CATEGORIES } from "../lib/config/acc";
 import { baselinePredictions, embeddingPredictions, tfidfPredictions, triagePack, type TriageCase, type TriageEmbeddings, type TriageRow } from "../lib/evals/triage";
 import { majorityVote, voteTemperature } from "../lib/triage-vote";
 import { classifyDistress } from "../lib/ai/distress-classifier";
+import { detectorAgreement, rawChecklist, structuredChecklist } from "../lib/evals/quality";
 import { allStrings, citedIdsInText, detectDistress, findBannedPhrases, redact, userData } from "../lib/ai/safety";
 import { keywordQuery } from "../lib/ai/rag-keywords";
 import { aiSettings, fitEmbedding, stripJsonFences } from "../lib/ai/provider";
@@ -546,7 +547,8 @@ async function phaseIntake() {
       const x = parse(IntakeExtractionOutput, res.raw);
       if (!x) throw new Error("Reply did not match the intake schema");
       const review = buildIntakeReview(x, c.text);
-      r = { id: c.id, latency_ms: res.ms, facts_verified: review.verifiedCount, facts_total: review.totalCount, fields: scoreIntake(c.gold, review, x) };
+      const verified = new Set(review.facts.filter((f) => f.verified).map((f) => f.key));
+      r = { id: c.id, latency_ms: res.ms, facts_verified: review.verifiedCount, facts_total: review.totalCount, fields: scoreIntake(c.gold, review, x), checklist: structuredChecklist(review.form, verified) };
     } catch (e) {
       if (stopsRun(e)) throw e;
       r = { id: c.id, error: (e as Error).message.slice(0, 300), facts_verified: 0, facts_total: 0, fields: [] };
@@ -671,6 +673,13 @@ function triageEmbeddingInfo(): ReportV2["triage_embedding"] {
   return { model: triageEmb.model, trained_on: info.trained_on, lambda: info.lambda };
 }
 
+function intakeQuality(): ReportV2["intake_quality"] {
+  return {
+    rows: INTAKE.map((c) => ({ id: c.id, raw: rawChecklist(c.text), structured: state.intake.find((r) => r.id === c.id && !r.error)?.checklist ?? null })),
+    detector: detectorAgreement(INTAKE as { text: string; gold: Record<string, unknown> }[]),
+  };
+}
+
 /** False alarms on ordinary complaints: the held-back triage complaints (none is about danger). */
 function distressOnComplaints(): ReportV2["distress_on_complaints"] {
   const xs = TRIAGE.filter((c) => c.split === "holdout");
@@ -747,6 +756,7 @@ function buildReport(status: ReportV2["status"], distress: DistressResult[], not
     triage_embedding: triageEmbeddingInfo(),
     triage_tfidf: triageTfidfInfo(),
     distress_on_complaints: distressOnComplaints(),
+    intake_quality: intakeQuality(),
     triage_agreement: triageAgreement(),
   };
 }
