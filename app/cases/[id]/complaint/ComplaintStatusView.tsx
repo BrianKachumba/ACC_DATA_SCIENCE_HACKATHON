@@ -107,6 +107,7 @@ export default function ComplaintStatusView({
               <p>
                 {e.event_type === "status_change" && <>Status changed to <strong>{STATUS_LABELS[e.payload_json.to as ComplaintStatus] ?? e.payload_json.to}</strong></>}
                 {e.event_type === "info_request" && <>ACC requested information: {e.payload_json.note}</>}
+                {e.event_type === "acc_message" && <>Message from the ACC: {e.payload_json.note}</>}
                 {e.event_type === "complainant_reply" && <>You replied: {e.payload_json.text}</>}
               </p>
             </li>

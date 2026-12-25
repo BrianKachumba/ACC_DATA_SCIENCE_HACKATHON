@@ -15,8 +15,16 @@ export default async function ComplaintPage({ params, searchParams }: { params: 
   const { data: complaint } = await supabase.from("complaints").select("*").eq("case_id", id).order("created_at", { ascending: false }).limit(1).maybeSingle();
 
   if (complaint && complaint.status !== "draft") {
-    const { data: events } = await supabase.from("complaint_events").select("id, event_type, payload_json, created_at").eq("complaint_id", complaint.id).order("created_at", { ascending: true });
-    return <ComplaintStatusView complaint={complaint} events={events ?? []} caseId={id} caseTitle={c.title} justSubmitted={submitted === "1"} />;
+    const [{ data: events }, { data: msgs }] = await Promise.all([
+      supabase.from("complaint_events").select("id, event_type, payload_json, created_at").eq("complaint_id", complaint.id).order("created_at", { ascending: true }),
+      // Messages the ACC sent to the complainant's page (RLS returns only those rows).
+      supabase.from("outbound_messages").select("id, body, created_at").eq("complaint_id", complaint.id).eq("channel", "dashboard"),
+    ]);
+    const all = [
+      ...(events ?? []),
+      ...((msgs ?? []) as { id: string; body: string; created_at: string }[]).map((m) => ({ id: m.id, event_type: "acc_message", payload_json: { note: m.body }, created_at: m.created_at })),
+    ].sort((a, b) => a.created_at.localeCompare(b.created_at));
+    return <ComplaintStatusView complaint={complaint} events={all} caseId={id} caseTitle={c.title} justSubmitted={submitted === "1"} />;
   }
 
   const { data: milestones } = await supabase

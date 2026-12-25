@@ -36,9 +36,16 @@ details, marital status or property.
   story itself are sent, because the AI needs them.
 - **Speech to text (Groq, outside Kenya), only if switched on.** The audio is sent to be transcribed and is not
   kept by HakiLens.
-- **Text messages (Africa's Talking), only if switched on.** The complainant's phone number and a short status
-  text with the complaint reference (no details of the complaint) go to the SMS provider. The demo uses its free
-  sandbox, which sends no real texts.
+- **Text messages (Africa's Talking), only if switched on.** Status texts carry only the complaint reference (no
+  details of the complaint). Messages an officer writes (an information request or update to the complainant, or a
+  message to the advocate) go with the officer's own words, cut to three SMS parts, so officers should not put
+  sensitive details in them. The phone number and text go to the SMS provider. The demo uses its free sandbox, which
+  sends no real texts.
+- **Email to advocates (Brevo), only if switched on.** The advocate's email address, the officer's message, the
+  complaint reference and, if chosen, a reply link go to the email provider. Complainants are never emailed.
+- **Delivery records.** Every staff message is kept per channel in `outbound_messages` (recipient, address, text,
+  delivered or not, and why). Only staff can read them; a complainant sees only the messages shown on their own
+  complaint page.
 - **Hosting.** The app runs on Vercel and the database on Supabase. Both keep data in the regions chosen in their
   settings, which may be outside Kenya.
 - **What HakiLens logs about AI calls.** It never stores the text sent to the AI, only a hash of it, plus the AI's

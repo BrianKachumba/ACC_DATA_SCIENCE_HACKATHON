@@ -2,6 +2,7 @@
 // (Spec 11.4). Every transition writes a complaint_events row and an audit_log row.
 import { NextResponse, after } from "next/server";
 import { notifyStatusBySms } from "@/lib/sms/notify";
+import { messageComplainant, type Delivery } from "@/lib/notify/outbound";
 import { z } from "zod";
 import { ApiError, handleError, parseBody, requireApiRole, writeAudit } from "@/lib/api";
 import { COMPLAINT_STATUSES, findTransition } from "@/lib/workflow/status";
@@ -40,16 +41,27 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const { error: e2 } = await supabase.from("complaint_events").insert(events);
     if (e2) throw e2;
     await writeAudit(req, user.id, `status:${c.status}->${body.to}`, "complaint", c.id);
-    // A text to the complainant, if SMS is set up and they gave a phone number (after the response).
-    after(async () => {
+    // An information request goes to the complainant by text with the officer's own words, and the
+    // officer sees at once whether it was delivered. Other status changes get the short status text
+    // after the response.
+    let deliveries: Delivery[] = [];
+    if (body.to === "info_requested" && body.note) {
       try {
-        await notifyStatusBySms(c.id, body.to);
+        deliveries = await messageComplainant({ complaintId: c.id, body: body.note, actorId: user.id, isRequest: true });
       } catch (e) {
-        console.error("sms failed", e);
+        console.error("message failed", e);
       }
-    });
+    } else {
+      after(async () => {
+        try {
+          await notifyStatusBySms(c.id, body.to);
+        } catch (e) {
+          console.error("sms failed", e);
+        }
+      });
+    }
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, deliveries });
   } catch (e) {
     return handleError(e);
   }

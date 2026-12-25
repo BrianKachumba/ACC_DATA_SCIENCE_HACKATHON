@@ -173,6 +173,22 @@ with **+254700000002** (Otieno's number in the demo data).
 - [ ] Officer Achieng takes it into review: a second text says an officer is reviewing it.
 - [ ] No text contains any detail of the complaint, only the reference.
 
+### Staff messages: SMS to complainant and advocate, email to advocate (optional)
+Run migration `0010_outbound_messages.sql` once. For email, set `BREVO_API_KEY`, `EMAIL_FROM` (a sender you verified
+in Brevo's free plan) and `EMAIL_FROM_NAME` in Vercel. In the simulator, also start a phone with **+254700000099**
+(use it as the advocate's number).
+- [ ] As Officer Achieng, open Otieno's complaint → **Messages** → *To the complainant* → **Request information**,
+      pick a template → the preview shows the exact text and its SMS parts → **Send request**. Delivery shows
+      *Complaint page: Sent*, *SMS: Sent*; the simulator phone gets the officer's words with the reference.
+- [ ] Choose **Send an update** instead → status does not change; Otieno sees *Message from the ACC* on his
+      complaint page and gets a text.
+- [ ] *To the advocate* → mobile `0700000099`, your own email → tick the secure link → **Send to advocate**.
+      The simulator gets an SMS ending *Respond: https://…/reply/…*; the email arrives with the link and the
+      respond-by date. The **Advocate reply** tab shows the new link.
+- [ ] Without SMS or email set up, the same sends succeed and the delivery list says *Not sent: SMS not configured*
+      / *Email not configured* (nothing fails).
+- [ ] Message history lists every send with a pill per channel.
+
 ### Admin
 - [ ] `/admin` lists knowledge base documents and chunk counts.
 - [ ] Set a role by email (e.g. make `grace.demo@example.com` an officer, then back to complainant).

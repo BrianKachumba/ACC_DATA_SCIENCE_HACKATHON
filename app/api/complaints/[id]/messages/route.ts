@@ -1,0 +1,87 @@
+// POST: ACC staff send a message.
+//   { recipient: "complainant", body }                       → complaint page + SMS
+//   { recipient: "advocate", body, phone?, email?, include_reply_link? } → SMS + email
+// The advocate's phone and email are saved on the complaint for next time. With
+// include_reply_link, a fresh reply link is made (any earlier working link is withdrawn) and added.
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { ApiError, handleError, parseBody, requireApiRole, writeAudit } from "@/lib/api";
+import { createAdminClient } from "@/lib/db/admin";
+import { hashReplyToken, newReplyToken, replyDates } from "@/lib/reply/token";
+import { publicBaseUrl } from "@/lib/site-url";
+import { messageAdvocate, messageComplainant } from "@/lib/notify/outbound";
+import type { ComplaintPack } from "@/lib/ai/schemas";
+
+const OPEN = new Set(["submitted", "under_review", "info_requested"]);
+
+const Body = z.discriminatedUnion("recipient", [
+  z.object({ recipient: z.literal("complainant"), body: z.string().trim().min(2).max(1000) }),
+  z.object({
+    recipient: z.literal("advocate"),
+    body: z.string().trim().min(2).max(2000),
+    phone: z.string().trim().max(30).optional().nullable(),
+    email: z.string().trim().max(200).optional().nullable(),
+    include_reply_link: z.boolean().optional(),
+  }),
+]);
+
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const { id } = await params;
+    const { supabase, user } = await requireApiRole(["officer", "supervisor"]);
+    const body = await parseBody(req, Body);
+    // Read with the staff member's own rights, so RLS decides whether they may see it.
+    const { data: c } = await supabase.from("complaints").select("id, status, reference_number, structured_json").eq("id", id).single();
+    if (!c) throw new ApiError(404, "Complaint not found.");
+
+    if (body.recipient === "complainant") {
+      const deliveries = await messageComplainant({ complaintId: c.id, body: body.body, actorId: user.id, isRequest: false });
+      await writeAudit(req, user.id, "message_complainant", "complaint", c.id);
+      return NextResponse.json({ deliveries });
+    }
+
+    if (!body.phone && !body.email) throw new ApiError(400, "Enter the advocate's mobile number or email address.");
+    const db = createAdminClient();
+    await db.from("complaints").update({ advocate_contact: { phone: body.phone || null, email: body.email || null } } as never).eq("id", c.id);
+
+    const pack = c.structured_json as ComplaintPack;
+    let replyUrl: string | null = null;
+    let respondBy: string | null = null;
+    if (body.include_reply_link) {
+      if (!OPEN.has(c.status)) throw new ApiError(409, "A reply link can only be made for an open complaint.");
+      const now = new Date();
+      await db.from("advocate_reply_links").update({ revoked_at: now.toISOString() } as never).eq("complaint_id", c.id).is("revoked_at", null).gt("expires_at", now.toISOString());
+      const token = newReplyToken();
+      const dates = replyDates(now);
+      const { error } = await db.from("advocate_reply_links").insert({
+        complaint_id: c.id,
+        token_hash: hashReplyToken(token),
+        advocate_name: pack.advocate_details?.name ?? null,
+        advocate_lsk: pack.advocate_details?.lsk_number ?? null,
+        created_by: user.id,
+        respond_by: dates.respondBy,
+        expires_at: dates.expiresAt,
+      } as never);
+      if (error) throw error;
+      replyUrl = `${publicBaseUrl(new URL(req.url).origin)}/reply/${token}`;
+      respondBy = dates.respondBy;
+      await writeAudit(req, user.id, "advocate_link_created", "complaint", c.id);
+    }
+
+    const deliveries = await messageAdvocate({
+      complaintId: c.id,
+      reference: c.reference_number ?? "",
+      advocateName: pack.advocate_details?.name ?? null,
+      body: body.body,
+      phone: body.phone ?? null,
+      email: body.email ?? null,
+      replyUrl,
+      respondBy,
+      actorId: user.id,
+    });
+    await writeAudit(req, user.id, "message_advocate", "complaint", c.id);
+    return NextResponse.json({ deliveries, replyUrl });
+  } catch (e) {
+    return handleError(e);
+  }
+}

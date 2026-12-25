@@ -14,6 +14,8 @@ import { CHANNEL_LABELS } from "@/lib/analytics";
 import { api } from "@/lib/fetcher";
 import SimilarPanel from "./SimilarPanel";
 import AdvocateReplyPanel, { type AdvocateReply, type ReplyLinkRow } from "./AdvocateReplyPanel";
+import MessagesPanel, { type OutboundRow } from "./MessagesPanel";
+export type { OutboundRow };
 
 type Complaint = {
   id: string;
@@ -66,6 +68,7 @@ export default function ComplaintDetail(props: {
   sources: Source[];
   replyLinks: ReplyLinkRow[];
   replies: AdvocateReply[];
+  outbound: OutboundRow[];
 }) {
   const router = useRouter();
   const { complaint: c, triage, me } = props;
@@ -77,7 +80,7 @@ export default function ComplaintDetail(props: {
   const pack = c.structured_json;
   const isIntake = !!c.intake_channel && c.intake_channel !== "portal";
   // Intake complaints have no portal timeline or messages; portal complaints have no "Original".
-  const tabs = TABS.filter((t) => (isIntake ? !["Timeline", "Messages"].includes(t) : t !== "Original"));
+  const tabs = TABS.filter((t) => (isIntake ? t !== "Timeline" : t !== "Original"));
 
   async function run(fn: () => Promise<unknown>) {
     setBusy(true);
@@ -268,7 +271,19 @@ export default function ComplaintDetail(props: {
       )}
 
       {tab === "Messages" && (
-        <MessagesPanel complaintId={c.id} canRequest={allowedNextStatuses(c.status, me.role).some((t) => t.to === "info_requested")} events={props.events.filter((e) => ["info_request", "complainant_reply"].includes(e.event_type))} busy={busy} run={run} />
+        <MessagesPanel
+          complaintId={c.id}
+          canRequest={allowedNextStatuses(c.status, me.role).some((t) => t.to === "info_requested")}
+          canLink={["submitted", "under_review", "info_requested"].includes(c.status)}
+          hasAccount={!isIntake}
+          advocateName={pack.advocate_details?.name ?? null}
+          advocateContact={(c as { advocate_contact?: { phone?: string | null; email?: string | null } | null }).advocate_contact ?? null}
+          events={props.events.filter((e) => ["info_request", "complainant_reply"].includes(e.event_type))}
+          outbound={props.outbound}
+          templates={INFO_TEMPLATES}
+          busy={busy}
+          run={run}
+        />
       )}
     </div>
   );
@@ -402,30 +417,3 @@ function NotesPanel({ complaintId, events, name, busy, run }: { complaintId: str
   );
 }
 
-function MessagesPanel({ complaintId, canRequest, events, busy, run }: { complaintId: string; canRequest: boolean; events: Event[]; busy: boolean; run: (fn: () => Promise<unknown>) => void }) {
-  const [text, setText] = useState("");
-  return (
-    <Card className="space-y-3">
-      {canRequest ? (
-        <>
-          <p className="text-sm font-medium">Request more information from the complainant</p>
-          <div className="flex flex-wrap gap-1.5">
-            {INFO_TEMPLATES.map((t) => <button key={t} onClick={() => setText(t)} className="rounded-full border border-line px-3 py-1 text-xs hover:border-brand">{t.slice(0, 48)}…</button>)}
-          </div>
-          <Textarea value={text} onChange={(e) => setText(e.target.value)} />
-          <Button size="sm" disabled={busy || !text.trim()} onClick={() => run(async () => { await api(`/api/complaints/${complaintId}/status`, { method: "PATCH", json: { to: "info_requested", note: text } }); setText(""); })}>Send request</Button>
-        </>
-      ) : (
-        <p className="text-sm text-muted">Information can be requested while the complaint is under review.</p>
-      )}
-      <ul className="space-y-2 text-sm">
-        {events.map((e) => (
-          <li key={e.id} className={clsx("rounded-lg p-2", e.event_type === "complainant_reply" ? "bg-brand-soft" : "bg-paper")}>
-            <p className="text-xs text-muted">{e.event_type === "complainant_reply" ? "Complainant" : "ACC"} · {new Date(e.created_at).toLocaleString("en-KE")}</p>
-            <p>{String(e.payload_json.note ?? e.payload_json.text ?? "")}</p>
-          </li>
-        ))}
-      </ul>
-    </Card>
-  );
-}

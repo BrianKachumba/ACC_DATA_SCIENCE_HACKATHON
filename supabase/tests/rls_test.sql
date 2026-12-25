@@ -418,3 +418,35 @@ do $$ begin
   raise notice 'PASS 31: explanations are read-only for signed-in users';
 end $$;
 reset role;
+
+-- 32. Staff messages: staff read every delivery record; a complainant reads only the messages shown
+--     on their own complaint page (no phone numbers, no advocate messages); nobody writes directly.
+reset role;
+set request.jwt.claim.sub = '';
+insert into outbound_messages (complaint_id, batch_id, recipient, channel, to_address, body, status) values
+ ('44444444-0000-0000-0000-000000000001', gen_random_uuid(), 'complainant', 'dashboard', null, 'Update for B', 'sent'),
+ ('44444444-0000-0000-0000-000000000001', gen_random_uuid(), 'complainant', 'sms', '+254712000000', 'SMS for B', 'sent'),
+ ('44444444-0000-0000-0000-000000000001', gen_random_uuid(), 'advocate', 'email', 'adv@test', 'To the advocate', 'sent');
+set role authenticated;
+set request.jwt.claim.sub = 'cccccccc-0000-0000-0000-000000000003';
+do $$ begin
+  if (select count(*) from outbound_messages) <> 3 then raise exception 'FAIL: staff cannot read delivery records'; end if;
+  begin
+    insert into outbound_messages (complaint_id, batch_id, recipient, channel, body, status) values ('44444444-0000-0000-0000-000000000001', gen_random_uuid(), 'complainant', 'dashboard', 'Forged', 'sent');
+    raise exception 'FAIL: staff wrote a message record directly';
+  exception when insufficient_privilege then null;
+  end;
+  raise notice 'PASS 32a: staff read delivery records but cannot write them directly';
+end $$;
+set request.jwt.claim.sub = 'bbbbbbbb-0000-0000-0000-000000000002';
+do $$ begin
+  if (select count(*) from outbound_messages) <> 1 then raise exception 'FAIL: complainant sees % message rows, expected 1', (select count(*) from outbound_messages); end if;
+  if exists (select 1 from outbound_messages where channel <> 'dashboard' or recipient <> 'complainant') then raise exception 'FAIL: complainant sees SMS or advocate rows'; end if;
+  raise notice 'PASS 32b: complainants see only messages on their own complaint page';
+end $$;
+set request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000001';
+do $$ begin
+  if (select count(*) from outbound_messages) <> 0 then raise exception 'FAIL: another complainant sees messages'; end if;
+  raise notice 'PASS 32c: other complainants see none';
+end $$;
+reset role;
