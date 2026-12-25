@@ -813,6 +813,24 @@ async function main() {
     status = "partial";
     notes.push(`${missing} generative case(s) are not scored yet (not run, or provider errors); run again to include them.`);
   }
+  // The report shows BOTH splits: add the other split's saved results (read only; nothing below
+  // saves state again), so a dev run does not hide the held-back results and vice versa.
+  if (SPLIT !== "all") {
+    const otherFile = `evals/runs/state-${SPLIT === "dev" ? "holdout" : "dev"}.json`;
+    if (existsSync(otherFile)) {
+      const o = JSON.parse(readFileSync(otherFile, "utf8")) as Partial<State>;
+      const add = <T extends { id: string }>(mine: T[], theirs: T[] | undefined, key: (x: T) => string = (x) => x.id) => {
+        const have = new Set(mine.map(key));
+        for (const x of theirs ?? []) if (!have.has(key(x))) mine.push(x);
+      };
+      add(state.generative, o.generative, (x) => `${x.id}#${x.run}`);
+      add(state.retrieval, o.retrieval);
+      add(state.planted, o.planted);
+      add(state.intake, o.intake);
+      add(state.triage!, o.triage);
+      add(state.distress_ai!, o.distress_ai);
+    }
+  }
   // Built after the online phases so the AI's own distress check from this run is included.
   const distress = phaseOffline();
   let report = buildReport(status, distress, notes);
