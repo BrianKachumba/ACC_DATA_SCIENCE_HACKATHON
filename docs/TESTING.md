@@ -160,6 +160,13 @@ Log in as `amina.demo@example.com` → **New case**:
 - [ ] **Analytics**: charts by category, month, status, ageing, completeness, county and channel; *Show table* works.
 - [ ] *Avg days from receipt to registration* shows a number once an intake complaint exists.
 - [ ] Repeat complaints table lists `DEMO/2019/0457` (3, or 4 after Otieno files), labelled "not findings".
+- [ ] The warning at the top shows *Statistically unusual volume*; hover it for the expected count and p-value.
+- [ ] **Emerging issues** lists themes named by their words, with counts for the last 30 days (needs 8+ filed complaints).
+- [ ] **Queue simulation**: drag *Review hours per officer per day* down to 1.5 → workload goes over 100%, and the
+      urgent-wait gap between *Oldest first* and *Urgent first* widens; numbers come with 95% ranges.
+- [ ] Turn off the AI key (or wait until the free quota is used), then **Run triage now** on a complaint → a
+      triage appears marked *fallback: TF-IDF word model (AI unavailable)* with a **Re-run AI triage** button.
+- [ ] `/research` (logged out) shows data, methods, results and limits, with the same numbers as `/evals`.
 - [ ] The queue and Analytics show a warning: *3 complaints received in the last 90 days name Benson K. Omondi (DEMO/2019/0457)*, with the categories, worded as complaints received, not findings. **See them** lists the three. Officers do not see it.
 - [ ] Open Njoroge (resolved) → **Move to: Closed** with a note (officers cannot do this step).
 - [ ] Reassign Kiprono to Officer Mwangi; Activity shows the assignment.
@@ -198,8 +205,8 @@ in Brevo's free plan) and `EMAIL_FROM_NAME` in Vercel. In the simulator, also st
 ## 5. Automated checks
 
 ```bash
-npm test               # 256 unit tests
-sudo bash supabase/tests/run-local.sh   # 25 database access tests on a throwaway local Postgres
+npm test               # 315 unit tests
+sudo bash supabase/tests/run-local.sh   # 34 database access tests on a throwaway local Postgres
 npm run ai:check       # AI key, models, embeddings, search
 npm run evals:offline  # evaluation checks that need no API key
 npm run evals          # the AI evaluation on free-tier keys: paced, cached and resumable

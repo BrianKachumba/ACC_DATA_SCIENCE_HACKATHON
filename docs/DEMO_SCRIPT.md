@@ -57,15 +57,27 @@ complaints that name the same advocate."
 *Back on the queue: New intake, then Load a demo email, then Draft with AI, then tap an evidence chip.*
 "Most complaints still arrive by email or letter. The officer pastes the email, and every fact links to the
 exact words it came from."
-*If pull request 8 is merged: open the Advocate reply tab, then the reply page in another tab.*
-"The advocate gets a private link to read the complaint and respond. It is fair to both sides."
+*Open Messages, then To the advocate: enter 0700000099 and your email, tick the secure link, Send.*
+"The officer messages the advocate once: it goes by SMS and email, with a private link to read the complaint and
+respond. Every delivery is recorded. It is fair to both sides."
+*Show the simulator phone and the email arriving, then the Advocate reply tab.*
 
-### 6. Updates and oversight (30 seconds) — Supervisor Wekesa
-*Open the warning at the top of the queue (pull request 7), then Analytics.*
-"Supervisors see patterns, like three complaints received about one advocate in 90 days, worded as complaints
-received, never as findings."
-*If pull request 9 is merged: show the simulator phone with the status texts.*
-"Complainants without a smartphone get a short text whenever their complaint moves."
+### 6. Oversight, with numbers (45 seconds) — Supervisor Wekesa
+*Open the warning at the top of the queue and point at "Statistically unusual volume".*
+"Three complaints about one advocate in 90 days: a Poisson test says that is unusual for 20,000 advocates. Two
+would not be. Still complaints received, never findings."
+*Analytics: scroll to Emerging issues, then the queue simulation; drag the review-hours slider down.*
+"Complaints grouped by what they say, so a new problem shows before a category exists. And what triage changes:
+at the ACC's real rate of 147 complaints a quarter, when officers are stretched, urgent complaints reach someone
+days sooner. Others wait a little longer, and we show that too."
+*Show the simulator phone with the status texts.*
+"Complainants without a smartphone get a text whenever their complaint moves."
+
+### 6b. The data science (30 seconds) — `/research`
+*Scroll: triage table, distress table.*
+"Every model is beaten against something simpler, on cases it never saw. The trained distress classifier raised
+the catch on held-back messages from 9 of 18 to 13 of 18 with no extra false alarms; when the AI quota runs out, a
+word model we trained keeps triage going."
 
 ### 7. Close (15 seconds) — home page
 "HakiLens: legal information, not legal advice. Every legal statement cites a source or says it found none,

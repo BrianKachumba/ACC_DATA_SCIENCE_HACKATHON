@@ -9,6 +9,7 @@ Challenge: build an AI-powered Case Management System for the Advocates Complain
 |---|---|
 | **Live demo** | https://acc-data-science-hackathon.vercel.app |
 | **Judge testing guide** | [JUDGES.md](JUDGES.md): logins, a 5-minute tour and a 20-minute deep test |
+| **The data science** | https://acc-data-science-hackathon.vercel.app/research: data, methods, results and limits on one page |
 | **AI scorecard** | https://acc-data-science-hackathon.vercel.app/evals: 325 test items, checkers tested on planted faults |
 | **Data protection** | [docs/DATA_PROTECTION.md](docs/DATA_PROTECTION.md): what data goes where, and what the Data Protection Act, 2019 needs before real use |
 | **Developer** | Brian Kachumba |
@@ -65,7 +66,18 @@ way to see completeness, urgency, deadlines or patterns across complaints.
   - **Similar complaints**: nearest by wording, plus complaints received about the same advocate's LSK number
   - private notes, information requests, and an **enforced status workflow**
 - **Supervisor analytics:** volumes, categories, ageing, counties, completeness, time to first action, and
-  repeat complaints received per advocate (complaints received, not findings).
+  repeat complaints received per advocate (complaints received, not findings), plus:
+  - **Emerging issues:** complaints grouped by what they say (spherical k-means, k by silhouette), named by their
+    distinctive words, with growth over 30 days
+  - **Queue simulation:** oldest-first against triage-first on the ACC's published complaint rate, 100 runs with
+    95% ranges, assumptions adjustable
+  - **Statistical repeat-complaint warnings:** a Poisson test against an even spread over practising advocates,
+    Bonferroni-corrected, with a fairness note
+- **Messages by SMS and email:** information requests and updates go to the complainant's page and by SMS
+  (Africa's Talking); messages to the advocate go by SMS and email (Brevo free plan), optionally with a secure
+  reply link. Every delivery is recorded per channel.
+- **Triage that never stalls:** if the AI is unavailable or the free quota is used up, a TF-IDF + logistic
+  regression model inside the app suggests the category, clearly labelled as the fallback.
 - **Audit log** of every staff view, print and action.
 
 ## 3. Responsible AI by design
@@ -82,6 +94,19 @@ way to see completeness, urgency, deadlines or patterns across complaints.
 | Safety | Danger or distress in any text shows emergency contacts (999, 112, 1195) instead of continuing |
 
 ## 4. Data science and evaluation
+
+The summary is at [/research](https://acc-data-science-hackathon.vercel.app/research). In short:
+
+| Question | Method | Compared with |
+|---|---|---|
+| Right complaint category? | LLM with consensus voting (3 runs, agreement as confidence) | Multilingual embeddings + logistic regression; TF-IDF + logistic regression (cross-validated); naive Bayes; majority class. Scored on held-back written and real complaints, macro F1, accuracy weighted by the ACC's real complaint mix |
+| Someone in danger? | Patterns + a trained letter-n-gram classifier (threshold by cross-validation for ≥95% recall) + the AI's own check | Each layer alone, on held-back messages; false alarms on ordinary complaints |
+| Does triage help the ACC? | Discrete-time queue simulation, common random numbers, 100 runs | Oldest-first |
+| Is a repeat-complaint count unusual? | Poisson test, Bonferroni over all practising advocates | Fixed thresholds |
+| Do complaints arrive complete? | Six-item officer checklist, detectors checked against hand-written answers | Raw email or letter against after intake |
+| New kinds of problem? | Spherical k-means on embeddings or TF-IDF, k by silhouette | Fixed categories |
+
+The free-tier run plan for the full evaluation is in [docs/EVAL_RUN_PLAN.md](docs/EVAL_RUN_PLAN.md).
 
 - **Knowledge base:** the Advocates Act (Cap. 16, as at 26 Apr 2024), the Advocates (Remuneration) Order,
   the Advocates (Accounts) Rules and the ACC (Structure and Procedure) Rules. That is 261 sections,
@@ -134,7 +159,7 @@ pgvector) · any OpenAI-compatible LLM (tested on Google Gemini) · Zod · Recha
 
 1. `npm install`
 2. **Supabase:** create a project. In the SQL Editor, run `supabase/setup.sql` once (it is `supabase/migrations/0001`
-   to `0006` joined in order).
+   to `0011` joined in order).
 3. **Settings:** `cp .env.example .env.local` and fill it in (Supabase keys and an AI key; Gemini works on
    the free tier).
 4. **Check the AI setup:** `npm run ai:check`
@@ -148,8 +173,8 @@ Deployment: [docs/DEPLOY.md](docs/DEPLOY.md). Backup demo video: [docs/DEMO_SCRI
 
 | Command | What it proves |
 |---|---|
-| `npm test` | 256 unit tests: Process-check rules, status workflow (and that the database enforces the same one), AI output schemas, accusation and distress patterns, redaction, intake quote checking, duplicate and LSK rules, evaluation statistics and checkers, knowledge-base integrity, seed data, translations |
-| `sudo bash supabase/tests/run-local.sh` | 25 database access tests on a local Postgres: users cannot see each other's cases; staff see only filed complaints and shared entries; staff cannot rewrite a complaint, skip the workflow or widen what they can see; complainants cannot set due dates or assignments; officer intake rules; nobody can promote themselves |
+| `npm test` | 315 unit tests: Process-check rules, status workflow (and that the database enforces the same one), AI output schemas, accusation and distress patterns, redaction, intake quote checking, duplicate and LSK rules, evaluation statistics and checkers, knowledge-base integrity, seed data, translations, SMS and email wording, the triage and distress models, the queue simulation, the Poisson test, theme clustering and the completeness checklist |
+| `sudo bash supabase/tests/run-local.sh` | 34 database access tests on a local Postgres: users cannot see each other's cases; staff see only filed complaints and shared entries; staff cannot rewrite a complaint, skip the workflow or widen what they can see; complainants cannot set due dates or assignments; officer intake rules; nobody can promote themselves; staff message records are staff-only, and complainants see only messages on their own page |
 | `npm run evals:offline` | The evaluation checks that need no API key (distress screen, checker tests on planted answers) |
 | `npm run evals` | The full AI evaluation on free-tier keys (paced, cached, resumable); refreshes `/evals` |
 | `npm run evals:labels -- export` / `import` | The 50-pair human labelling sheet for the citation judge |
@@ -179,10 +204,10 @@ docs/                deployment guide and full test checklist
 - Next steps:
   - phone-number sign-in for people without email
   - secure evidence uploads
-  - an advocate's right-of-reply step
   - photos of letters for officer intake (text PDFs and pasted text work today)
-  - SMS and email notifications
+  - live SMS (the demo uses Africa's Talking's free sandbox) and a sender domain for email
   - more laws (Constitution Arts. 47, 48, 50 and 159; Civil Procedure)
+  - more real complaints for testing, from Advocates Disciplinary Tribunal decisions
 
 ## 10. Sources and licences
 
