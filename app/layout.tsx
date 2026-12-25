@@ -80,7 +80,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <footer className="no-print border-t border-line bg-card">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted">
             <p>{t("footer.notAdvice")}</p>
-            <span className="flex gap-4"><Link href="/evals" className="underline">{t("footer.evals")}</Link><Link href="/privacy" className="underline">{t("footer.privacy")}</Link></span>
+            <span className="flex gap-4"><Link href="/research" className="underline">{t("footer.research")}</Link><Link href="/evals" className="underline">{t("footer.evals")}</Link><Link href="/privacy" className="underline">{t("footer.privacy")}</Link></span>
           </div>
         </footer>
       </body>

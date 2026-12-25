@@ -1,0 +1,246 @@
+// The data science behind HakiLens, on one page: data, methods, results and limits. Numbers are
+// read from evals/results.json and the model files at build time, so they always match /evals.
+import type { Metadata } from "next";
+import Link from "next/link";
+import raw from "@/evals/results.json";
+import mix from "@/config/acc-complaint-mix.json";
+import triageModel from "@/lib/triage-model.json";
+import distressModel from "@/lib/ai/distress-model.json";
+import { distressMetrics, type ReportV2 } from "@/lib/evals/report-v2";
+import { methodMetrics, mixShares, mixWeightedAccuracy, type Method, type TriageRow } from "@/lib/evals/triage";
+import { CHECKLIST } from "@/lib/evals/quality";
+import { COMPLAINT_CATEGORIES } from "@/lib/config/acc";
+import { DEFAULT_PARAMS, replicate } from "@/lib/sim/queue";
+import { repeatTest } from "@/lib/warnings";
+import { Card } from "@/components/ui";
+
+export const metadata: Metadata = { title: "HakiLens: the data science" };
+
+const report = raw as unknown as ReportV2;
+const pct = (k: number, n: number) => (n ? `${Math.round((k / n) * 100)}%` : "—");
+const frac = (k: number, n: number) => (n ? `${k}/${n} (${pct(k, n)})` : "not measured yet");
+
+function H2({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <h2 id={id} className="font-serif text-xl font-semibold tracking-tight">
+      {children}
+    </h2>
+  );
+}
+
+export default function ResearchPage() {
+  // Triage: held-back written complaints and the real ones.
+  const rows = (report.triage ?? []) as TriageRow[];
+  const labels = [...COMPLAINT_CATEGORIES];
+  const written = rows.filter((r) => r.source === "synthetic" && r.split === "holdout");
+  const real = rows.filter((r) => r.source !== "synthetic");
+  const shares = mixShares(mix.acc_labels);
+  const methods: { m: Method; name: string; api: string }[] = [
+    { m: "ai", name: "LLM triage (majority of 3 runs)", api: "AI provider, 3 calls" },
+    { m: "emb", name: "Multilingual embeddings + logistic regression", api: "Runs locally" },
+    { m: "tfidf", name: "TF-IDF + logistic regression (the app's fallback)", api: "Runs in the app" },
+    { m: "nb", name: "Naive Bayes (word counts)", api: "Runs in the app" },
+    { m: "majority", name: "Always the most common category", api: "—" },
+  ];
+
+  // Distress: the three screens on held-back cases.
+  const d = (s: Parameters<typeof distressMetrics>[1]) => distressMetrics(report.distress ?? [], s).holdout;
+  const screens = [
+    { name: "Fixed patterns", m: d("got") },
+    { name: "Trained classifier (letter n-grams)", m: d("ml") },
+    { name: "Patterns or classifier (before any AI call)", m: d("combined") },
+    { name: "AI's own check in each chat answer", m: d("ai") },
+    { name: "Any of the three", m: d("all_three") },
+  ];
+
+  // Queue simulation at the published ACC rate, under the default (stated) assumptions, and when overloaded.
+  const sim = replicate(DEFAULT_PARAMS, 100);
+  const busy = replicate({ ...DEFAULT_PARAMS, reviewHoursPerOfficerPerDay: 1.5 }, 100);
+
+  // Repeat complaints: what count is unusual at the ACC's volume.
+  const quarter = mix.acc_labels.reduce((a, l) => a + l.count, 0);
+  const two = repeatTest(2, quarter, 20000);
+  const three = repeatTest(3, quarter, 20000);
+
+  // Completeness.
+  const q = report.intake_quality;
+  const rawItems = q ? q.rows.reduce((a, r) => a + CHECKLIST.filter((i) => r.raw[i.key]).length, 0) : 0;
+  const strRows = q ? q.rows.filter((r) => r.structured) : [];
+  const strItems = strRows.reduce((a, r) => a + CHECKLIST.filter((i) => r.structured![i.key]).length, 0);
+
+  const moneyShare = mix.acc_labels.filter((l) => l.category === "Handling of client money").reduce((a, l) => a + l.count, 0);
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-8">
+      <div>
+        <p className="text-xs uppercase tracking-wide text-muted">Research summary</p>
+        <h1 className="font-serif text-3xl font-semibold tracking-tight sm:text-4xl">The data science behind HakiLens</h1>
+        <p className="mt-3 max-w-prose text-muted">
+          Every model in HakiLens is compared with a simpler method, measured on cases it never saw, and reported with its uncertainty, including where it falls short. Full results, every
+          test case and the failures are on the <Link href="/evals" className="text-brand underline">scorecard</Link>.
+        </p>
+        <p className="mt-2 text-xs text-muted">
+          Scorecard status: {report.status === "complete" ? "complete" : report.status === "partial" ? "partly measured (run in progress on free API limits)" : "offline checks only so far; AI runs in progress"}.
+          Generated {new Date(report.generated_at).toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric" })}.
+        </p>
+      </div>
+
+      <Card>
+        <H2 id="data">1. Data</H2>
+        <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm">
+          <li>
+            <strong>Kenyan law, verbatim:</strong> the Advocates Act, the Remuneration Order, the Accounts Rules and the ACC Procedure Rules, 261 sections from Kenya Law PDFs, checked word by
+            word (0 words changed).
+          </li>
+          <li>
+            <strong>The ACC&apos;s real complaint mix:</strong> {quarter} complaints classified from {mix.period}, {moneyShare} of them ({pct(moneyShare, quarter)}) about clients&apos; money (
+            <a href={mix.source_url} className="underline" target="_blank" rel="noreferrer">
+              {mix.source}
+            </a>
+            ). Used to weight accuracy and to set the simulation&apos;s arrival rate.
+          </li>
+          <li>
+            <strong>{rows.length} labelled complaints</strong> for triage: {rows.filter((r) => r.split === "dev").length} for training, {written.length} written and held back, and {real.length}{" "}
+            real complaints retold without names from published court decisions and news reports. English, Kiswahili and Sheng.
+          </li>
+          <li>
+            <strong>{(report.distress ?? []).length} distress messages</strong> (English, Kiswahili, Sheng), {(report.distress ?? []).filter((x) => x.split === "holdout").length} held back;{" "}
+            <strong>60 planted answers</strong> with known faults to test the AI judge; <strong>{q?.rows.length ?? 14} received emails, letters and visit notes</strong> for officer intake.
+          </li>
+          <li>Every person, advocate and case in the demo is fictional. No real complainant data is used.</li>
+        </ul>
+      </Card>
+
+      <Card>
+        <H2 id="triage">2. Putting complaints in the right category</H2>
+        <p className="mt-2 text-sm text-muted">
+          Five methods, from &quot;always guess the most common&quot; to an LLM, on the same held-back complaints. &quot;At the ACC&apos;s mix&quot; weights each category by how often the
+          ACC really receives it. The TF-IDF model ({triageModel.vocab.length} terms, trained on {triageModel.trained_on} complaints, settings chosen by 5-fold cross-validation) runs inside the
+          app and takes over when the free AI quota runs out, labelled as a fallback.
+        </p>
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full min-w-[640px] text-sm">
+            <thead className="text-left text-xs text-muted">
+              <tr>
+                <th className="py-1 pr-3">Method</th>
+                <th className="py-1 pr-3">Written, held back</th>
+                <th className="py-1 pr-3">Real complaints</th>
+                <th className="py-1 pr-3">Macro F1</th>
+                <th className="py-1 pr-3">At the ACC&apos;s mix</th>
+                <th className="py-1">Where it runs</th>
+              </tr>
+            </thead>
+            <tbody className="tabular">
+              {methods.map(({ m, name, api }) => {
+                const w = methodMetrics(written, m, labels);
+                const r = methodMetrics(real, m, labels);
+                const mw = mixWeightedAccuracy(w, shares).accuracy;
+                return (
+                  <tr key={m} className="border-t border-line/60">
+                    <td className="py-1.5 pr-3">{name}</td>
+                    <td className="py-1.5 pr-3">{frac(w.accuracy.k, w.accuracy.n)}</td>
+                    <td className="py-1.5 pr-3">{frac(r.accuracy.k, r.accuracy.n)}</td>
+                    <td className="py-1.5 pr-3">{w.macro_f1 == null || !w.n ? "—" : w.macro_f1.toFixed(2)}</td>
+                    <td className="py-1.5 pr-3">{mw == null || !w.n ? "—" : `${Math.round(mw * 100)}%`}</td>
+                    <td className="py-1.5 text-xs text-muted">{api}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-2 text-xs text-muted">
+          Word models trained on written complaints lose accuracy on real ones (different wording): the gap between the two columns is the honest test of whether a method generalises.
+          Because {pct(moneyShare, quarter)} of the ACC&apos;s real complaints are about clients&apos; money, always guessing that scores {pct(moneyShare, quarter)} at the ACC&apos;s mix while
+          getting every other category wrong (macro F1 near 0): a useful method has to beat that line and keep a high macro F1.
+          Confusion matrices, per-language results and a McNemar test are on the scorecard.
+        </p>
+      </Card>
+
+      <Card>
+        <H2 id="distress">3. Not missing someone in danger</H2>
+        <p className="mt-2 text-sm text-muted">
+          A missed distress message can cost a life; a false alarm only shows emergency numbers with a way to continue. So the screen has three layers. The classifier reads letter patterns
+          (catching Kiswahili word forms such as <em>nitajinyonga</em>) and its threshold was set by cross-validation to catch at least 95% of distress in training data (it reached{" "}
+          {Math.round(distressModel.cv_recall * 100)}% there).
+        </p>
+        <table className="mt-3 w-full max-w-2xl text-sm">
+          <thead className="text-left text-xs text-muted">
+            <tr>
+              <th className="py-1 pr-3">Screen (held-back messages)</th>
+              <th className="py-1 pr-3">Distress caught</th>
+              <th className="py-1">False alarms</th>
+            </tr>
+          </thead>
+          <tbody className="tabular">
+            {screens.map((s) => (
+              <tr key={s.name} className="border-t border-line/60">
+                <td className="py-1.5 pr-3">{s.name}</td>
+                <td className="py-1.5 pr-3">{s.m.n ? frac(s.m.recall.k, s.m.recall.n) : "not measured yet"}</td>
+                <td className="py-1.5">{s.m.n ? `${s.m.false_alarm.k}/${s.m.false_alarm.n}` : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {report.distress_on_complaints && (
+          <p className="mt-2 text-xs text-muted">
+            On {report.distress_on_complaints.n} ordinary held-back complaints: {report.distress_on_complaints.classifier} false alarms from the classifier, {report.distress_on_complaints.patterns} from
+            the patterns.
+          </p>
+        )}
+      </Card>
+
+      <Card>
+        <H2 id="queue">4. What triage changes for the ACC: a queue simulation</H2>
+        <p className="mt-2 text-sm text-muted">
+          Complaints arrive at the ACC&apos;s published rate; officers review them oldest-first or urgent-first (with triage that is right {Math.round(DEFAULT_PARAMS.sensitivity * 100)}% of the
+          time). Same arrivals for both, 100 runs. Staffing is an assumption: supervisors can change it on the analytics page.
+        </p>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
+          <li>
+            At {Math.round(sim.utilisation.mean * 100)}% officer workload: urgent complaints reach an officer <strong>{sim.urgentDaysSaved.mean.toFixed(1)}</strong> working days sooner (95% range{" "}
+            {sim.urgentDaysSaved.lo.toFixed(1)} to {sim.urgentDaysSaved.hi.toFixed(1)}).
+          </li>
+          <li>
+            Overloaded ({Math.round(busy.utilisation.mean * 100)}%): urgent waits fall from {busy.fifo.urgentMeanWait.mean.toFixed(1)} to {busy.triage.urgentMeanWait.mean.toFixed(1)} days, and urgent
+            complaints past the due date from {Math.round(busy.fifo.urgentOverdueShare.mean * 100)}% to {Math.round(busy.triage.urgentOverdueShare.mean * 100)}%.
+          </li>
+          <li>Prioritising does not shorten the queue: other complaints wait a little longer. The trade-off is shown, not hidden.</li>
+        </ul>
+      </Card>
+
+      <Card>
+        <H2 id="repeat">5. When is &quot;several complaints about one advocate&quot; unusual?</H2>
+        <p className="mt-2 text-sm text-muted">
+          With {quarter} complaints a quarter spread over the LSK&apos;s more than 20,000 practising advocates, a Poisson test corrected for checking every advocate (Bonferroni) gives: 2
+          complaints about one advocate in a quarter is within chance (adjusted p {two.adjustedP.toFixed(2)}); 3 is statistically unusual (adjusted p {three.adjustedP < 0.001 ? "< 0.001" : three.adjustedP.toFixed(3)}). Supervisor warnings carry
+          this test. They are complaints received, never findings, and the test assumes similar client numbers, which the page says.
+        </p>
+      </Card>
+
+      <Card>
+        <H2 id="themes">6. Emerging issues and complaint quality</H2>
+        <p className="mt-2 text-sm text-muted">
+          Supervisors see complaints grouped by what they say (spherical k-means on embeddings or TF-IDF, number of groups chosen by silhouette), named by their most distinctive words, with
+          growth over the last 30 days, so a new problem shows before a category exists for it.
+        </p>
+        <p className="mt-2 text-sm text-muted">
+          Completeness: of the six things an officer needs, raw test emails and letters contain {q ? pct(rawItems, q.rows.length * CHECKLIST.length) : "—"} somewhere in the text; after HakiLens
+          intake, {strRows.length ? pct(strItems, strRows.length * CHECKLIST.length) : "(measurement in progress)"} are filled fields backed by checked quotes, and the rest are listed for the officer to
+          request.
+        </p>
+      </Card>
+
+      <Card>
+        <H2 id="limits">7. Limits we state plainly</H2>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
+          <li>Most test complaints were written for testing; the real-complaint set is small ({real.length}). Results on real complaints carry wide intervals.</li>
+          <li>The AI runs on free API tiers, so some measurements finish over several days; the scorecard shows which are pending.</li>
+          <li>ACC timelines and categories in config/acc.json are placeholders until confirmed with the Commission.</li>
+          <li>The queue simulation&apos;s staffing and review times are assumptions; only the arrival rate is published.</li>
+          <li>The Kiswahili wording needs review by a native speaker.</li>
+        </ul>
+      </Card>
+    </div>
+  );
+}

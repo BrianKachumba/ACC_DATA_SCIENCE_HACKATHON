@@ -232,6 +232,7 @@ const en = {
   "landing.how.shotCaption": "Example case with made-up details.",
   "ws.adviceOnTimeline": "Advice already on your timeline",
   "ws.checksFormIntro": "No advice checks yet. Write down what your advocate advised or decided, save it, then choose \"Analyse this advice\".",
+  "footer.research": "The data science",
   "common.tryAgain": "Try again",
   "common.loading": "Loading",
 } as const;
@@ -466,6 +467,7 @@ const sw: Record<MessageKey, string> = {
   "landing.how.shotCaption": "Kesi ya mfano yenye taarifa za kubuni.",
   "ws.adviceOnTimeline": "Ushauri ulio tayari kwenye matukio yako",
   "ws.checksFormIntro": "Bado hakuna ukaguzi wa ushauri. Andika kile wakili wako alishauri au aliamua, kihifadhi, kisha uchague \"Chambua ushauri huu\".",
+  "footer.research": "Sayansi ya data",
   "common.tryAgain": "Jaribu tena",
   "common.loading": "Inapakia",
 };
