@@ -64,6 +64,8 @@ export default function Workspace(props: {
   const [analyzing, setAnalyzing] = useState<string | null>(null);
   const [analysisError, setAnalysisError] = useState<{ id: string; msg: string } | null>(null);
   const [safety, setSafety] = useState(false);
+  // After "continue" on the safety screen, the trained classifier alone no longer stops this person.
+  const [safetyAck, setSafetyAck] = useState(false);
   const [chatPrefill, setChatPrefill] = useState<string | null>(null);
 
   function go(v: View) {
@@ -88,7 +90,15 @@ export default function Workspace(props: {
     }
   }
 
-  if (safety) return <SafetyNotice onContinue={() => setSafety(false)} />;
+  if (safety)
+    return (
+      <SafetyNotice
+        onContinue={() => {
+          setSafety(false);
+          setSafetyAck(true);
+        }}
+      />
+    );
 
   const filed = props.complaint && props.complaint.status !== "draft";
   const adviceEntries = milestones.filter((m) => m.kind === "advocate_advice" || m.kind === "decision" || !!m.advocate_advice_text);
@@ -199,10 +209,11 @@ export default function Workspace(props: {
           )}
 
           {view === "chat" && (
-            <Chat caseId={caseRow.id} initial={props.initialMessages} prefill={chatPrefill} onPrefillUsed={() => setChatPrefill(null)} onSafety={() => setSafety(true)} />
+            <Chat caseId={caseRow.id} initial={props.initialMessages} prefill={chatPrefill} onPrefillUsed={() => setChatPrefill(null)} onSafety={() => setSafety(true)} safetyAck={safetyAck} />
           )}
           {view === "add" && (
             <AddMilestone
+              safetyAck={safetyAck}
               caseId={caseRow.id}
               onCancel={() => go("chat")}
               onSafety={() => setSafety(true)}
@@ -261,6 +272,7 @@ export default function Workspace(props: {
                     )}
                     <p className="text-sm text-muted">{t("ws.checksFormIntro")}</p>
                     <AddMilestone
+                      safetyAck={safetyAck}
                       key={`checks-form-${milestones.length}`}
                       caseId={caseRow.id}
                       initialKind="advocate_advice"
@@ -415,7 +427,7 @@ function citationsOf(m: ChatMsg) {
   return c ?? {};
 }
 
-function Chat({ caseId, initial, prefill, onPrefillUsed, onSafety }: { caseId: string; initial: ChatMsg[]; prefill: string | null; onPrefillUsed: () => void; onSafety: () => void }) {
+function Chat({ caseId, initial, prefill, onPrefillUsed, onSafety, safetyAck = false }: { caseId: string; initial: ChatMsg[]; prefill: string | null; onPrefillUsed: () => void; onSafety: () => void; safetyAck?: boolean }) {
   const [messages, setMessages] = useState(initial);
   const t = useT();
   const [text, setText] = useState("");
@@ -459,7 +471,7 @@ function Chat({ caseId, initial, prefill, onPrefillUsed, onSafety }: { caseId: s
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     try {
-      const res = await api<{ messages?: ChatMsg[]; safety?: boolean }>(`/api/cases/${caseId}/chat`, { method: "POST", json: { message: msg }, signal: ctrl.signal });
+      const res = await api<{ messages?: ChatMsg[]; safety?: boolean }>(`/api/cases/${caseId}/chat`, { method: "POST", json: { message: msg, safety_ack: safetyAck }, signal: ctrl.signal });
       if (res.safety && !res.messages) {
         onSafety();
         return;
@@ -591,7 +603,7 @@ function Chat({ caseId, initial, prefill, onPrefillUsed, onSafety }: { caseId: s
   );
 }
 
-function AddMilestone({ caseId, onSaved, onSafety, onCancel, initialKind = "event" }: { caseId: string; onSaved: (m: Milestone, analyseNow: boolean) => void; onSafety: () => void; onCancel: () => void; initialKind?: string }) {
+function AddMilestone({ caseId, onSaved, onSafety, onCancel, initialKind = "event", safetyAck = false }: { caseId: string; onSaved: (m: Milestone, analyseNow: boolean) => void; onSafety: () => void; onCancel: () => void; initialKind?: string; safetyAck?: boolean }) {
   const today = new Date().toISOString().slice(0, 10);
   const t = useT();
   const [f, setF] = useState({ occurred_on: today, kind: initialKind, raw_text: "", advocate_advice_text: "" });
@@ -648,7 +660,7 @@ function AddMilestone({ caseId, onSaved, onSafety, onCancel, initialKind = "even
     try {
       const res = await api<{ milestone?: Milestone; safety?: boolean }>(`/api/cases/${caseId}/milestones`, {
         method: "POST",
-        json: { ...f, source, transcript_confirmed: source === "text" ? true : transcriptConfirmed, advocate_advice_text: f.advocate_advice_text || null },
+        json: { ...f, source, transcript_confirmed: source === "text" ? true : transcriptConfirmed, advocate_advice_text: f.advocate_advice_text || null, safety_ack: safetyAck },
       });
       if (res.safety) return onSafety();
       setSaved(res.milestone!);

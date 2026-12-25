@@ -1,10 +1,12 @@
 // POST: add a milestone (text, or a confirmed audio transcript). Spec 9.7.
+import { screenDistress } from "@/lib/ai/distress-classifier";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { handleError, loadOwnedCase, parseBody, requireApiRole } from "@/lib/api";
-import { detectDistress } from "@/lib/ai/safety";
 
 const Body = z.object({
+  /** The person saw the emergency numbers and chose to continue (see lib/ai/distress-classifier.ts). */
+  safety_ack: z.boolean().optional(),
   occurred_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   kind: z.enum(["event", "advocate_advice", "decision", "document", "payment", "other"]),
   source: z.enum(["text", "audio"]).default("text"),
@@ -20,7 +22,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const c = await loadOwnedCase(supabase, id, user.id);
     const body = await parseBody(req, Body);
 
-    if (detectDistress(`${body.raw_text} ${body.advocate_advice_text ?? ""}`)) {
+    if (screenDistress(`${body.raw_text} ${body.advocate_advice_text ?? ""}`, body.safety_ack)) {
       return NextResponse.json({ safety: true });
     }
     // Audio milestones must have the transcript confirmed by the user before saving.

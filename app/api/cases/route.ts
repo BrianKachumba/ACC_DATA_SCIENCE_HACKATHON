@@ -1,12 +1,14 @@
 // POST /api/cases: create a case with its intake data (Spec 9.4). Raw input is stored
 // separately from any summary so the original is never lost.
+import { screenDistress } from "@/lib/ai/distress-classifier";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { handleError, parseBody, requireApiRole } from "@/lib/api";
 import { CASE_TYPES, STAGES } from "@/lib/config/stages";
-import { detectDistress } from "@/lib/ai/safety";
 
 const Body = z.object({
+  /** The person saw the emergency numbers and chose to continue (see lib/ai/distress-classifier.ts). */
+  safety_ack: z.boolean().optional(),
   title: z.string().trim().min(2).max(120),
   case_type: z.enum(CASE_TYPES),
   county: z.string().max(60).optional().nullable(),
@@ -31,7 +33,7 @@ export async function POST(req: Request) {
     const { supabase, user } = await requireApiRole(["complainant"]);
     const body = await parseBody(req, Body);
 
-    if (detectDistress(body.raw_description)) {
+    if (screenDistress(body.raw_description, body.safety_ack)) {
       return NextResponse.json({ safety: true }, { status: 200 });
     }
 

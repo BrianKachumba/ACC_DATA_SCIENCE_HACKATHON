@@ -20,7 +20,8 @@
     "evals:labels": "tsx scripts/evals-labels.ts",
     "evals:triage-labels": "tsx scripts/evals-triage-labels.ts",
     "evals:embed": "tsx scripts/embed-triage.ts",
-    "triage:model": "tsx scripts/build-triage-model.ts"
+    "triage:model": "tsx scripts/build-triage-model.ts",
+    "distress:model": "tsx scripts/build-distress-model.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

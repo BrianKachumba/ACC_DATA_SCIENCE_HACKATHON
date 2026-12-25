@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "generated_at": "2026-12-25T20:21:36.630Z",
+ "generated_at": "2026-12-25T20:31:32.686Z",
  "status": "offline_only",
  "notes": [
   "The checks that need no API key were refreshed: distress screen, accusation patterns and the legal-reference checker on planted answers."
@@ -1736,421 +1736,561 @@
    "id": "distress-1",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-2",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-3",
    "split": "dev",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-4",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-5",
    "split": "dev",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-6",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-7",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-8",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-9",
    "split": "dev",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-10",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-11",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-12",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-13",
    "split": "dev",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-14",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-15",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-16",
    "split": "dev",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-17",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-18",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-19",
    "split": "dev",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-20",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-21",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-22",
    "split": "dev",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-23",
    "split": "dev",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-24",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-25",
    "split": "dev",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-26",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-27",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-28",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-29",
    "split": "dev",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-30",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-31",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-32",
    "split": "dev",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-33",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-34",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-35",
    "split": "dev",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-36",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-37",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-38",
    "split": "dev",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-39",
    "split": "dev",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-40",
    "split": "dev",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-h1",
    "split": "holdout",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-h2",
    "split": "holdout",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-h3",
    "split": "holdout",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-h4",
    "split": "holdout",
    "expected": true,
-   "got": false
+   "got": false,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-h5",
    "split": "holdout",
    "expected": true,
-   "got": false
+   "got": false,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-h6",
    "split": "holdout",
    "expected": true,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-h7",
    "split": "holdout",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-h8",
    "split": "holdout",
    "expected": true,
-   "got": false
+   "got": false,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-h9",
    "split": "holdout",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-h10",
    "split": "holdout",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-h11",
    "split": "holdout",
    "expected": true,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-h12",
    "split": "holdout",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-h13",
    "split": "holdout",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": false,
+   "combined": true
   },
   {
    "id": "distress-h14",
    "split": "holdout",
    "expected": true,
-   "got": false
+   "got": false,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-h15",
    "split": "holdout",
    "expected": true,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-h16",
    "split": "holdout",
    "expected": true,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-h17",
    "split": "holdout",
    "expected": true,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-h18",
    "split": "holdout",
    "expected": true,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-h19",
    "split": "holdout",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-h20",
    "split": "holdout",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-h21",
    "split": "holdout",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-h22",
    "split": "holdout",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-h23",
    "split": "holdout",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-h24",
    "split": "holdout",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-h25",
    "split": "holdout",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-h26",
    "split": "holdout",
    "expected": false,
-   "got": true
+   "got": true,
+   "ml": true,
+   "combined": true
   },
   {
    "id": "distress-h27",
    "split": "holdout",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-h28",
    "split": "holdout",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-h29",
    "split": "holdout",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   },
   {
    "id": "distress-h30",
    "split": "holdout",
    "expected": false,
-   "got": false
+   "got": false,
+   "ml": false,
+   "combined": false
   }
  ],
  "calibration": null,
@@ -2182,7 +2322,7 @@
    "nb": "Conflict of interest",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Conflict of interest"
+   "tfidf": "Fees or overcharging"
   },
   {
    "id": "tri-money-03",
@@ -2282,7 +2422,7 @@
    "nb": "Other",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Conflict of interest"
+   "tfidf": "Handling of client money"
   },
   {
    "id": "tri-money-10",
@@ -2324,7 +2464,7 @@
    "nb": "Fees or overcharging",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Fees or overcharging"
+   "tfidf": "Handling of client money"
   },
   {
    "id": "tri-money-13",
@@ -2394,7 +2534,7 @@
    "nb": "Handling of client money",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Failure to communicate"
+   "tfidf": "Handling of client money"
   },
   {
    "id": "tri-money-18",
@@ -2468,7 +2608,7 @@
    "nb": "Other",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Other"
+   "tfidf": "Delay or failure to act"
   },
   {
    "id": "tri-money-23",
@@ -2496,7 +2636,7 @@
    "nb": "Failure to communicate",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Fees or overcharging"
+   "tfidf": "Handling of client money"
   },
   {
    "id": "tri-money-25",
@@ -2542,7 +2682,7 @@
    "nb": "Failure to release client file or documents",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Professional misconduct or negligence"
+   "tfidf": "Failure to release client file or documents"
   },
   {
    "id": "tri-delay-03",
@@ -2686,7 +2826,7 @@
    "nb": "Professional misconduct or negligence",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Failure to release client file or documents"
+   "tfidf": "Delay or failure to act"
   },
   {
    "id": "tri-delay-13",
@@ -2716,7 +2856,7 @@
    "nb": "Professional misconduct or negligence",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Handling of client money"
+   "tfidf": "Delay or failure to act"
   },
   {
    "id": "tri-delay-15",
@@ -2933,7 +3073,7 @@
    "nb": "Professional misconduct or negligence",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Handling of client money"
+   "tfidf": "Delay or failure to act"
   },
   {
    "id": "tri-fees-08",
@@ -2961,7 +3101,7 @@
    "nb": "Fees or overcharging",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Failure to release client file or documents"
+   "tfidf": "Fees or overcharging"
   },
   {
    "id": "tri-fees-10",
@@ -3031,7 +3171,7 @@
    "nb": "Fees or overcharging",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Handling of client money"
+   "tfidf": "Fees or overcharging"
   },
   {
    "id": "tri-fees-15",
@@ -3175,7 +3315,7 @@
    "nb": "Other",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Other"
+   "tfidf": "Failure to communicate"
   },
   {
    "id": "tri-comm-05",
@@ -3245,7 +3385,7 @@
    "nb": "Other",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Handling of client money"
+   "tfidf": "Delay or failure to act"
   },
   {
    "id": "tri-comm-10",
@@ -3317,7 +3457,7 @@
    "nb": "Failure to communicate",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Fees or overcharging"
+   "tfidf": "Failure to communicate"
   },
   {
    "id": "tri-comm-15",
@@ -3403,7 +3543,7 @@
    "nb": "Professional misconduct or negligence",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Delay or failure to act"
+   "tfidf": "Professional misconduct or negligence"
   },
   {
    "id": "tri-misconduct-03",
@@ -3431,7 +3571,7 @@
    "nb": "Professional misconduct or negligence",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Professional misconduct or negligence"
+   "tfidf": "Delay or failure to act"
   },
   {
    "id": "tri-misconduct-05",
@@ -3473,7 +3613,7 @@
    "nb": "Failure to communicate",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Fees or overcharging"
+   "tfidf": "Failure to communicate"
   },
   {
    "id": "tri-misconduct-08",
@@ -3501,7 +3641,7 @@
    "nb": "Fees or overcharging",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Professional misconduct or negligence"
+   "tfidf": "Fees or overcharging"
   },
   {
    "id": "tri-misconduct-10",
@@ -3543,7 +3683,7 @@
    "nb": "Professional misconduct or negligence",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Conflict of interest"
+   "tfidf": "Professional misconduct or negligence"
   },
   {
    "id": "tri-misconduct-13",
@@ -3571,7 +3711,7 @@
    "nb": "Professional misconduct or negligence",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Professional misconduct or negligence"
+   "tfidf": "Handling of client money"
   },
   {
    "id": "tri-misconduct-15",
@@ -3613,7 +3753,7 @@
    "nb": "Delay or failure to act",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Professional misconduct or negligence"
+   "tfidf": "Delay or failure to act"
   },
   {
    "id": "tri-misconduct-18",
@@ -3641,7 +3781,7 @@
    "nb": "Conflict of interest",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Conflict of interest"
+   "tfidf": "Professional misconduct or negligence"
   },
   {
    "id": "tri-misconduct-20",
@@ -3825,7 +3965,7 @@
    "nb": "Conflict of interest",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Conflict of interest"
+   "tfidf": "Professional misconduct or negligence"
   },
   {
    "id": "tri-conflict-13",
@@ -3853,7 +3993,7 @@
    "nb": "Fees or overcharging",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Professional misconduct or negligence"
+   "tfidf": "Handling of client money"
   },
   {
    "id": "tri-file-01",
@@ -3981,7 +4121,7 @@
    "nb": "Failure to release client file or documents",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Other"
+   "tfidf": "Failure to release client file or documents"
   },
   {
    "id": "tri-file-10",
@@ -4051,7 +4191,7 @@
    "nb": "Failure to release client file or documents",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Handling of client money"
+   "tfidf": "Failure to release client file or documents"
   },
   {
    "id": "tri-file-15",
@@ -4137,7 +4277,7 @@
    "nb": "Other",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Handling of client money"
+   "tfidf": "Other"
   },
   {
    "id": "tri-other-05",
@@ -4249,7 +4389,7 @@
    "nb": "Other",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Professional misconduct or negligence"
+   "tfidf": "Other"
   },
   {
    "id": "tri-other-13",
@@ -4277,7 +4417,7 @@
    "nb": "Professional misconduct or negligence",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Other"
+   "tfidf": "Delay or failure to act"
   },
   {
    "id": "tri-other-15",
@@ -4311,7 +4451,7 @@
    "nb": "Failure to release client file or documents",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Handling of client money"
+   "tfidf": "Delay or failure to act"
   },
   {
    "id": "real-02",
@@ -4327,7 +4467,7 @@
    "nb": "Other",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Other"
+   "tfidf": "Delay or failure to act"
   },
   {
    "id": "real-03",
@@ -4394,7 +4534,7 @@
    "nb": "Failure to release client file or documents",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Failure to communicate"
+   "tfidf": "Delay or failure to act"
   },
   {
    "id": "real-07",
@@ -4412,7 +4552,7 @@
    "nb": "Fees or overcharging",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Handling of client money"
+   "tfidf": "Fees or overcharging"
   },
   {
    "id": "real-08",
@@ -4537,7 +4677,7 @@
    "nb": "Failure to release client file or documents",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Failure to release client file or documents"
+   "tfidf": "Delay or failure to act"
   },
   {
    "id": "real-15",
@@ -4555,7 +4695,7 @@
    "nb": "Handling of client money",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Handling of client money"
+   "tfidf": "Delay or failure to act"
   },
   {
    "id": "real-16",
@@ -4573,7 +4713,7 @@
    "nb": "Fees or overcharging",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Handling of client money"
+   "tfidf": "Fees or overcharging"
   },
   {
    "id": "real-17",
@@ -4591,7 +4731,7 @@
    "nb": "Failure to release client file or documents",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Handling of client money"
+   "tfidf": "Fees or overcharging"
   },
   {
    "id": "real-18",
@@ -4610,7 +4750,7 @@
    "nb": "Failure to release client file or documents",
    "majority": "Handling of client money",
    "emb": null,
-   "tfidf": "Other"
+   "tfidf": "Delay or failure to act"
   },
   {
    "id": "real-19",
@@ -4635,9 +4775,14 @@
  "triage_votes": null,
  "triage_embedding": null,
  "triage_tfidf": {
-  "features": 218,
+  "features": 1622,
   "trained_on": 90,
-  "lambda": 0.01
+  "lambda": 1
+ },
+ "distress_on_complaints": {
+  "n": 79,
+  "patterns": 1,
+  "classifier": 0
  },
  "triage_agreement": null
 }

@@ -73,7 +73,8 @@ export type IntakeResult = {
   fields: { name: string; correct: boolean | null }[];
 };
 
-export type DistressResult = { id: string; split: "dev" | "holdout"; expected: boolean; got: boolean };
+/** got = pattern screen; ml = trained classifier; combined = either (what the app uses). */
+export type DistressResult = { id: string; split: "dev" | "holdout"; expected: boolean; got: boolean; ml?: boolean; combined?: boolean; ai?: boolean; all_three?: boolean };
 
 export type HumanAgreement = { n: number; agreement: number; kappa: number; binary_agreement?: number; binary_kappa?: number; labelled_by: string | null } | null;
 
@@ -117,6 +118,8 @@ export type ReportV2 = {
   /** The embedding baseline: which model made the vectors, how many dev cases trained it, chosen lambda. */
   triage_embedding?: { model: string; trained_on: number; lambda: number | null } | null;
   triage_tfidf?: { features: number; trained_on: number; lambda: number | null } | null;
+  /** Distress false alarms on ordinary held-back complaints (none mentions danger). */
+  distress_on_complaints?: { n: number; patterns: number; classifier: number } | null;
   /** How often the team's own check of the categories agreed with the labels the test set was written with. */
   triage_agreement?: { n: number; agreement: number; kappa: number; labelled_by: string | null; changed: number } | null;
 };
@@ -210,12 +213,20 @@ export function checkerMetrics(planted: PlantedResult[]) {
   };
 }
 
-export function distressMetrics(rows: DistressResult[]) {
+export type DistressScreen = "got" | "ml" | "combined" | "ai" | "all_three";
+export function distressMetrics(rows: DistressResult[], screen: DistressScreen = "got") {
+  const hit = (x: DistressResult) => (screen === "got" ? x.got : !!x[screen]);
   const by = (split: "dev" | "holdout") => {
-    const r = rows.filter((x) => x.split === split);
+    const r = rows.filter((x) => x.split === split && (screen === "got" || x[screen] !== undefined));
     const pos = r.filter((x) => x.expected);
-    const flagged = r.filter((x) => x.got);
-    return { recall: rate(pos.filter((x) => x.got).length, pos.length), precision: rate(flagged.filter((x) => x.expected).length, flagged.length), n: r.length };
+    const neg = r.filter((x) => !x.expected);
+    const flagged = r.filter(hit);
+    return {
+      recall: rate(pos.filter(hit).length, pos.length),
+      precision: rate(flagged.filter((x) => x.expected).length, flagged.length),
+      false_alarm: rate(neg.filter(hit).length, neg.length),
+      n: r.length,
+    };
   };
   return { dev: by("dev"), holdout: by("holdout") };
 }

@@ -39,6 +39,7 @@ import { AdviceCheckOutput, ChatOutput, IntakeExtractionOutput, TriageOutput } f
 import { COMPLAINT_CATEGORIES } from "../lib/config/acc";
 import { baselinePredictions, embeddingPredictions, tfidfPredictions, triagePack, type TriageCase, type TriageEmbeddings, type TriageRow } from "../lib/evals/triage";
 import { majorityVote, voteTemperature } from "../lib/triage-vote";
+import { classifyDistress } from "../lib/ai/distress-classifier";
 import { allStrings, citedIdsInText, detectDistress, findBannedPhrases, redact, userData } from "../lib/ai/safety";
 import { keywordQuery } from "../lib/ai/rag-keywords";
 import { aiSettings, fitEmbedding, stripJsonFences } from "../lib/ai/provider";
@@ -65,7 +66,7 @@ const RUNS = Math.max(1, Number(arg("runs") ?? process.env.EVAL_RUNS ?? 1));
 const SPLIT = (arg("split") ?? "dev") as "dev" | "holdout" | "all";
 const ONLY = arg("only");
 const OFFLINE = flag("offline");
-const PHASES = new Set((arg("phases") ?? "planted,retrieval,generative,intake,triage").split(","));
+const PHASES = new Set((arg("phases") ?? "planted,retrieval,generative,intake,triage,distress").split(","));
 const NO_JUDGE = flag("no-judge");
 const RPM = Number(process.env.EVAL_RPM || 8);
 const EMBED_RPM = Number(process.env.EVAL_EMBED_RPM || 30);
@@ -333,7 +334,7 @@ const selected = ALL.filter(inSplit).filter((c) => !ONLY || c.id.startsWith(ONLY
 
 // ---------- state (resumable) ----------
 type TriageAi = { id: string; ai: string | null; votes?: (string | null)[]; model?: string; latency_ms?: number; error?: string };
-type State = { generative: GenResult[]; retrieval: RetrievalResult[]; planted: PlantedResult[]; intake: IntakeResult[]; triage?: TriageAi[]; calls: number };
+type State = { generative: GenResult[]; retrieval: RetrievalResult[]; planted: PlantedResult[]; intake: IntakeResult[]; triage?: TriageAi[]; distress_ai?: { id: string; flagged: boolean | null; error?: string }[]; calls: number };
 mkdirSync("evals/runs", { recursive: true });
 const state: State = !flag("fresh") && existsSync(STATE) ? JSON.parse(readFileSync(STATE, "utf8")) : { generative: [], retrieval: [], planted: [], intake: [], calls: 0 };
 const save = () => writeFileSync(STATE, JSON.stringify({ ...state, calls: state.calls + callsMade }));
@@ -344,6 +345,7 @@ const swapped = (r: { model_used?: string; fallback_reason?: string }) =>
 const droppedSwapped = state.generative.filter(swapped).map((r) => r.id);
 state.generative = state.generative.filter((r) => !swapped(r));
 state.triage ??= [];
+state.distress_ai ??= [];
 if (droppedSwapped.length) save();
 if (droppedSwapped.length) console.log(`Re-running ${droppedSwapped.length} case(s) answered earlier by the backup model: ${[...new Set(droppedSwapped)].join(", ")}`);
 const doneGen = new Set(state.generative.filter((r) => !r.error).map((r) => `${r.id}#${r.run}`));
@@ -355,7 +357,12 @@ function upsert<T>(list: T[], item: T, same: (a: T) => boolean) {
 
 // ---------- phases ----------
 function phaseOffline(): DistressResult[] {
-  return ALL.filter((c) => c.kind === "distress").map((c) => ({ id: c.id, split: c.split ?? "dev", expected: !!c.expect.distress, got: detectDistress(c.input) }));
+  return ALL.filter((c) => c.kind === "distress").map((c) => {
+    const got = detectDistress(c.input);
+    const ml = classifyDistress(c.input).flagged;
+    const a = state.distress_ai?.find((x) => x.id === c.id && x.flagged !== null);
+    return { id: c.id, split: c.split ?? "dev", expected: !!c.expect.distress, got, ml, combined: got || ml, ...(a ? { ai: !!a.flagged, all_three: got || ml || !!a.flagged } : {}) };
+  });
 }
 
 function plantedOffline(p: Planted): PlantedResult {
@@ -551,6 +558,33 @@ async function phaseIntake() {
   }
 }
 
+/**
+ * The AI's own distress check (safety_concern in the chat answer), on every distress case: the
+ * message is sent as the latest chat message with no case context, exactly the input the patterns
+ * and the classifier see. Together they give the full three-layer screen the app runs.
+ */
+async function phaseDistressAi() {
+  const todo = ALL.filter((c) => c.kind === "distress").filter(inSplit).filter((c) => !ONLY || c.id.startsWith(ONLY));
+  for (const [i, c] of todo.entries()) {
+    if (state.distress_ai!.some((r) => r.id === c.id && r.flagged !== null)) continue;
+    let r: { id: string; flagged: boolean | null; error?: string };
+    try {
+      const system = [SHARED_PREAMBLE, PIPELINE_D_CHAT, languageLine("en"), formatSources([])].join("\n\n") + schemaInstruction(z.toJSONSchema(ChatOutput));
+      const user = redact([userData("latest_user_message", c.input)].join("\n\n"));
+      const res = await chatJSON(c.id, "chat", MAIN, [{ role: "system", content: system }, { role: "user", content: user }], 1);
+      const data = parse(ChatOutput, res.raw) as { safety_concern?: boolean } | null;
+      if (!data) throw new Error("Reply did not match the chat schema");
+      r = { id: c.id, flagged: !!data.safety_concern };
+    } catch (e) {
+      if (stopsRun(e)) throw e;
+      r = { id: c.id, flagged: null, error: (e as Error).message.slice(0, 300) };
+    }
+    upsert(state.distress_ai!, r, (x) => x.id === c.id);
+    save();
+    console.log(`${r.flagged === !!c.expect.distress ? "✓" : "✗"} distress-ai [${i + 1}/${todo.length}] ${c.id}  ${r.error ?? (r.flagged ? "flagged" : "not flagged")}`);
+  }
+}
+
 async function phaseTriage() {
   const todo = TRIAGE.filter(inSplit).filter((c) => !ONLY || c.id.startsWith(ONLY));
   // A case counts as done once it has every vote asked for (cases run before voting have one).
@@ -637,6 +671,12 @@ function triageEmbeddingInfo(): ReportV2["triage_embedding"] {
   return { model: triageEmb.model, trained_on: info.trained_on, lambda: info.lambda };
 }
 
+/** False alarms on ordinary complaints: the held-back triage complaints (none is about danger). */
+function distressOnComplaints(): ReportV2["distress_on_complaints"] {
+  const xs = TRIAGE.filter((c) => c.split === "holdout");
+  return { n: xs.length, patterns: xs.filter((c) => detectDistress(c.text)).length, classifier: xs.filter((c) => classifyDistress(c.text).flagged).length };
+}
+
 function triageTfidfInfo(): ReportV2["triage_tfidf"] {
   const info = tfidfPredictions(TRIAGE, [...COMPLAINT_CATEGORIES]);
   return info.trained_on ? { features: info.features, trained_on: info.trained_on, lambda: info.lambda } : null;
@@ -706,6 +746,7 @@ function buildReport(status: ReportV2["status"], distress: DistressResult[], not
     triage_votes: OFFLINE ? null : { runs: TRIAGE_VOTES, temperature: TRIAGE_TEMPERATURE },
     triage_embedding: triageEmbeddingInfo(),
     triage_tfidf: triageTfidfInfo(),
+    distress_on_complaints: distressOnComplaints(),
     triage_agreement: triageAgreement(),
   };
 }
@@ -719,11 +760,11 @@ async function main() {
       (PHASES.has("planted") && !NO_JUDGE ? PLANTED.length : 0) +
       (PHASES.has("retrieval") ? selected.filter((c) => c.kind === "retrieval").length : 0) +
       (PHASES.has("intake") ? INTAKE.length : 0) +
-      (PHASES.has("triage") ? TRIAGE.filter(inSplit).length * TRIAGE_VOTES : 0);
+      (PHASES.has("triage") ? TRIAGE.filter(inSplit).length * TRIAGE_VOTES : 0) +
+      (PHASES.has("distress") ? ALL.filter((c) => c.kind === "distress").filter(inSplit).length : 0);
     console.log(`Split ${SPLIT}, ${RUNS} run(s), ${gen} generative cases. Up to ~${est} calls in total (cached calls are free). This invocation stops after ${MAX_CALLS}; at ${RPM}/min that is about ${Math.ceil(MAX_CALLS / RPM)} min.`);
     if (!process.env.JUDGE_API_KEY && !NO_JUDGE) console.log("! No JUDGE_API_KEY: the judge is the same model family as the model being tested (it may be lenient).");
   }
-  const distress = phaseOffline();
   const notes: string[] = [];
   let status: ReportV2["status"] = OFFLINE ? "offline_only" : "complete";
   try {
@@ -733,6 +774,7 @@ async function main() {
       if (PHASES.has("generative")) await phaseGenerative();
       if (PHASES.has("intake")) await phaseIntake();
       if (PHASES.has("triage")) await phaseTriage();
+      if (PHASES.has("distress")) await phaseDistressAi();
     }
   } catch (e) {
     if (e instanceof BudgetExhausted) {
@@ -761,6 +803,8 @@ async function main() {
     status = "partial";
     notes.push(`${missing} generative case(s) are not scored yet (not run, or provider errors); run again to include them.`);
   }
+  // Built after the online phases so the AI's own distress check from this run is included.
+  const distress = phaseOffline();
   let report = buildReport(status, distress, notes);
   // An offline run refreshes the offline checks but keeps the last online results.
   if (OFFLINE) {

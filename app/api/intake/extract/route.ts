@@ -1,6 +1,7 @@
 // POST (ACC staff): Pipeline G. Turns a pasted email, letter text or walk-in note into a draft
 // structured complaint for the officer to check. Nothing is saved as a complaint here; the
 // officer confirms in a separate step. Every extracted fact is checked against the text by code.
+import { screenDistress } from "@/lib/ai/distress-classifier";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ApiError, handleError, parseBody, requireApiRole, writeAudit } from "@/lib/api";
@@ -9,7 +10,6 @@ import { runIntakeExtraction } from "@/lib/ai/pipelines";
 import { buildIntakeReview } from "@/lib/intake/review";
 import { findContacts } from "@/lib/intake/quotes";
 import { findDuplicates } from "@/lib/intake/server";
-import { detectDistress } from "@/lib/ai/safety";
 
 const Body = z.object({
   channel: z.enum(["email", "letter", "walk_in", "phone"]),
@@ -54,7 +54,7 @@ export async function POST(req: Request) {
       language: res.data.language,
       confidence: res.data.confidence,
       // The pattern screen, or the model's own reading for indirect wording the patterns miss.
-      distress: detectDistress(body.text) || res.data.safety_concern,
+      distress: screenDistress(body.text) || res.data.safety_concern,
       model: res.model,
     });
   } catch (e) {

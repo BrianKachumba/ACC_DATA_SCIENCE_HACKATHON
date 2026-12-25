@@ -1,5 +1,6 @@
 // POST: Pipeline D, case chat grounded in the confirmed summary, answers, timeline and
 // retrieved sources. Returns a validated JSON answer with citations.
+import { screenDistress } from "@/lib/ai/distress-classifier";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ApiError, handleError, loadOwnedCase, parseBody, requireApiRole } from "@/lib/api";
@@ -7,7 +8,6 @@ import { translate } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { AiFailure, enforceRateLimit } from "@/lib/ai/client";
 import { runChat } from "@/lib/ai/pipelines";
-import { detectDistress } from "@/lib/ai/safety";
 import { loadCaseContext } from "@/lib/db/case-context";
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -15,9 +15,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const { id } = await params;
     const { supabase, user, profile } = await requireApiRole(["complainant"]);
     const c = await loadOwnedCase(supabase, id, user.id);
-    const { message } = await parseBody(req, z.object({ message: z.string().trim().min(1).max(3000) }));
+    const { message, safety_ack } = await parseBody(req, z.object({ message: z.string().trim().min(1).max(3000), safety_ack: z.boolean().optional() }));
 
-    if (detectDistress(message)) return NextResponse.json({ safety: true });
+    if (screenDistress(message, safety_ack)) return NextResponse.json({ safety: true });
 
     await enforceRateLimit(user.id);
     const ctx = await loadCaseContext(supabase, c, profile.preferred_language);

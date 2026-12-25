@@ -29,6 +29,7 @@ export default function IntakeForm({ defaultLanguage }: { defaultLanguage: "en" 
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [safety, setSafety] = useState(false);
+  const [safetyAck, setSafetyAck] = useState(false);
   const [assisted, setAssisted] = useState(false);
   const [desk, setDesk] = useState({ centre: "", desk_officer: "", read_aloud_consent: false });
   const [part, setPart] = useState(0);
@@ -72,7 +73,7 @@ export default function IntakeForm({ defaultLanguage }: { defaultLanguage: "en" 
     setLoading(true);
     setError(null);
     try {
-      const res = await api<{ caseId?: string; safety?: boolean }>("/api/cases", { method: "POST", json: { ...f, assisted: assisted ? desk : null } });
+      const res = await api<{ caseId?: string; safety?: boolean }>("/api/cases", { method: "POST", json: { ...f, assisted: assisted ? desk : null, safety_ack: safetyAck } });
       if (res.safety) return setSafety(true);
       router.push(`/cases/${res.caseId}/summary`);
     } catch (err) {
@@ -82,7 +83,15 @@ export default function IntakeForm({ defaultLanguage }: { defaultLanguage: "en" 
     }
   }
 
-  if (safety) return <SafetyNotice onContinue={() => setSafety(false)} />;
+  if (safety)
+    return (
+      <SafetyNotice
+        onContinue={() => {
+          setSafety(false);
+          setSafetyAck(true);
+        }}
+      />
+    );
 
   const short = f.raw_description.trim().length > 0 && f.raw_description.trim().length < 300;
 
