@@ -50,3 +50,24 @@ describe("supervisor warnings", () => {
     expect(warningText(w[0])).not.toMatch(/guilty|found|proven|committed|dishonest/i);
   });
 });
+
+import { poissonTail, repeatTest } from "@/lib/warnings";
+
+describe("repeat-complaint statistics", () => {
+  it("computes Poisson upper tails", () => {
+    expect(poissonTail(0, 2)).toBe(1);
+    // P(X >= 1) = 1 - e^-lambda
+    expect(poissonTail(1, 0.5)).toBeCloseTo(1 - Math.exp(-0.5), 12);
+    // P(X >= 2) for lambda = 1: 1 - e^-1 (1 + 1)
+    expect(poissonTail(2, 1)).toBeCloseTo(1 - 2 * Math.exp(-1), 12);
+    // Tiny lambda: about lambda^k / k!
+    expect(poissonTail(3, 0.001) / (1e-9 / 6)).toBeCloseTo(1, 2);
+  });
+
+  it("at the ACC's volume, 2 complaints about one advocate in a quarter is within chance but 3 is unusual", () => {
+    // 147 complaints in a quarter spread over 20,000 practising advocates.
+    expect(repeatTest(2, 147, 20000).unusual).toBe(false);
+    expect(repeatTest(3, 147, 20000).unusual).toBe(true);
+    expect(repeatTest(3, 147, 20000).adjustedP).toBeLessThan(0.01);
+  });
+});

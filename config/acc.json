@@ -9,9 +9,10 @@
   },
   "noUpdateDaysThreshold": 30,
   "supervisorWarnings": {
-    "_note": "A warning when at least minComplaints complaints received within windowDays name the same advocate (LSK number). Complaints received, not findings.",
+    "_note": "A warning when at least minComplaints complaints received within windowDays name the same advocate (LSK number). Each warning also carries a Poisson test: how unlikely that count is if complaints fell evenly across all practising advocates (practisingAdvocates, from the LSK's published membership: 'in excess of twenty thousand', lsk.or.ke). Complaints received, not findings.",
     "windowDays": 90,
-    "minComplaints": 3
+    "minComplaints": 3,
+    "practisingAdvocates": 20000
   },
   "categories": [
     "Professional misconduct or negligence",
