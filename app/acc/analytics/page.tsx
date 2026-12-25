@@ -1,6 +1,7 @@
 // 11.7 Analytics (supervisor only).
 import { requirePageRole } from "@/lib/auth/roles";
-import { loadAnalytics } from "@/lib/analytics-loader";
+import { loadAnalytics, loadThemes } from "@/lib/analytics-loader";
+import EmergingIssues from "./EmergingIssues";
 import { Card, PageHeader } from "@/components/ui";
 import { STATUS_LABELS, type ComplaintStatus } from "@/lib/workflow/status";
 import Charts from "./Charts";
@@ -9,7 +10,7 @@ import { SupervisorWarnings } from "../SupervisorWarnings";
 
 export default async function AnalyticsPage() {
   const { supabase } = await requirePageRole(["supervisor"]);
-  const a = await loadAnalytics(supabase);
+  const [a, themes] = await Promise.all([loadAnalytics(supabase), loadThemes(supabase)]);
   const byStatus = a.byStatus.map((s) => ({ ...s, name: STATUS_LABELS[s.name as ComplaintStatus] ?? s.name }));
 
   return (
@@ -34,6 +35,7 @@ export default async function AnalyticsPage() {
           { title: "How complaints reached the ACC", data: a.byChannel, horizontal: true },
         ]}
       />
+      <EmergingIssues result={themes} />
       <QueueSimulator />
       <Card>
         <h2 className="font-serif text-lg font-semibold">Repeat complaints received about the same advocate</h2>
