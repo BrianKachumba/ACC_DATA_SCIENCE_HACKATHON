@@ -30,7 +30,10 @@ You can also **sign up** with any email to start from scratch.
 
 ## A. Five-minute tour
 
-1. **Open `/evals` first** (no login). It shows how the AI was tested: whether each cited sentence is
+1. **Open `/research` first** (no login): the data science on one page. Five triage methods compared on
+   held-back and real complaints (with accuracy at the ACC's real complaint mix), a three-layer distress screen,
+   a queue simulation on the ACC's published complaint rate, a Poisson test for repeat complaints, and the limits
+   we state plainly. Then **`/evals`** (no login). It shows how the AI was tested: whether each cited sentence is
    supported by the text it cites, accusations against advocates, "no source found" on out-of-scope
    questions, and the distress screen, each with a 95% interval and held-back cases. It also shows how the
    checker itself was tested on planted faulty answers. Open a case to read the actual answer.
