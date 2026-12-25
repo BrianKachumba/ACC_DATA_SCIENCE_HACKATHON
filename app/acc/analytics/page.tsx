@@ -4,6 +4,7 @@ import { loadAnalytics } from "@/lib/analytics-loader";
 import { Card, PageHeader } from "@/components/ui";
 import { STATUS_LABELS, type ComplaintStatus } from "@/lib/workflow/status";
 import Charts from "./Charts";
+import QueueSimulator from "./QueueSimulator";
 import { SupervisorWarnings } from "../SupervisorWarnings";
 
 export default async function AnalyticsPage() {
@@ -33,6 +34,7 @@ export default async function AnalyticsPage() {
           { title: "How complaints reached the ACC", data: a.byChannel, horizontal: true },
         ]}
       />
+      <QueueSimulator />
       <Card>
         <h2 className="font-serif text-lg font-semibold">Repeat complaints received about the same advocate</h2>
         <p className="text-xs text-muted">Matched by a well-formed LSK number, taken from the complainant\u2019s own words or the case record, never guessed by the AI. These are complaints received, not findings. Visible to supervisors only.</p>
