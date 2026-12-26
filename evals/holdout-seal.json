@@ -1,0 +1,18 @@
+{
+ "_note": "SHA-256 of the held-back cases (canonical JSON, sorted by id). Committed before the held-back run. Check with: npm run holdout:verify",
+ "sealed_at": "2026-12-26T10:05:17.923Z",
+ "sets": [
+  {
+   "name": "generative + distress cases",
+   "file": "tests/ai-evals/cases.json",
+   "count": 64,
+   "sha256": "d39c652bd94ee0b644e7e263401a9fea3aa5e16cd27e7a468dcc1a9e0444b5b1"
+  },
+  {
+   "name": "triage complaints",
+   "file": "tests/ai-evals/triage.json",
+   "count": 79,
+   "sha256": "98ac13561cf85771e8d8f754c9452e51626e9ea3b69b6a17a4de71d085b5f5bd"
+  }
+ ]
+}

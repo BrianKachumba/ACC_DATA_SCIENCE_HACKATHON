@@ -11,6 +11,7 @@ import { checkerMetrics, distressMetrics, failureGallery, genMetrics, intakeMetr
 import { formatRate, type Rate } from "@/lib/evals/stats";
 import { Card } from "@/components/ui";
 import ObedientSection from "./ObedientSection";
+import seal from "@/evals/holdout-seal.json";
 import QualitySection from "./QualitySection";
 import ResultsExplorer from "./ResultsExplorer";
 import TriageSection from "./TriageSection";
@@ -328,6 +329,21 @@ export default function EvalsPage() {
       </section>
 
       <TriageSection rows={report.triage ?? []} model={report.triage_model} agreement={report.triage_agreement} votes={report.triage_votes} embedding={report.triage_embedding} tfidf={report.triage_tfidf} />
+
+      <Card>
+        <h2 className="font-serif text-lg font-semibold">The held-back cases are sealed</h2>
+        <p className="mt-1 max-w-3xl text-sm text-muted">
+          Their SHA-256 fingerprints were committed on {new Date(seal.sealed_at).toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric" })}, before the held-back
+          run. Running <code>npm run holdout:verify</code> proves the cases scored here are byte-for-byte the sealed ones, so nothing was tuned after seeing the results.
+        </p>
+        <ul className="mt-2 space-y-1 font-mono text-[11px] text-muted">
+          {seal.sets.map((x) => (
+            <li key={x.file} className="break-all">
+              {x.name} ({x.count}): {x.sha256}
+            </li>
+          ))}
+        </ul>
+      </Card>
 
       <ObedientSection o={report.obedient} />
 
