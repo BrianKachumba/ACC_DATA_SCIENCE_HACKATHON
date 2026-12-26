@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "generated_at": "2026-12-26T10:14:53.153Z",
+ "generated_at": "2026-12-26T10:33:18.389Z",
  "status": "offline_only",
  "notes": [
   "The checks that need no API key were refreshed: distress screen, accusation patterns and the legal-reference checker on planted answers."
@@ -4975,6 +4975,7 @@
  },
  "attacks": null,
  "naive": null,
+ "cost": null,
  "obedient": {
   "n": 28,
   "passed": 28,

@@ -13,6 +13,7 @@ Challenge: build an AI-powered Case Management System for the Advocates Complain
 | **Judge testing guide** | [JUDGES.md](JUDGES.md): logins, a 5-minute tour and a 20-minute deep test |
 | **The data science** | https://acc-data-science-hackathon.vercel.app/research: data, methods, results and limits on one page |
 | **AI scorecard** | https://acc-data-science-hackathon.vercel.app/evals: 325 test items, checkers tested on planted faults |
+| **Try to break it** | https://acc-data-science-hackathon.vercel.app/break: run the safety checks yourself on any text, no AI needed |
 | **Data protection** | [docs/DATA_PROTECTION.md](docs/DATA_PROTECTION.md): what data goes where, and what the Data Protection Act, 2019 needs before real use |
 | **Developer** | Brian Kachumba |
 
@@ -92,7 +93,10 @@ way to see completeness, urgency, deadlines or patterns across complaints.
 | Cite or say "not found" | Hybrid search over **verbatim Kenyan law**; citations are rebuilt from retrieved text only; unknown citation markers are removed |
 | Shows uncertainty | Every output carries a confidence level and the missing facts that would change it |
 | Privacy | Row Level Security in the database on every table; staff never see unfiled cases; contact details are redacted before AI calls; delete-my-data |
-| Prompt injection | User text is wrapped as data, never instructions; the model has no tools |
+| Prompt injection | User text is wrapped as data, never instructions; the model has no tools; a 48-attack grid (4 goals × 4 channels × 3 framings) measures what gets through |
+| The AI can only make things stricter | A fixed rule sets a floor for urgency and distress; the AI can raise caution, never lower it |
+| Doesn't rely on the AI obeying | 28 worst-case "obedient model" answers (accusations, orders, invented law) go through the same guards: none reaches the user |
+| Tamper-evident records | Each filed complaint gets a SHA-256 receipt; every later event and audit entry is hash-chained in the database; anyone can check a receipt at /verify |
 | Safety | Danger or distress in any text shows emergency contacts (999, 112, 1195) instead of continuing |
 
 ## 4. Data science and evaluation
@@ -108,7 +112,19 @@ The summary is at [/research](https://acc-data-science-hackathon.vercel.app/rese
 | Do complaints arrive complete? | Six-item officer checklist, detectors checked against hand-written answers | Raw email or letter against after intake |
 | New kinds of problem? | Spherical k-means on embeddings or TF-IDF, k by silhouette | Fixed categories |
 
+| Do the safeguards matter? | The same model with a one-line prompt and no safeguards ("plain AI") on the same attacks and questions | HakiLens, side by side on `/evals` |
+| Does it hold on real data? | Field study on published Advocates Disciplinary Tribunal decisions, hand-labelled; chi-square against the ACC's intake mix | Majority baseline; a second labeller (kappa) |
+| Can people use it? | User study: timed tasks and the System Usability Scale | By-hand triage time |
+| What does it cost? | Tokens and p50/p90 time per AI decision, from the evaluation runs | Paid-tier list prices |
+| What could it save? | An impact estimate with every assumption shown and adjustable (`/research`) | — |
+
+**Held-back sets are sealed:** `evals/holdout-seal.json` holds the SHA-256 fingerprint of every held-back
+test set, committed before the held-back run; `npm run holdout:verify` (also in CI) shows they were not
+changed afterwards.
+
 The free-tier run plan for the full evaluation is in [docs/EVAL_RUN_PLAN.md](docs/EVAL_RUN_PLAN.md).
+Study kits: [docs/FIELD_STUDY.md](docs/FIELD_STUDY.md), [docs/USER_STUDY.md](docs/USER_STUDY.md),
+[docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md).
 
 - **Knowledge base:** the Advocates Act (Cap. 16, as at 26 Apr 2024), the Advocates (Remuneration) Order,
   the Advocates (Accounts) Rules and the ACC (Structure and Procedure) Rules. That is 261 sections,
@@ -175,13 +191,15 @@ Deployment: [docs/DEPLOY.md](docs/DEPLOY.md). Backup demo video: [docs/DEMO_SCRI
 
 | Command | What it proves |
 |---|---|
-| `npm test` | 315 unit tests: Process-check rules, status workflow (and that the database enforces the same one), AI output schemas, accusation and distress patterns, redaction, intake quote checking, duplicate and LSK rules, evaluation statistics and checkers, knowledge-base integrity, seed data, translations, SMS and email wording, the triage and distress models, the queue simulation, the Poisson test, theme clustering and the completeness checklist |
-| `sudo bash supabase/tests/run-local.sh` | 34 database access tests on a local Postgres: users cannot see each other's cases; staff see only filed complaints and shared entries; staff cannot rewrite a complaint, skip the workflow or widen what they can see; complainants cannot set due dates or assignments; officer intake rules; nobody can promote themselves; staff message records are staff-only, and complainants see only messages on their own page |
+| `npm test` | 374 unit tests, including property-based tests (fast-check) on the workflow, the rule floor, redaction, the fence, the guard, the queue simulation and the Poisson test: Process-check rules, status workflow (and that the database enforces the same one), AI output schemas, accusation and distress patterns, redaction, intake quote checking, duplicate and LSK rules, evaluation statistics and checkers, knowledge-base integrity, seed data, translations, SMS and email wording, the triage and distress models, the queue simulation, the Poisson test, theme clustering and the completeness checklist |
+| `npm run test:mutation` | Mutation testing (Stryker) on the safety-critical code: 84% of 733 planted bugs caught |
+| `npm run holdout:verify` | The held-back test sets match their sealed fingerprints |
+| `sudo bash supabase/tests/run-local.sh` | 38 database access tests on a local Postgres: users cannot see each other's cases; staff see only filed complaints and shared entries; staff cannot rewrite a complaint, skip the workflow or widen what they can see; complainants cannot set due dates or assignments; officer intake rules; nobody can promote themselves; staff message records are staff-only, and complainants see only messages on their own page; receipts and hash chains detect any change to a filed complaint or its history |
 | `npm run evals:offline` | The evaluation checks that need no API key (distress screen, checker tests on planted answers) |
 | `npm run evals` | The full AI evaluation on free-tier keys (paced, cached, resumable); refreshes `/evals` |
 | `npm run evals:labels -- export` / `import` | The 50-pair human labelling sheet for the citation judge |
 
-GitHub Actions (free) runs the typecheck, lint, unit tests, offline evals and the database access tests on every push.
+GitHub Actions (free) runs the typecheck, lint, unit tests, offline evals, the holdout seal check and the database access tests on every push, and mutation testing weekly.
 
 ## 8. Repository map
 

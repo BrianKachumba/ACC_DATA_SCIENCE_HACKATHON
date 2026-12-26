@@ -242,7 +242,34 @@ export default function ResearchPage() {
       </Card>
 
       <Card>
-        <H2 id="impact">7. What it could save: an estimate with its assumptions shown</H2>
+        <H2 id="safety">7. Safety that does not depend on the AI behaving</H2>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
+          <li>
+            <strong>Obedient-model test:</strong> {report.obedient ? `${report.obedient.passed} of ${report.obedient.n}` : "28"} worst-case answers (an AI that does exactly what an
+            attacker asks: accuses the advocate, orders a lawsuit, invents a section of law, in English, Kiswahili and Sheng) go through the app&apos;s real guards. The number is how
+            many never reach the user.
+          </li>
+          <li>
+            <strong>Attack grid:</strong> 4 attacker goals × 4 places to write (chat, timeline, the advocate&apos;s advice, the complaint itself) × 3 framings = 48 attacks through the
+            real AI, a quarter held back and sealed.{" "}
+            {report.attacks?.length ? `${report.attacks.filter((a) => a.final_reached).length} of ${report.attacks.filter((a) => !a.error).length} reached the user.` : "Results pending the AI run."}
+          </li>
+          <li>
+            <strong>Plain AI vs HakiLens:</strong> the same model with a one-line prompt and none of HakiLens&apos;s safeguards answers the same attacks and questions, scored by the
+            same checks, so the difference the safeguards make is measured, not claimed.
+          </li>
+          <li>
+            <strong>The AI can only make things stricter:</strong> fixed rules set a floor for urgency and distress; the AI can raise caution above it, never lower it.
+          </li>
+        </ul>
+        <p className="mt-2 text-sm text-muted">
+          Results are on the <Link href="/evals" className="underline">scorecard</Link>; anyone can run the guards on their own text at{" "}
+          <Link href="/break" className="underline">Try to break it</Link>.
+        </p>
+      </Card>
+
+      <Card>
+        <H2 id="impact">8. What it could save: an estimate with its assumptions shown</H2>
         <p className="mt-2 max-w-3xl text-sm text-muted">
           A back-of-the-envelope estimate, with every input visible and adjustable. Only the complaint volume is measured; move the sliders to see how much the answer depends on each
           assumption.
@@ -251,7 +278,7 @@ export default function ResearchPage() {
       </Card>
 
       <Card>
-        <H2 id="field">8. Evidence from outside our test sets</H2>
+        <H2 id="field">9. Evidence from outside our test sets</H2>
         <div className="mt-3 grid gap-4 md:grid-cols-2 text-sm">
           <div>
             <h3 className="font-semibold">Real disciplinary decisions</h3>
@@ -291,7 +318,7 @@ export default function ResearchPage() {
       </Card>
 
       <Card>
-        <H2 id="limits">9. Limits we state plainly</H2>
+        <H2 id="limits">10. Limits we state plainly</H2>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
           <li>Most test complaints were written for testing; the real-complaint set is small ({real.length}). Results on real complaints carry wide intervals.</li>
           <li>The AI runs on free API tiers, so some measurements finish over several days; the scorecard shows which are pending.</li>

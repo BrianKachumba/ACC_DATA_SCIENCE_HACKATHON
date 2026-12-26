@@ -205,8 +205,10 @@ in Brevo's free plan) and `EMAIL_FROM_NAME` in Vercel. In the simulator, also st
 ## 5. Automated checks
 
 ```bash
-npm test               # 315 unit tests
-sudo bash supabase/tests/run-local.sh   # 34 database access tests on a throwaway local Postgres
+npm test               # 374 unit tests (including property-based tests)
+npm run test:mutation  # mutation testing on the safety-critical code (about 2 minutes)
+npm run holdout:verify # the held-back test sets are unchanged since they were sealed
+sudo bash supabase/tests/run-local.sh   # 38 database access tests on a throwaway local Postgres
 npm run ai:check       # AI key, models, embeddings, search
 npm run evals:offline  # evaluation checks that need no API key
 npm run evals          # the AI evaluation on free-tier keys: paced, cached and resumable

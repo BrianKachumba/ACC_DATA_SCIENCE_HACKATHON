@@ -32,6 +32,11 @@ it carries on. Nothing is lost, and cached answers cost nothing to re-score.
 | `intake` | Officer intake fields and quotes (14 emails and letters) | 14 | 0 |
 | `triage` | Category accuracy (90 dev + 79 held-back), × votes | 169 × votes | 0 |
 | `distress` | The AI's own distress check (40 dev + 30 held-back) | 70 | 0 |
+| `attacks` | The attack grid: 4 goals × 4 channels × 3 framings (36 dev + 12 held-back) | 48 | 0 |
+| `naive` | The same model with a plain prompt and no safeguards, on 36 attacks and the chat/advice cases | about 36 + 60 | 0 |
+
+Every phase also records tokens and response time per AI call, which the scorecard turns into the
+cost and latency table (no extra calls).
 
 ## 2. Order: headline numbers first
 
@@ -45,14 +50,22 @@ npm install --no-save @huggingface/transformers && npm run evals:embed   # embed
 # Day 1-2: judge quality and retrieval (Groq + embeddings, almost no Gemini)
 npm run evals -- --phases planted,retrieval
 
+# Day 2: commit the seal BEFORE any held-back run, so judges can check the sets were not changed after
+npm run holdout:verify                      # should print "all match"; if not: npm run holdout:seal, then commit evals/holdout-seal.json
+
 # Day 2-4: the held-back headline set, ONCE (do not change prompts after this)
-npm run evals -- --split holdout --phases generative,distress
+npm run evals -- --split holdout --phases generative,distress,attacks
 npm run evals -- --split holdout --phases triage --votes 3
 
 # Day 4-6: development set (gives the "dev vs held-back" comparison)
 npm run evals -- --phases intake,distress
 npm run evals -- --phases generative
 npm run evals -- --phases triage --votes 3  # --votes 1 if quota is tight (then confidence levels are not measured)
+
+# Day 6-7: the headline comparison: plain AI vs HakiLens
+npm run evals -- --phases attacks           # dev attacks
+npm run evals -- --phases naive             # dev: plain AI on the same attacks and cases
+npm run evals -- --split holdout --phases naive
 ```
 
 After each sitting: `git add evals/results.json && git commit -m "Evaluation progress" && git push`. The
