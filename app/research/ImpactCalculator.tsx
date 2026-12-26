@@ -14,8 +14,10 @@ const FIELDS: Field[] = [
 ];
 const fmt = (n: number) => Math.round(n).toLocaleString();
 
-export default function ImpactCalculator() {
-  const [v, setV] = useState<ImpactInputs>(DEFAULT_IMPACT);
+export default function ImpactCalculator({ measured }: { measured?: { minutesWithout: number; minutesWith: number; n: number } | null }) {
+  const start: ImpactInputs = measured ? { ...DEFAULT_IMPACT, minutesWithout: Math.round(measured.minutesWithout), minutesWith: Math.round(measured.minutesWith) } : DEFAULT_IMPACT;
+  const [v, setV] = useState<ImpactInputs>(start);
+  const source = (f: Field) => (measured && (f.key === "minutesWithout" || f.key === "minutesWith") ? `Measured: user study, median of ${measured.n} officers` : f.source);
   const r = estimateImpact(v);
   return (
     <div className="mt-3 grid gap-6 md:grid-cols-2">
@@ -27,11 +29,11 @@ export default function ImpactCalculator() {
               <span className="tabular font-semibold">{f.pct ? `${Math.round(v[f.key] * 100)}%` : `${v[f.key]}${f.unit ? ` ${f.unit}` : ""}`}</span>
             </label>
             <input id={`imp-${f.key}`} type="range" min={f.min} max={f.max} step={f.step} value={v[f.key]} onChange={(e) => setV({ ...v, [f.key]: Number(e.target.value) })} className="w-full accent-[var(--color-brand)]" />
-            <p className={`text-xs ${f.source.startsWith("Measured") ? "text-brand" : "text-muted"}`}>{f.source}</p>
+            <p className={`text-xs ${source(f).startsWith("Measured") ? "text-brand" : "text-muted"}`}>{source(f)}</p>
           </div>
         ))}
-        <button type="button" onClick={() => setV(DEFAULT_IMPACT)} className="text-sm underline">
-          Reset to our assumptions
+        <button type="button" onClick={() => setV(start)} className="text-sm underline">
+          Reset
         </button>
       </div>
       <div className="space-y-3" aria-live="polite">

@@ -47,3 +47,5 @@ evals/.cache/
 evals/runs/
 .stryker-tmp/
 evals/mutation/mutation.json
+research/field-study/pdfs/*.pdf
+research/field-study/text/

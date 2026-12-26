@@ -14,6 +14,8 @@ import { DEFAULT_PARAMS, replicate } from "@/lib/sim/queue";
 import { repeatTest } from "@/lib/warnings";
 import { Card } from "@/components/ui";
 import ImpactCalculator from "./ImpactCalculator";
+import fieldStudy from "@/evals/field-study.json";
+import userStudy from "@/evals/user-study.json";
 
 export const metadata: Metadata = { title: "HakiLens: the data science" };
 
@@ -57,6 +59,13 @@ export default function ResearchPage() {
   // Queue simulation at the published ACC rate, under the default (stated) assumptions, and when overloaded.
   const sim = replicate(DEFAULT_PARAMS, 100);
   const busy = replicate({ ...DEFAULT_PARAMS, reviewHoursPerOfficerPerDay: 1.5 }, 100);
+
+  // Evidence from outside the test sets (docs/FIELD_STUDY.md, docs/USER_STUDY.md).
+  type Fs = { status: string; n?: number; model?: { correct: number; accuracy: number; kappa: number | null; interval: { low: number; high: number } | null }; majority_baseline?: { category: string; accuracy: number }; inter_labeller?: { kappa: number | null; n: number } | null; mix_vs_acc?: { stat: number; df: number; p: number } };
+  type Us = { status: string; participants?: number; sus?: { n: number; mean: number; ci95: number[] | null } | null; tasks?: { label: string; attempted: number; succeeded: number; median_seconds: number | null }[]; triage_minutes?: { manual: number | null; with_hakilens: number | null } };
+  const fs = fieldStudy as Fs;
+  const us = userStudy as Us;
+  const measuredTriage = us.status === "complete" && us.triage_minutes?.manual && us.triage_minutes.with_hakilens ? { minutesWithout: us.triage_minutes.manual, minutesWith: us.triage_minutes.with_hakilens, n: us.participants ?? 0 } : null;
 
   // Repeat complaints: what count is unusual at the ACC's volume.
   const quarter = mix.acc_labels.reduce((a, l) => a + l.count, 0);
@@ -238,11 +247,51 @@ export default function ResearchPage() {
           A back-of-the-envelope estimate, with every input visible and adjustable. Only the complaint volume is measured; move the sliders to see how much the answer depends on each
           assumption.
         </p>
-        <ImpactCalculator />
+        <ImpactCalculator measured={measuredTriage} />
       </Card>
 
       <Card>
-        <H2 id="limits">8. Limits we state plainly</H2>
+        <H2 id="field">8. Evidence from outside our test sets</H2>
+        <div className="mt-3 grid gap-4 md:grid-cols-2 text-sm">
+          <div>
+            <h3 className="font-semibold">Real disciplinary decisions</h3>
+            {fs.status === "complete" && fs.model ? (
+              <p className="mt-1">
+                On {fs.n} published decisions of the Advocates Disciplinary Tribunal, labelled by hand, the offline triage model put {fs.model.correct} in the right category (
+                {Math.round(fs.model.accuracy * 100)}%{fs.model.interval ? `, 95% interval ${Math.round(fs.model.interval.low * 100)}–${Math.round(fs.model.interval.high * 100)}%` : ""}; Cohen&apos;s
+                kappa {fs.model.kappa?.toFixed(2)}), against {Math.round((fs.majority_baseline?.accuracy ?? 0) * 100)}% for always guessing the most common category.
+                {fs.inter_labeller?.kappa != null && ` Two labellers agreed with kappa ${fs.inter_labeller.kappa.toFixed(2)} on ${fs.inter_labeller.n} decisions.`}
+                {fs.mix_vs_acc && ` Compared with what the ACC receives, the mix of decided cases ${fs.mix_vs_acc.p < 0.05 ? "differs" : "does not differ detectably"} (chi-square ${fs.mix_vs_acc.stat.toFixed(1)}, df ${fs.mix_vs_acc.df}, p ${fs.mix_vs_acc.p < 0.001 ? "< 0.001" : fs.mix_vs_acc.p.toFixed(3)}).`}
+              </p>
+            ) : (
+              <p className="mt-1 text-muted">In progress: a kit to label published Tribunal decisions and test the triage model on them is in docs/FIELD_STUDY.md.</p>
+            )}
+          </div>
+          <div>
+            <h3 className="font-semibold">People using it</h3>
+            {us.status === "complete" && us.sus ? (
+              <>
+                <p className="mt-1">
+                  {us.participants} participants. System Usability Scale {us.sus.mean.toFixed(0)}/100
+                  {us.sus.ci95 ? ` (95% interval ${us.sus.ci95[0].toFixed(0)}–${us.sus.ci95[1].toFixed(0)})` : ""}; about 68 is average for software, above 80 is in the top tenth.
+                </p>
+                <ul className="mt-1 list-disc pl-5">
+                  {us.tasks?.filter((t) => t.attempted).map((t) => (
+                    <li key={t.label}>
+                      {t.label}: {t.succeeded}/{t.attempted} succeeded{t.median_seconds ? `, median ${Math.round(t.median_seconds / 60)} min` : ""}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p className="mt-1 text-muted">In progress: a usability study with complainants and officers (protocol in docs/USER_STUDY.md).</p>
+            )}
+          </div>
+        </div>
+      </Card>
+
+      <Card>
+        <H2 id="limits">9. Limits we state plainly</H2>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
           <li>Most test complaints were written for testing; the real-complaint set is small ({real.length}). Results on real complaints carry wide intervals.</li>
           <li>The AI runs on free API tiers, so some measurements finish over several days; the scorecard shows which are pending.</li>
