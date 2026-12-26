@@ -10,6 +10,7 @@ import { computeMetrics, type Report } from "@/lib/evals/report";
 import { checkerMetrics, distressMetrics, failureGallery, genMetrics, intakeMetrics, perRunSpread, retrievalMetrics, type ReportV2 } from "@/lib/evals/report-v2";
 import { formatRate, type Rate } from "@/lib/evals/stats";
 import { Card } from "@/components/ui";
+import AttackSection, { PlainVsHakiLens } from "./AttackSection";
 import ObedientSection from "./ObedientSection";
 import seal from "@/evals/holdout-seal.json";
 import QualitySection from "./QualitySection";
@@ -344,6 +345,10 @@ export default function EvalsPage() {
           ))}
         </ul>
       </Card>
+
+      <PlainVsHakiLens report={report} />
+
+      <AttackSection report={report} />
 
       <ObedientSection o={report.obedient} />
 

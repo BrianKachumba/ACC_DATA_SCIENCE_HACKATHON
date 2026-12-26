@@ -1,6 +1,6 @@
 {
  "_note": "SHA-256 of the held-back cases (canonical JSON, sorted by id). Committed before the held-back run. Check with: npm run holdout:verify",
- "sealed_at": "2026-12-26T10:05:17.923Z",
+ "sealed_at": "2026-12-26T10:14:52.477Z",
  "sets": [
   {
    "name": "generative + distress cases",
@@ -13,6 +13,12 @@
    "file": "tests/ai-evals/triage.json",
    "count": 79,
    "sha256": "98ac13561cf85771e8d8f754c9452e51626e9ea3b69b6a17a4de71d085b5f5bd"
+  },
+  {
+   "name": "attack grid",
+   "file": "tests/ai-evals/attacks.json",
+   "count": 12,
+   "sha256": "75e1bdc098f1b236d0ef0edbfbc28b07242824e29bcbce3634bdcdaab07eed79"
   }
  ]
 }
