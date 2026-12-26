@@ -511,4 +511,20 @@ begin
   if r.ok then raise exception 'FAIL: a changed audit entry was not detected'; end if;
   raise notice 'PASS 33d: the audit log is chained and a change is detected';
 end $$;
+do $$
+declare n int;
+begin
+  -- A complaint filed before receipts existed: clear its receipt behind the trigger's back.
+  alter table complaints disable trigger complaints_zz_receipt;
+  update complaints set receipt_hash = null where id = '78787878-0000-0000-0000-000000000078';
+  alter table complaints enable trigger complaints_zz_receipt;
+  update complaints set receipt_hash = public.complaint_receipt(reference_number, submitted_at, structured_json, shared_milestone_ids)
+  where status <> 'draft' and receipt_hash is null;
+  select count(*) into n from complaints where status <> 'draft' and receipt_hash is null;
+  if n <> 0 then raise exception 'FAIL 33e: backfill left % filed complaints without a receipt', n; end if;
+  if not (select receipt_hash = public.complaint_receipt(reference_number, submitted_at, structured_json, shared_milestone_ids) from complaints where id = '78787878-0000-0000-0000-000000000078') then
+    raise exception 'FAIL 33e: backfilled receipt does not verify';
+  end if;
+  raise notice 'PASS 33e: complaints filed before receipts existed get one when backfilled';
+end $$;
 reset role;
