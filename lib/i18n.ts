@@ -12,6 +12,7 @@ const en = {
   "nav.start": "Start",
   "footer.notAdvice": "HakiLens gives legal information, not legal advice. It does not replace an advocate.",
   "footer.evals": "How we test the AI",
+  "footer.break": "Try to break it",
   "footer.privacy": "Privacy policy",
 
   "disclaimer.strong": "AI-generated legal information, not legal advice.",
@@ -247,6 +248,7 @@ const sw: Record<MessageKey, string> = {
   "nav.start": "Anza",
   "footer.notAdvice": "HakiLens inatoa taarifa za kisheria, si ushauri wa kisheria. Haichukui nafasi ya wakili.",
   "footer.evals": "Jinsi tunavyopima AI",
+  "footer.break": "Jaribu kuivunja",
   "footer.privacy": "Sera ya faragha",
 
   "disclaimer.strong": "Taarifa za kisheria zilizotolewa na AI, si ushauri wa kisheria.",
