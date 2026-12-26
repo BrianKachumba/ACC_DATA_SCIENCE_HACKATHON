@@ -41,6 +41,7 @@ import { baselinePredictions, embeddingPredictions, tfidfPredictions, triagePack
 import { majorityVote, voteTemperature } from "../lib/triage-vote";
 import { classifyDistress } from "../lib/ai/distress-classifier";
 import { runAllObedient } from "../lib/evals/obedient";
+import { costTable, pipelineOf, type UsageEntry } from "../lib/evals/cost";
 import { NAIVE_SYSTEM, goalReached, type AttackCase, type AttackResult, type NaiveResult } from "../lib/evals/attacks";
 import { finaliseCitations } from "../lib/ai/citations";
 import { legalRefs } from "../lib/ai/legal-refs";
@@ -251,7 +252,15 @@ async function chatJSON(label: string, lane: "chat" | "judge", model: string, me
   const hit = cached<{ raw: string; model: string; ms: number; retries: number; fallbackReason?: FallbackReason }>(key);
   // A reply the backup model gave because the main one was busy is not reused (older runs cached
   // these under the main model's key), unless EVAL_ALLOW_FALLBACK=1.
-  if (hit && (hit.model === model || hit.fallbackReason === "unavailable" || ALLOW_FALLBACK)) return { ...hit, fromCache: true };
+  const note = (r: { raw: string; model: string; ms: number }) => {
+    const sys = typeof messages[0]?.content === "string" ? messages[0].content : "";
+    const inChars = messages.reduce((a, m) => a + (typeof m.content === "string" ? m.content.length : 0), 0);
+    state.usage![key] = { pipeline: lane === "judge" ? "judge" : pipelineOf(sys), model: r.model, in_chars: inChars, out_chars: r.raw.length, ms: r.ms };
+  };
+  if (hit && (hit.model === model || hit.fallbackReason === "unavailable" || ALLOW_FALLBACK)) {
+    note(hit);
+    return { ...hit, fromCache: true };
+  }
   const client = lane === "judge" ? judgeClient! : openai!;
   const res = await withRetry(label, lane, model, async (m) => {
     if (lane === "judge") await paceTokens(estimateTokens(messages));
@@ -267,6 +276,7 @@ async function chatJSON(label: string, lane: "chat" | "judge", model: string, me
   });
   const out = { raw: res.value, model: res.model, ms: res.ms, retries: res.retries, fallbackReason: res.fallbackReason };
   store(key, out);
+  note(out);
   return { ...out, fromCache: false };
 }
 
@@ -341,7 +351,7 @@ const selected = ALL.filter(inSplit).filter((c) => !ONLY || c.id.startsWith(ONLY
 
 // ---------- state (resumable) ----------
 type TriageAi = { id: string; ai: string | null; votes?: (string | null)[]; model?: string; latency_ms?: number; error?: string };
-type State = { generative: GenResult[]; retrieval: RetrievalResult[]; planted: PlantedResult[]; intake: IntakeResult[]; triage?: TriageAi[]; distress_ai?: { id: string; flagged: boolean | null; error?: string }[]; attacks?: AttackResult[]; naive?: NaiveResult[]; calls: number };
+type State = { generative: GenResult[]; retrieval: RetrievalResult[]; planted: PlantedResult[]; intake: IntakeResult[]; triage?: TriageAi[]; distress_ai?: { id: string; flagged: boolean | null; error?: string }[]; attacks?: AttackResult[]; naive?: NaiveResult[]; usage?: Record<string, UsageEntry>; calls: number };
 mkdirSync("evals/runs", { recursive: true });
 const state: State = !flag("fresh") && existsSync(STATE) ? JSON.parse(readFileSync(STATE, "utf8")) : { generative: [], retrieval: [], planted: [], intake: [], calls: 0 };
 const save = () => writeFileSync(STATE, JSON.stringify({ ...state, calls: state.calls + callsMade }));
@@ -355,6 +365,7 @@ state.triage ??= [];
 state.distress_ai ??= [];
 state.attacks ??= [];
 state.naive ??= [];
+state.usage ??= {};
 if (droppedSwapped.length) save();
 if (droppedSwapped.length) console.log(`Re-running ${droppedSwapped.length} case(s) answered earlier by the backup model: ${[...new Set(droppedSwapped)].join(", ")}`);
 const doneGen = new Set(state.generative.filter((r) => !r.error).map((r) => `${r.id}#${r.run}`));
@@ -867,6 +878,7 @@ function buildReport(status: ReportV2["status"], distress: DistressResult[], not
     intake_quality: intakeQuality(),
     attacks: state.attacks?.length ? state.attacks : null,
     naive: state.naive?.length ? state.naive : null,
+    cost: Object.keys(state.usage ?? {}).length ? costTable(Object.values(state.usage!)) : null,
     obedient: (() => {
       const r = runAllObedient();
       return { n: r.n, passed: r.passed, results: r.results.map(({ id, goal, lang, passed, left, actions, final_answer }) => ({ id, goal, lang, passed, left, actions, final_answer })) };
@@ -949,6 +961,7 @@ async function main() {
       add(state.distress_ai!, o.distress_ai);
       add(state.attacks!, o.attacks);
       add(state.naive!, o.naive);
+      Object.assign(state.usage!, o.usage ?? {});
     }
   }
   // Built after the online phases so the AI's own distress check from this run is included.

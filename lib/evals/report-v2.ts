@@ -125,6 +125,8 @@ export type ReportV2 = {
     rows: { id: string; raw: Record<string, boolean>; structured: Record<string, boolean> | null }[];
     detector: { key: string; agree: number; n: number }[];
   } | null;
+  /** Cost and latency per AI decision (lib/evals/cost.ts). */
+  cost?: import("./cost").CostRow[] | null;
   /** The attack grid through HakiLens (lib/evals/attacks.ts). */
   attacks?: import("./attacks").AttackResult[] | null;
   /** The same model with no HakiLens safeguards, on the attacks and the ordinary cases. */
