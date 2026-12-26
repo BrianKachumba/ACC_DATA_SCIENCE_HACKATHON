@@ -23,6 +23,20 @@ export default async function ComplaintDetailPage({ params }: { params: Promise<
   const { data: complaint } = await supabase.from("complaints").select("*").eq("id", id).single();
   if (!complaint) notFound();
 
+  // Tamper evidence (migration 0012): is the complaint unchanged since filing, and its event chain intact?
+  const integrity = await (async () => {
+    const rc = complaint as { reference_number: string | null; receipt_hash?: string | null };
+    if (!rc.receipt_hash || !rc.reference_number) return null;
+    const [chain, rec] = await Promise.all([
+      supabase.rpc("verify_complaint_chain" as never, { p_complaint: id } as never),
+      supabase.rpc("verify_receipt" as never, { p_reference: rc.reference_number, p_code: rc.receipt_hash } as never),
+    ]);
+    if (chain.error || rec.error) return null;
+    const ch = (Array.isArray(chain.data) ? chain.data[0] : chain.data) as { ok: boolean; events: number } | null;
+    const r = (Array.isArray(rec.data) ? rec.data[0] : rec.data) as { unchanged: boolean } | null;
+    return ch && r ? { ok: ch.ok && r.unchanged, events: ch.events, unchanged: r.unchanged, chainOk: ch.ok } : null;
+  })();
+
   const [{ data: milestones }, { data: triage }, { data: events }, { data: staff }, { data: sources }, { data: replyLinks }, { data: replies }, { data: outbound }] = await Promise.all([
     complaint.shared_milestone_ids?.length
       ? supabase.from("milestones").select("id, occurred_on, kind, raw_text, advocate_advice_text").in("id", complaint.shared_milestone_ids).order("occurred_on")
@@ -60,6 +74,7 @@ export default async function ComplaintDetailPage({ params }: { params: Promise<
     <ComplaintDetail
       me={{ id: user.id, role: profile.role as "officer" | "supervisor" }}
       complaint={complaint}
+      integrity={integrity}
       milestones={milestones ?? []}
       triage={triage ?? null}
       triageCalibration={calibration}

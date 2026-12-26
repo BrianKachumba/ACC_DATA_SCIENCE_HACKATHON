@@ -76,6 +76,7 @@ export default function ComplaintDetail(props: {
   replyLinks: ReplyLinkRow[];
   replies: AdvocateReply[];
   outbound: OutboundRow[];
+  integrity?: { ok: boolean; events: number; unchanged: boolean; chainOk: boolean } | null;
 }) {
   const router = useRouter();
   const { complaint: c, triage, me } = props;
@@ -117,6 +118,16 @@ export default function ComplaintDetail(props: {
         <div>
           <p className="text-xs text-muted">Reference</p>
           <p className="font-mono text-xl font-semibold">{c.reference_number}</p>
+          {props.integrity && (
+            <p
+              className={`text-xs ${props.integrity.ok ? "text-brand" : "font-semibold text-danger"}`}
+              title="Checked by recomputing the filing receipt and every event's fingerprint in the database (migration 0012)."
+            >
+              {props.integrity.ok
+                ? `✓ Unchanged since filing · ${props.integrity.events} events chained`
+                : `⚠ ${props.integrity.unchanged ? "" : "Complaint changed since filing. "}${props.integrity.chainOk ? "" : "Event record altered."}`}
+            </p>
+          )}
         </div>
         <div><p className="text-xs text-muted">Status</p><Badge tone="brand">{STATUS_LABELS[c.status]}</Badge></div>
         <div><p className="text-xs text-muted">Category</p><p className="text-sm">{c.category ?? "—"}</p></div>

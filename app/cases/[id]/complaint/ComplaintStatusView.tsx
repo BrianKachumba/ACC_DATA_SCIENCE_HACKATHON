@@ -8,6 +8,7 @@ import clsx from "clsx";
 import { CheckCircle2, Copy, Printer } from "lucide-react";
 import { Badge, Breadcrumbs, Button, Card, ErrorBox, PageHeader, Textarea } from "@/components/ui";
 import { useToast } from "@/components/Toast";
+import { receiptCode } from "@/lib/receipt";
 import { STATUS_LABELS, type ComplaintStatus } from "@/lib/workflow/status";
 import { api } from "@/lib/fetcher";
 
@@ -22,7 +23,7 @@ export default function ComplaintStatusView({
   caseTitle = "My case",
   justSubmitted = false,
 }: {
-  complaint: { id: string; reference_number: string; status: ComplaintStatus; submitted_at: string; category: string | null };
+  complaint: { id: string; reference_number: string; status: ComplaintStatus; submitted_at: string; category: string | null; receipt_hash?: string | null };
   events: Event[];
   caseId: string;
   caseTitle?: string;
@@ -61,7 +62,7 @@ export default function ComplaintStatusView({
     <div className="mx-auto max-w-2xl space-y-5">
       <Breadcrumbs items={[{ label: "My cases", href: "/cases" }, { label: caseTitle, href: `/cases/${caseId}` }, { label: "Complaint" }]} />
       {justSubmitted && complaint.status === "submitted" ? (
-        <SubmittedPanel reference={complaint.reference_number} caseId={caseId} onCopied={() => toast("Reference number copied")} />
+        <SubmittedPanel reference={complaint.reference_number} receipt={receiptCode(complaint.receipt_hash)} caseId={caseId} onCopied={() => toast("Reference number copied")} />
       ) : (
         <PageHeader title="Your complaint" />
       )}
@@ -72,6 +73,14 @@ export default function ComplaintStatusView({
           <>
             <p className="text-xs uppercase tracking-wide text-muted">Reference number</p>
             <p className="font-mono text-2xl font-semibold">{complaint.reference_number}</p>
+            {receiptCode(complaint.receipt_hash) && (
+              <p className="mt-1 text-xs text-muted">
+                Receipt code <span className="font-mono text-ink">{receiptCode(complaint.receipt_hash)}</span> ·{" "}
+                <Link href={`/verify?ref=${encodeURIComponent(complaint.reference_number)}&code=${encodeURIComponent(receiptCode(complaint.receipt_hash)!)}`} className="text-brand underline">
+                  check it
+                </Link>
+              </p>
+            )}
           </>
         )}
         <p className="mt-1 text-sm text-muted">Submitted {new Date(complaint.submitted_at).toLocaleDateString("en-KE")} · {complaint.category}</p>
@@ -120,7 +129,7 @@ export default function ComplaintStatusView({
 
 /** Confirmation after submitting (GOV.UK confirmation-page pattern): the reference number up
  *  front, what happens next, and a way to keep a copy. */
-function SubmittedPanel({ reference, caseId, onCopied }: { reference: string; caseId: string; onCopied: () => void }) {
+function SubmittedPanel({ reference, receipt, caseId, onCopied }: { reference: string; receipt: string | null; caseId: string; onCopied: () => void }) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(reference);
@@ -164,7 +173,24 @@ function SubmittedPanel({ reference, caseId, onCopied }: { reference: string; ca
           ))}
         </ol>
         <p className="mt-4 rounded-lg bg-paper p-3 text-sm text-muted">Keep your reference number. Quote it if you contact the ACC about this complaint.</p>
+        {receipt && <ReceiptBox reference={reference} receipt={receipt} />}
       </Card>
+    </div>
+  );
+}
+
+/** The complainant's receipt: proof of exactly what they filed, checkable by anyone at /verify. */
+function ReceiptBox({ reference, receipt }: { reference: string; receipt: string }) {
+  return (
+    <div className="mt-3 rounded-lg p-3 text-sm ring-1 ring-brand/30">
+      <p className="font-medium text-ink">Your receipt code</p>
+      <p className="mt-1 font-mono text-lg tracking-wider text-ink">{receipt}</p>
+      <p className="mt-1 text-muted">
+        A fingerprint of exactly what you filed. Anyone can use it to check that your complaint has not been changed since you sent it.{" "}
+        <Link href={`/verify?ref=${encodeURIComponent(reference)}&code=${encodeURIComponent(receipt)}`} className="text-brand underline">
+          Check it now
+        </Link>
+      </p>
     </div>
   );
 }

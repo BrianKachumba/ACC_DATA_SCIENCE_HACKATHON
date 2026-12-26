@@ -21,6 +21,7 @@ export default async function PrintComplaintPage({ params }: { params: Promise<{
     : { data: [] };
   return (
     <ComplaintPrint
+      receiptHash={(complaint as { receipt_hash?: string | null }).receipt_hash ?? null}
       pack={complaint.structured_json as ComplaintPack}
       reference={complaint.reference_number}
       status={complaint.status}

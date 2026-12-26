@@ -16,6 +16,7 @@ export default function ComplaintPrint({
   sharedMilestones,
   audience,
   backHref,
+  receiptHash = null,
 }: {
   pack: ComplaintPack;
   reference: string | null;
@@ -24,6 +25,7 @@ export default function ComplaintPrint({
   sharedMilestones: Milestone[];
   audience: "complainant" | "officer";
   backHref: string;
+  receiptHash?: string | null;
 }) {
   const draft = status === "draft";
   const today = new Date().toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Nairobi" });
@@ -58,6 +60,12 @@ export default function ComplaintPrint({
             ) : null}{" "}
             Printed {today}.
           </p>
+          {receiptHash && (
+            <p className="mt-1 text-xs text-muted">
+              Receipt fingerprint (SHA-256): <span className="break-all font-mono text-ink">{receiptHash}</span>. Check it at /verify: it shows whether the complaint held by the
+              Commission is unchanged since filing.
+            </p>
+          )}
           {pack.assisted && (
             <p className="mt-1 text-xs">
               Prepared with the assistance of {pack.assisted.desk_officer}, ACC desk, {pack.assisted.centre}.

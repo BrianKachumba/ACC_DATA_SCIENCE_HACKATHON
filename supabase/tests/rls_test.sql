@@ -450,3 +450,65 @@ do $$ begin
   raise notice 'PASS 32c: other complainants see none';
 end $$;
 reset role;
+
+-- 33. Tamper-evident records: a receipt fixed at filing, chained events, and checks that notice a change.
+reset role;
+set request.jwt.claim.sub = '';
+insert into complaints (id, structured_json, status, intake_channel, received_at, intake_by)
+  values ('78787878-0000-0000-0000-000000000078', '{"issues_raised":["No receipt for the deposit"]}', 'submitted', 'email', now(), 'cccccccc-0000-0000-0000-000000000003');
+do $$
+declare
+  v_ref text; v_receipt text; r record;
+begin
+  select reference_number, receipt_hash into v_ref, v_receipt from complaints where id = '78787878-0000-0000-0000-000000000078';
+  if v_receipt is null or length(v_receipt) <> 64 then raise exception 'FAIL: no receipt on a filed complaint'; end if;
+  select * into r from public.verify_receipt(v_ref, substr(v_receipt, 1, 16));
+  if not (r.found and r.matches and r.unchanged) then raise exception 'FAIL: a genuine receipt does not verify'; end if;
+  select * into r from public.verify_receipt(v_ref, 'deadbeefdeadbeef');
+  if r.matches then raise exception 'FAIL: a wrong receipt code verifies'; end if;
+  raise notice 'PASS 33a: filed complaints get a receipt that verifies, and a wrong code does not';
+end $$;
+do $$
+declare r record;
+begin
+  insert into complaint_events (complaint_id, event_type, payload_json) values ('78787878-0000-0000-0000-000000000078', 'status_change', '{"to":"under_review"}');
+  insert into complaint_events (complaint_id, event_type, payload_json) values ('78787878-0000-0000-0000-000000000078', 'info_request', '{"note":"Send the receipt"}');
+  select * into r from public.verify_complaint_chain_internal('78787878-0000-0000-0000-000000000078');
+  if not r.ok or r.events < 2 then raise exception 'FAIL: an intact event chain does not verify'; end if;
+  begin
+    update complaint_events set payload_json = '{"note":"edited"}' where complaint_id = '78787878-0000-0000-0000-000000000078' and event_type = 'info_request';
+    raise exception 'FAIL: a recorded event was edited in place';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+  end;
+  raise notice 'PASS 33b: events are chained and cannot be edited in place';
+end $$;
+-- Someone with full database access goes around the freeze: the check must notice.
+alter table complaint_events disable trigger complaint_events_frozen;
+update complaint_events set payload_json = '{"note":"edited behind our back"}' where complaint_id = '78787878-0000-0000-0000-000000000078' and event_type = 'info_request';
+alter table complaint_events enable trigger complaint_events_frozen;
+update complaints set structured_json = structured_json || '{"tampered":true}' where id = '78787878-0000-0000-0000-000000000078';
+do $$
+declare r record; v_ref text; v_receipt text;
+begin
+  select * into r from public.verify_complaint_chain_internal('78787878-0000-0000-0000-000000000078');
+  if r.ok then raise exception 'FAIL: a changed event was not detected'; end if;
+  select reference_number, receipt_hash into v_ref, v_receipt from complaints where id = '78787878-0000-0000-0000-000000000078';
+  select * into r from public.verify_receipt(v_ref, substr(v_receipt, 1, 16));
+  if r.unchanged or r.chain_ok then raise exception 'FAIL: a changed complaint still shows as unchanged'; end if;
+  raise notice 'PASS 33c: changing a filed complaint or an event behind the app''s back is detected';
+end $$;
+do $$
+declare r record;
+begin
+  insert into audit_log (action, object_type) values ('test_a', 'complaint'), ('test_b', 'complaint');
+  select * into r from public.verify_audit_chain();
+  if not r.ok then raise exception 'FAIL: intact audit chain does not verify'; end if;
+  alter table audit_log disable trigger audit_log_frozen;
+  update audit_log set action = 'forged' where action = 'test_a';
+  alter table audit_log enable trigger audit_log_frozen;
+  select * into r from public.verify_audit_chain();
+  if r.ok then raise exception 'FAIL: a changed audit entry was not detected'; end if;
+  raise notice 'PASS 33d: the audit log is chained and a change is detected';
+end $$;
+reset role;

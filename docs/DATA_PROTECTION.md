@@ -43,6 +43,10 @@ details, marital status or property.
   sends no real texts.
 - **Email to advocates (Brevo), only if switched on.** The advocate's email address, the officer's message, the
   complaint reference and, if chosen, a reply link go to the email provider. Complainants are never emailed.
+- **Receipts and record integrity (migration 0012).** Filing a complaint stores a SHA-256 fingerprint of what was
+  filed; each later event stores the fingerprint of the one before. Fingerprints reveal nothing about the content.
+  The public check at /verify needs the reference and the receipt code and answers only whether they match and
+  whether the record is unchanged. Recorded events and audit entries cannot be edited in place.
 - **Delivery records.** Every staff message is kept per channel in `outbound_messages` (recipient, address, text,
   delivered or not, and why). Only staff can read them; a complainant sees only the messages shown on their own
   complaint page.

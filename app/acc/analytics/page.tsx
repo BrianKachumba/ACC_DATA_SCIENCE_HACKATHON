@@ -10,7 +10,8 @@ import { SupervisorWarnings } from "../SupervisorWarnings";
 
 export default async function AnalyticsPage() {
   const { supabase } = await requirePageRole(["supervisor"]);
-  const [a, themes] = await Promise.all([loadAnalytics(supabase), loadThemes(supabase)]);
+  const [a, themes, audit] = await Promise.all([loadAnalytics(supabase), loadThemes(supabase), supabase.rpc("verify_audit_chain" as never)]);
+  const auditRow = (audit.error ? null : Array.isArray(audit.data) ? audit.data[0] : audit.data) as { ok: boolean; entries: number; first_broken: number | null } | null;
   const byStatus = a.byStatus.map((s) => ({ ...s, name: STATUS_LABELS[s.name as ComplaintStatus] ?? s.name }));
 
   return (
@@ -35,6 +36,17 @@ export default async function AnalyticsPage() {
           { title: "How complaints reached the ACC", data: a.byChannel, horizontal: true },
         ]}
       />
+      {auditRow && (
+        <Card className={auditRow.ok ? "" : "ring-danger"}>
+          <h2 className="font-serif text-lg font-semibold">Audit log integrity</h2>
+          <p className={`mt-1 text-sm ${auditRow.ok ? "text-brand" : "font-semibold text-danger"}`}>
+            {auditRow.ok
+              ? `✓ Intact: all ${auditRow.entries} entries chained, none changed or removed.`
+              : `⚠ The chain breaks at entry ${auditRow.first_broken}: an entry was changed or removed outside the app.`}
+          </p>
+          <p className="mt-1 text-xs text-muted">Every staff action is chained to the one before it with a SHA-256 fingerprint, checked again each time this page loads.</p>
+        </Card>
+      )}
       <EmergingIssues result={themes} />
       <QueueSimulator />
       <Card>

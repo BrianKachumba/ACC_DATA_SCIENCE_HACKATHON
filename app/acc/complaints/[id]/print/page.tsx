@@ -22,6 +22,7 @@ export default async function AccPrintComplaintPage({ params }: { params: Promis
   await createAdminClient().from("audit_log").insert({ actor_id: user.id, action: "printed", object_type: "complaint", object_id: id } as never);
   return (
     <ComplaintPrint
+      receiptHash={(complaint as { receipt_hash?: string | null }).receipt_hash ?? null}
       pack={complaint.structured_json as ComplaintPack}
       reference={complaint.reference_number}
       status={complaint.status}
