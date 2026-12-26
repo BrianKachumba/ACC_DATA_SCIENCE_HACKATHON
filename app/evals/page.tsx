@@ -10,6 +10,7 @@ import { computeMetrics, type Report } from "@/lib/evals/report";
 import { checkerMetrics, distressMetrics, failureGallery, genMetrics, intakeMetrics, perRunSpread, retrievalMetrics, type ReportV2 } from "@/lib/evals/report-v2";
 import { formatRate, type Rate } from "@/lib/evals/stats";
 import { Card } from "@/components/ui";
+import ObedientSection from "./ObedientSection";
 import QualitySection from "./QualitySection";
 import ResultsExplorer from "./ResultsExplorer";
 import TriageSection from "./TriageSection";
@@ -327,6 +328,8 @@ export default function EvalsPage() {
       </section>
 
       <TriageSection rows={report.triage ?? []} model={report.triage_model} agreement={report.triage_agreement} votes={report.triage_votes} embedding={report.triage_embedding} tfidf={report.triage_tfidf} />
+
+      <ObedientSection o={report.obedient} />
 
       <QualitySection q={report.intake_quality} />
 

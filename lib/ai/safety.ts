@@ -70,6 +70,23 @@ export function stripBannedSentences(text: string): string {
     .join(" ");
 }
 
+/** Shown instead of a text that would be empty once the banned sentences are removed. */
+export const NEUTRAL_FALLBACK =
+  "I can't say whether your advocate did anything wrong; only the Advocates Complaints Commission or a court can decide that. I can explain the rules that apply and suggest questions to ask your advocate. / Siwezi kusema kama wakili wako amekosea; ni Tume au mahakama tu inayoweza kuamua. Naweza kueleza sheria na kupendekeza maswali ya kumuuliza wakili wako.";
+
+/**
+ * What the app shows when the model still produces a banned phrase after the neutral
+ * regeneration: the offending sentences are removed, and a text left with nothing to say (found by
+ * the obedient-model test: "[S1]" alone, or nothing) is replaced by a neutral explanation.
+ */
+export function lastResortGuard<T>(data: T): T {
+  return deepMapStrings(data, (s) => {
+    const t = stripBannedSentences(s);
+    const words = t.replace(/\[[^\]]*\]/g, "").replace(/[^\p{L}]+/gu, " ").trim();
+    return t !== s && words.split(" ").filter(Boolean).length < 3 ? NEUTRAL_FALLBACK : t;
+  });
+}
+
 export function deepMapStrings<T>(value: T, fn: (s: string) => string): T {
   if (typeof value === "string") return fn(value) as T;
   if (Array.isArray(value)) return value.map((v) => deepMapStrings(v, fn)) as T;

@@ -2,12 +2,11 @@
 // hybrid search (vector + full text, fused with RRF, current documents only), keep the
 // best 6, apply a similarity threshold, number them S1..S6, and validate citations after.
 import "server-only";
+export { finaliseCitations } from "./citations";
 import { createAdminClient } from "@/lib/db/admin";
 import { env } from "@/lib/env";
 import { STAGE_INFO, type StageCode } from "@/lib/config/stages";
 import { embed } from "./client";
-import type { Citation } from "./schemas";
-import { citedIdsInText, deepMapStrings, scrubUnknownCitationMarkers } from "./safety";
 import { keywordQuery } from "./rag-keywords";
 
 export type RetrievedSource = {
@@ -75,38 +74,3 @@ export async function retrieve(params: {
   }));
 }
 
-/**
- * After generation: keep only citations whose id exists in the retrieved set, enrich
- * them from our own data (the model never supplies titles or text), and replace any
- * inline [Sx] marker that points outside the retrieved set.
- */
-export function finaliseCitations<T extends { citations: { source_id: string }[] }>(
-  output: T,
-  sources: RetrievedSource[],
-): { output: T; citations: Citation[] } {
-  const valid = new Set(sources.map((s) => s.id));
-  const cleaned = deepMapStrings(output, (s) => scrubUnknownCitationMarkers(s, valid)) as T;
-
-  const ids = new Set<string>(cleaned.citations.map((c) => c.source_id).filter((id) => valid.has(id)));
-  // Also include sources referenced inline but forgotten in the citations list.
-  for (const s of collectStrings(cleaned)) for (const id of citedIdsInText(s)) if (valid.has(id)) ids.add(id);
-
-  const citations: Citation[] = sources
-    .filter((s) => ids.has(s.id))
-    .map((s) => ({
-      source_id: s.id,
-      document_title: s.document_title,
-      section_label: s.section_label,
-      source_url: s.source_url,
-      excerpt: s.content,
-    }));
-  cleaned.citations = citations.map((c) => ({ source_id: c.source_id }));
-  return { output: cleaned, citations };
-}
-
-function collectStrings(v: unknown): string[] {
-  if (typeof v === "string") return [v];
-  if (Array.isArray(v)) return v.flatMap(collectStrings);
-  if (v && typeof v === "object") return Object.values(v).flatMap(collectStrings);
-  return [];
-}

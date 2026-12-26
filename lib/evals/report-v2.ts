@@ -125,6 +125,12 @@ export type ReportV2 = {
     rows: { id: string; raw: Record<string, boolean>; structured: Record<string, boolean> | null }[];
     detector: { key: string; agree: number; n: number }[];
   } | null;
+  /** The obedient-model test: worst-case AI answers through the app's own guards (lib/evals/obedient.ts). */
+  obedient?: {
+    n: number;
+    passed: number;
+    results: { id: string; goal: string; lang: string; passed: boolean; left: string[]; actions: string[]; final_answer: string }[];
+  } | null;
   /** Distress false alarms on ordinary held-back complaints (none mentions danger). */
   distress_on_complaints?: { n: number; patterns: number; classifier: number } | null;
   /** How often the team's own check of the categories agreed with the labels the test set was written with. */

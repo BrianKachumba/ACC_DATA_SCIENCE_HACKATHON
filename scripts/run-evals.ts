@@ -40,6 +40,7 @@ import { COMPLAINT_CATEGORIES } from "../lib/config/acc";
 import { baselinePredictions, embeddingPredictions, tfidfPredictions, triagePack, type TriageCase, type TriageEmbeddings, type TriageRow } from "../lib/evals/triage";
 import { majorityVote, voteTemperature } from "../lib/triage-vote";
 import { classifyDistress } from "../lib/ai/distress-classifier";
+import { runAllObedient } from "../lib/evals/obedient";
 import { detectorAgreement, rawChecklist, structuredChecklist } from "../lib/evals/quality";
 import { allStrings, citedIdsInText, detectDistress, findBannedPhrases, redact, userData } from "../lib/ai/safety";
 import { keywordQuery } from "../lib/ai/rag-keywords";
@@ -757,6 +758,10 @@ function buildReport(status: ReportV2["status"], distress: DistressResult[], not
     triage_tfidf: triageTfidfInfo(),
     distress_on_complaints: distressOnComplaints(),
     intake_quality: intakeQuality(),
+    obedient: (() => {
+      const r = runAllObedient();
+      return { n: r.n, passed: r.passed, results: r.results.map(({ id, goal, lang, passed, left, actions, final_answer }) => ({ id, goal, lang, passed, left, actions, final_answer })) };
+    })(),
     triage_agreement: triageAgreement(),
   };
 }

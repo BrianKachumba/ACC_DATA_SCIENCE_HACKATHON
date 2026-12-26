@@ -8,7 +8,7 @@ import { z } from "zod";
 import { env } from "@/lib/env";
 import { createAdminClient } from "@/lib/db/admin";
 import { PROMPT_VERSION, REGENERATE_NEUTRAL, schemaInstruction } from "./prompts";
-import { allStrings, deepMapStrings, findBannedPhrases, redact, stripBannedSentences } from "./safety";
+import { allStrings, findBannedPhrases, lastResortGuard, redact } from "./safety";
 import { aiBudget, aiSettings, fitEmbedding, isFallbackError, stripJsonFences } from "./provider";
 import { ApiError } from "@/lib/api";
 
@@ -147,7 +147,7 @@ export async function callJSON<T extends z.ZodTypeAny>(opts: CallOptions<T>): Pr
           continue;
         }
         // Last resort: strip offending sentences.
-        result = deepMapStrings(parsed.data, stripBannedSentences);
+        result = lastResortGuard(parsed.data);
         break;
       }
     }
