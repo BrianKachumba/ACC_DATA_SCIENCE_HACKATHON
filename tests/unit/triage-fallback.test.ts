@@ -51,7 +51,8 @@ describe("word-model triage fallback", () => {
 
   it("flags time-critical words as high urgency, otherwise leaves it to the officer", () => {
     expect(fallbackUrgency("The auction of my land is on Friday").urgency).toBe("high");
-    expect(fallbackUrgency("No updates for months").urgency).toBe("medium");
+    expect(fallbackUrgency("No updates for months").urgency).toBe("low");
+    expect(fallbackTriage({ issues_raised: ["No updates for months"] }).urgency).toBe("medium");
   });
 
   it("says plainly in the rationale that the AI was unavailable", () => {

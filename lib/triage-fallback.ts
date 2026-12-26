@@ -23,7 +23,7 @@ type Pack = {
   missing_information?: string[] | null;
 };
 
-function packText(p: Pack): string {
+export function packText(p: Pack): string {
   return [...(p.issues_raised ?? []), ...(p.chronology ?? []).map((c) => c.event ?? c.text ?? ""), p.outcome_sought ?? ""].join(" \n");
 }
 
@@ -51,11 +51,10 @@ export function fallbackCompleteness(p: Pack): { score: number; missing: string[
 
 const HIGH = /\b(auction|evict|eviction|court (date|tomorrow|next week)|hearing (on|tomorrow|next)|deadline|limitation|days? left|sale of (my|the) (land|house|property)|threat|arrest|warrant|bail)\b/i;
 
-export function fallbackUrgency(text: string): { urgency: "high" | "medium"; reason: string } {
+export function fallbackUrgency(text: string): { urgency: "high" | "low"; reason: string } {
   const hit = text.match(HIGH);
-  return hit
-    ? { urgency: "high", reason: `Mentions "${hit[0]}", which may be time-critical (rule-based, AI unavailable).` }
-    : { urgency: "medium", reason: "Urgency not assessed by AI; officer to set (rule-based fallback found no time-critical words)." };
+  // "low" means "no floor": used alone (AI down) the fallback shows medium, see fallbackTriage.
+  return hit ? { urgency: "high", reason: `Mentions "${hit[0]}", which may be time-critical (fixed rule).` } : { urgency: "low", reason: "No time-critical words found by the fixed rule." };
 }
 
 export function fallbackTriage(p: Pack) {
@@ -66,8 +65,8 @@ export function fallbackTriage(p: Pack) {
   return {
     category: cat.category,
     completeness_score: comp.score,
-    urgency: urg.urgency,
-    urgency_reason: urg.reason,
+    urgency: urg.urgency === "high" ? ("high" as const) : ("medium" as const),
+    urgency_reason: urg.urgency === "high" ? urg.reason : "Urgency not assessed (AI unavailable); officer to set. The fixed rule found no time-critical words.",
     missing_items: comp.missing,
     rationale:
       `The AI was unavailable, so a word model trained on ${m.trained_on} practice complaints suggested "${cat.category}" ` +

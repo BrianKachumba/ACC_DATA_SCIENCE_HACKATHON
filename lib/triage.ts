@@ -3,7 +3,8 @@
 import "server-only";
 import { createAdminClient } from "@/lib/db/admin";
 import { runTriage } from "@/lib/ai/pipelines";
-import { FALLBACK_MODEL_NAME, fallbackTriage } from "@/lib/triage-fallback";
+import { FALLBACK_MODEL_NAME, fallbackTriage, fallbackUrgency, packText } from "@/lib/triage-fallback";
+import { urgencyWithFloor } from "@/lib/floor";
 
 export async function runAndSaveTriage(complaintId: string) {
   const admin = createAdminClient();
@@ -41,12 +42,17 @@ export async function runAndSaveTriage(complaintId: string) {
     return data;
   }
 
+  // The rule floor: time-critical words make it high whatever the AI said (lib/floor.ts).
+  const urg = urgencyWithFloor(
+    { urgency: res.data.urgency, reason: res.data.urgency_reason },
+    fallbackUrgency(packText(packForAi as Parameters<typeof packText>[0])),
+  );
   const row = {
     complaint_id: complaint.id,
     suggested_category: res.data.category,
     completeness_score: res.data.completeness_score,
-    urgency: res.data.urgency,
-    urgency_reason: res.data.urgency_reason,
+    urgency: urg.urgency,
+    urgency_reason: urg.reason,
     missing_items_json: res.data.missing_items,
     relevant_provisions_json: res.data.relevant_provisions,
     citations_json: res.citations,
