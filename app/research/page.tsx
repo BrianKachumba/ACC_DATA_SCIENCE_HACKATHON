@@ -13,6 +13,7 @@ import { COMPLAINT_CATEGORIES } from "@/lib/config/acc";
 import { DEFAULT_PARAMS, replicate } from "@/lib/sim/queue";
 import { repeatTest } from "@/lib/warnings";
 import { Card } from "@/components/ui";
+import ImpactCalculator from "./ImpactCalculator";
 
 export const metadata: Metadata = { title: "HakiLens: the data science" };
 
@@ -232,7 +233,16 @@ export default function ResearchPage() {
       </Card>
 
       <Card>
-        <H2 id="limits">7. Limits we state plainly</H2>
+        <H2 id="impact">7. What it could save: an estimate with its assumptions shown</H2>
+        <p className="mt-2 max-w-3xl text-sm text-muted">
+          A back-of-the-envelope estimate, with every input visible and adjustable. Only the complaint volume is measured; move the sliders to see how much the answer depends on each
+          assumption.
+        </p>
+        <ImpactCalculator />
+      </Card>
+
+      <Card>
+        <H2 id="limits">8. Limits we state plainly</H2>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
           <li>Most test complaints were written for testing; the real-complaint set is small ({real.length}). Results on real complaints carry wide intervals.</li>
           <li>The AI runs on free API tiers, so some measurements finish over several days; the scorecard shows which are pending.</li>
