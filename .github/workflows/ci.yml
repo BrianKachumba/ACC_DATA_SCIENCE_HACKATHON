@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1" # Mondays: also runs mutation testing
 
 jobs:
   app:
@@ -19,8 +22,27 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
-      - name: Checks that need no API key (distress screen, checker tests)
+      - name: Checks that need no API key (distress screen, checker tests, obedient-model test)
         run: npm run evals:offline
+      - name: The held-back test sets match their sealed fingerprints
+        run: npm run holdout:verify
+
+  mutation:
+    # Slower (about 2 minutes on 2 cores), so weekly and on demand rather than on every push.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:mutation
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mutation-report
+          path: evals/mutation/
 
   database-access-rules:
     runs-on: ubuntu-24.04

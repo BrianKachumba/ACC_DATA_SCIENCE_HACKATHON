@@ -23,7 +23,9 @@
     "triage:model": "tsx scripts/build-triage-model.ts",
     "distress:model": "tsx scripts/build-distress-model.ts",
     "holdout:seal": "tsx scripts/seal-holdout.ts",
-    "holdout:verify": "tsx scripts/seal-holdout.ts --verify"
+    "holdout:verify": "tsx scripts/seal-holdout.ts --verify",
+    "test:mutation": "stryker run && tsx scripts/mutation-summary.ts",
+    "ci": "npm run typecheck && npm test && npm run evals:offline && npm run holdout:verify"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -41,6 +43,8 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^22.20.8",
     "@types/react": "^19",

@@ -1,0 +1,43 @@
+{
+  "ran_at": "2026-12-26T10:27:35.990Z",
+  "mutants": 733,
+  "caught": 618,
+  "score": 84.3,
+  "files": [
+    {
+      "file": "lib/ai/legal-refs.ts",
+      "mutants": 56,
+      "caught": 41
+    },
+    {
+      "file": "lib/ai/safety.ts",
+      "mutants": 204,
+      "caught": 173
+    },
+    {
+      "file": "lib/floor.ts",
+      "mutants": 15,
+      "caught": 14
+    },
+    {
+      "file": "lib/process-check.ts",
+      "mutants": 212,
+      "caught": 194
+    },
+    {
+      "file": "lib/receipt.ts",
+      "mutants": 16,
+      "caught": 14
+    },
+    {
+      "file": "lib/warnings.ts",
+      "mutants": 136,
+      "caught": 88
+    },
+    {
+      "file": "lib/workflow/status.ts",
+      "mutants": 94,
+      "caught": 94
+    }
+  ]
+}

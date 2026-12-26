@@ -11,6 +11,7 @@ import { checkerMetrics, distressMetrics, failureGallery, genMetrics, intakeMetr
 import { formatRate, type Rate } from "@/lib/evals/stats";
 import { Card } from "@/components/ui";
 import AttackSection, { PlainVsHakiLens } from "./AttackSection";
+import TestSuiteSection from "./TestSuiteSection";
 import CostSection from "./CostSection";
 import ObedientSection from "./ObedientSection";
 import seal from "@/evals/holdout-seal.json";
@@ -354,6 +355,8 @@ export default function EvalsPage() {
       <ObedientSection o={report.obedient} />
 
       <CostSection rows={report.cost} />
+
+      <TestSuiteSection />
 
       <QualitySection q={report.intake_quality} />
 

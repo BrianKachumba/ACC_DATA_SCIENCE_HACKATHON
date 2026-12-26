@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "_comment": "Mutation testing: Stryker changes the code in small ways (flips a comparison, removes a condition) and checks that a test fails each time. The score is the share of these changes the tests catch. Run with: npm run test:mutation",
+  "testRunner": "vitest",
+  "vitest": { "configFile": "vitest.config.mts" },
+  "mutate": ["lib/workflow/status.ts", "lib/floor.ts", "lib/ai/safety.ts", "lib/ai/legal-refs.ts", "lib/process-check.ts", "lib/warnings.ts", "lib/receipt.ts"],
+  "reporters": ["clear-text", "progress", "json"],
+  "jsonReporter": { "fileName": "evals/mutation/mutation.json" },
+  "coverageAnalysis": "perTest",
+  "concurrency": 2,
+  "timeoutMS": 60000,
+  "thresholds": { "high": 85, "low": 70, "break": null },
+  "tempDirName": ".stryker-tmp",
+  "cleanTempDir": "always"
+}

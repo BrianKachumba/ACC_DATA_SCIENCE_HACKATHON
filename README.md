@@ -1,5 +1,7 @@
 # HakiLens
 
+[![CI](https://github.com/BrianKachumba/ACC_DATA_SCIENCE_HACKATHON/actions/workflows/ci.yml/badge.svg)](https://github.com/BrianKachumba/ACC_DATA_SCIENCE_HACKATHON/actions/workflows/ci.yml)
+
 **An informed second pair of eyes on your legal case, and complaints the Advocates Complaints Commission can act on.**
 
 Submission for the **KISP × GDSAI 2026 Hackathon: _Accountability & Justice Rebooted_**.
