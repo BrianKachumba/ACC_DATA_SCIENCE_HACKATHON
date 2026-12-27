@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/db/browser";
+import { begin } from "@/lib/waiting";
 import { Button, Card, ErrorBox, Input, Label, PasswordInput } from "@/components/ui";
 
 function LoginForm() {
@@ -17,9 +18,11 @@ function LoginForm() {
     e.preventDefault();
     setLoading(true);
     setError(null);
+    const done = begin({ kind: "page", label: "Logging in" });
     const { error } = await createClient().auth.signInWithPassword({ email, password });
-    setLoading(false);
     if (error) {
+      done();
+      setLoading(false);
       return setError(
         error.message.includes("Email not confirmed")
           ? "Verify your email first. Open the link we sent to your inbox, then log in."
@@ -27,6 +30,7 @@ function LoginForm() {
       );
     }
     const next = params.get("next");
+    // The logo stays until the new page replaces this one.
     window.location.href = next && next.startsWith("/") && !next.startsWith("//") ? next : "/auth/redirect";
   }
 
@@ -44,7 +48,7 @@ function LoginForm() {
           <PasswordInput id="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
         {error && <ErrorBox message={error} />}
-        <Button type="submit" className="w-full" disabled={loading}>
+        <Button type="submit" className="w-full" disabled={loading} busy={loading}>
           {loading ? "Logging in…" : "Log in"}
         </Button>
         <p className="text-center text-sm text-muted">

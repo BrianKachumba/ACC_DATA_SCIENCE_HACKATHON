@@ -24,7 +24,7 @@ export default function ReplyForm({ token, respondBy }: { token: string; respond
     setBusy(true);
     setError(null);
     try {
-      await api(`/api/reply/${encodeURIComponent(token)}`, { method: "POST", json: { name, text, confirm } });
+      await api(`/api/reply/${encodeURIComponent(token)}`, { method: "POST", json: { name, text, confirm }, wait: "Sending" });
       setSent(true);
     } catch (err) {
       setError((err as Error).message);
@@ -62,7 +62,7 @@ export default function ReplyForm({ token, respondBy }: { token: string; respond
         </label>
         <FieldError id="confirm_err" message={errs.confirm} />
         {error && <ErrorBox message={error} />}
-        <Button type="submit" disabled={busy}>{busy ? "Sending…" : "Send response"}</Button>
+        <Button type="submit" disabled={busy} busy={busy}>{busy ? "Sending…" : "Send response"}</Button>
       </form>
     </Card>
   );

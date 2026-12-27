@@ -96,7 +96,7 @@ function ExplainSection({ title, section }: { title: string; section: string }) 
   async function explain(lang: "en" | "sw") {
     setState({ lang, busy: true });
     try {
-      const r = await api<{ explanation: string }>("/api/kb/explain", { method: "POST", json: { document_title: title, section_label: section, lang } });
+      const r = await api<{ explanation: string }>("/api/kb/explain", { method: "POST", json: { document_title: title, section_label: section, lang }, wait: false });
       setState({ lang, text: r.explanation });
     } catch (e) {
       setState({ lang, error: (e as Error).message });

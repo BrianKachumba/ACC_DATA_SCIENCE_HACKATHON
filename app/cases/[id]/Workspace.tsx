@@ -15,7 +15,6 @@ import { AdviceCard, type AnalysisRow } from "@/components/AdviceCard";
 import { type StageCode } from "@/lib/config/stages";
 import { useT } from "@/components/LangProvider";
 import type { MessageKey } from "@/lib/i18n";
-import { STATUS_LABELS, type ComplaintStatus } from "@/lib/workflow/status";
 import type { Gap } from "@/lib/process-check";
 import { api } from "@/lib/fetcher";
 
@@ -79,7 +78,7 @@ export default function Workspace(props: {
     go("checks");
     setActiveAnalysis(null);
     try {
-      const res = await api<{ analysis: AnalysisRow }>(`/api/cases/${caseRow.id}/analyze`, { method: "POST", json: { milestone_id: milestoneId } });
+      const res = await api<{ analysis: AnalysisRow }>(`/api/cases/${caseRow.id}/analyze`, { method: "POST", json: { milestone_id: milestoneId }, wait: false });
       setAnalyses((a) => [res.analysis, ...a]);
       setActiveAnalysis(res.analysis);
       toast(t("toast.checkReady"));
@@ -139,9 +138,9 @@ export default function Workspace(props: {
       {filed ? (
         <Link href={complaintHref} className="flex items-center justify-between gap-3 rounded-xl bg-brand-soft px-4 py-3 text-sm text-ink ring-1 ring-brand/20 hover:ring-brand/40">
           <span>
-            Complaint <strong className="tabular">{props.complaint!.reference_number}</strong>: {STATUS_LABELS[props.complaint!.status as ComplaintStatus]}
+            {t("st.complaint")} <strong>{props.complaint!.reference_number}</strong>: {t(`status.${props.complaint!.status}` as MessageKey)}
           </span>
-          <span className="shrink-0 font-medium text-brand">View status →</span>
+          <span className="shrink-0 font-medium text-brand">{t("st.view")} →</span>
         </Link>
       ) : (
         caseRow.stage === "S6" && (
@@ -471,7 +470,7 @@ function Chat({ caseId, initial, prefill, onPrefillUsed, onSafety, safetyAck = f
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     try {
-      const res = await api<{ messages?: ChatMsg[]; safety?: boolean }>(`/api/cases/${caseId}/chat`, { method: "POST", json: { message: msg, safety_ack: safetyAck }, signal: ctrl.signal });
+      const res = await api<{ messages?: ChatMsg[]; safety?: boolean }>(`/api/cases/${caseId}/chat`, { method: "POST", json: { message: msg, safety_ack: safetyAck }, signal: ctrl.signal, wait: false });
       if (res.safety && !res.messages) {
         onSafety();
         return;
@@ -630,7 +629,7 @@ function AddMilestone({ caseId, onSaved, onSafety, onCancel, initialKind = "even
         try {
           const fd = new FormData();
           fd.append("audio", new File([blob], "clip.webm", { type: blob.type }));
-          const res = await api<{ transcript: string }>("/api/transcribe", { method: "POST", body: fd });
+          const res = await api<{ transcript: string }>("/api/transcribe", { method: "POST", body: fd, wait: false });
           setF((x) => ({ ...x, raw_text: res.transcript }));
           setSource("audio");
           setTranscriptConfirmed(false);
@@ -738,7 +737,7 @@ function ProcessCheck({ caseId, onAsk }: { caseId: string; onAsk: (q: string) =>
   const [error, setError] = useState<string | null>(null);
   const load = () => {
     setError(null);
-    api<{ gaps: Gap[] }>(`/api/cases/${caseId}/process-check`).then((r) => setGaps(r.gaps)).catch((e) => setError(e.message));
+    api<{ gaps: Gap[] }>(`/api/cases/${caseId}/process-check`, { wait: false }).then((r) => setGaps(r.gaps)).catch((e) => setError(e.message));
   };
   useEffect(load, [caseId]);
 

@@ -2,7 +2,7 @@
 // 9.5 Summary review (the second view). Editable sections, "You said" vs "Assumed" labels
 // (assumed items highlighted to check first), Regenerate with a note, Confirm.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/use-router";
 import clsx from "clsx";
 import { Check, Pencil, Plus, Trash2 } from "lucide-react";
 import { Badge, Breadcrumbs, Button, Card, ErrorBox, PageHeader, Textarea } from "@/components/ui";
@@ -49,7 +49,7 @@ export default function SummaryReview({ caseId, caseTitle, initial, alreadyConfi
     setLoading(true);
     setError(null);
     try {
-      const res = await api<{ summaryId: string; summary: ConfirmedSummary }>(`/api/cases/${caseId}/summary`, { method: "POST", json: { note: regenNote || undefined } });
+      const res = await api<{ summaryId: string; summary: ConfirmedSummary }>(`/api/cases/${caseId}/summary`, { method: "POST", json: { note: regenNote || undefined }, wait: false });
       setSummaryId(res.summaryId);
       setDraft(pick(res.summary));
       setShowRegen(false);
@@ -207,7 +207,7 @@ export default function SummaryReview({ caseId, caseTitle, initial, alreadyConfi
           <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t border-line bg-paper/95 px-4 py-3 backdrop-blur">
             {assumedCount > 0 && <span className="mr-auto text-xs text-warn">{assumedCount} still to check</span>}
             <Button type="button" variant="ghost" onClick={() => setShowRegen(true)}>Regenerate</Button>
-            <Button type="button" onClick={confirm} disabled={saving}>{saving ? "Saving…" : "Confirm summary"}</Button>
+            <Button type="button" onClick={confirm} disabled={saving} busy={saving}>{saving ? "Saving…" : "Confirm summary"}</Button>
           </div>
         </>
       )}

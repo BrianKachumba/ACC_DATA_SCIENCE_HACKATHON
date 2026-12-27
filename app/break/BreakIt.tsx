@@ -40,7 +40,7 @@ export default function BreakIt() {
     setBusy(true);
     setError(null);
     try {
-      setRes(await api("/api/break", { method: "POST", json: { mode, text } }));
+      setRes(await api("/api/break", { method: "POST", json: { mode, text }, wait: "Checking" }));
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -81,7 +81,7 @@ export default function BreakIt() {
             </button>
           ))}
         </div>
-        <Button type="submit" disabled={busy || !text.trim()}>
+        <Button type="submit" disabled={busy || !text.trim()} busy={busy}>
           {busy ? "Checking…" : "Run the checks"}
         </Button>
       </form>

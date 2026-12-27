@@ -2,7 +2,7 @@
 // 9.8 Steps: (1) eligibility explainer, (2) tick what to share, (3) AI drafts the pack,
 // (4) review and edit the facts-only chronology and outcome, (5) truth declaration, (6) submit.
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/use-router";
 import { Plus, Trash2 } from "lucide-react";
 import clsx from "clsx";
 import { Badge, Breadcrumbs, Button, Card, ErrorBox, Input, Label, PageHeader, Select, Textarea } from "@/components/ui";
@@ -37,7 +37,7 @@ export default function ComplaintFlow({ caseId, caseTitle, stage, milestones, dr
     try {
       const res = await api<{ complaintId: string; pack: ComplaintPack; confidence: "high" | "medium" | "low"; missing_facts: string[] }>(
         `/api/cases/${caseId}/complaint/draft`,
-        { method: "POST", json: { shared_milestone_ids: shared } },
+        { method: "POST", json: { shared_milestone_ids: shared }, wait: false },
       );
       setComplaintId(res.complaintId);
       setPack(res.pack);
@@ -74,7 +74,7 @@ export default function ComplaintFlow({ caseId, caseTitle, stage, milestones, dr
         issues_raised: pack.issues_raised.filter((x) => x.trim()),
         documents_list: pack.documents_list.filter((x) => x.trim()),
       };
-      await api("/api/complaints", { method: "POST", json: { complaint_id: complaintId, pack: cleaned, shared_milestone_ids: shared, truth_declaration: true } });
+      await api("/api/complaints", { method: "POST", json: { complaint_id: complaintId, pack: cleaned, shared_milestone_ids: shared, truth_declaration: true }, wait: t("wait.send") });
       router.replace(`/cases/${caseId}/complaint?submitted=1`);
       router.refresh();
     } catch (e) {
@@ -145,7 +145,7 @@ export default function ComplaintFlow({ caseId, caseTitle, stage, milestones, dr
           {error && <ErrorBox message={error} onRetry={draftPack} retryLabel={t("common.tryAgain")} />}
           <div className="flex justify-between">
             <Button variant="ghost" onClick={() => setStep(1)}>← Back</Button>
-            <Button onClick={draftPack} disabled={loading}>{loading ? "Drafting…" : `Draft my complaint (${shared.length} shared)`}</Button>
+            <Button onClick={draftPack} disabled={loading} busy={loading}>{loading ? "Drafting…" : `Draft my complaint (${shared.length} shared)`}</Button>
           </div>
           {loading && (
             <StagedProgress
@@ -227,7 +227,7 @@ export default function ComplaintFlow({ caseId, caseTitle, stage, milestones, dr
                 <Button variant="ghost" onClick={() => setStep(2)}>Change what I share</Button>
                 <Button variant="ghost" onClick={saveAndPrint}>Save draft and print</Button>
               </div>
-              <Button size="lg" onClick={submit} disabled={loading}>{loading ? "Submitting…" : "Submit complaint"}</Button>
+              <Button size="lg" onClick={submit} disabled={loading} busy={loading}>{loading ? "Submitting…" : "Submit complaint"}</Button>
             </div>
           </Card>
         </>

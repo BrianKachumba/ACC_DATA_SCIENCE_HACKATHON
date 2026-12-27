@@ -1,7 +1,7 @@
 "use client";
 // 9.4 Case intake (the first view).
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/use-router";
 import clsx from "clsx";
 import { Button, Card, ErrorBox, ErrorSummary, FieldError, Input, Label, PageHeader, Select, Textarea } from "@/components/ui";
 import { SafetyNotice } from "@/components/ai";
@@ -248,7 +248,7 @@ export default function IntakeForm({ defaultLanguage }: { defaultLanguage: "en" 
         ) : (
           <span />
         )}
-        <Button type="submit" disabled={loading}>
+        <Button type="submit" disabled={loading} busy={loading}>
           {part < 2 ? t("intake.next") : loading ? t("intake.saving") : t("intake.continue")}
         </Button>
       </div>

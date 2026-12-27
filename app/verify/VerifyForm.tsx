@@ -19,7 +19,7 @@ export default function VerifyForm({ initialRef, initialCode }: { initialRef: st
     setError(null);
     setRes(null);
     try {
-      setRes(await api<Result>("/api/verify", { method: "POST", json: { reference: ref, code } }));
+      setRes(await api<Result>("/api/verify", { method: "POST", json: { reference: ref, code }, wait: "Checking" }));
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -38,7 +38,7 @@ export default function VerifyForm({ initialRef, initialCode }: { initialRef: st
           <Label htmlFor="code" hint="16 characters, for example 3F9A-12CD-77B0-E451, or the full fingerprint">Receipt code</Label>
           <Input id="code" value={code} onChange={(e) => setCode(e.target.value)} required className="font-mono" />
         </div>
-        <Button type="submit" disabled={busy}>{busy ? "Checking…" : "Check receipt"}</Button>
+        <Button type="submit" disabled={busy} busy={busy}>{busy ? "Checking…" : "Check receipt"}</Button>
       </form>
       {error && <p className="mt-4 text-sm text-danger">{error}</p>}
       {res && (

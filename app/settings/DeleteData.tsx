@@ -44,7 +44,7 @@ export default function DeleteData() {
       </p>
       <Input value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Type DELETE to confirm" />
       {error && <ErrorBox message={error} />}
-      <Button variant="danger" disabled={confirm !== "DELETE" || busy} onClick={del}>{busy ? "Deleting…" : "Delete everything"}</Button>
+      <Button variant="danger" disabled={confirm !== "DELETE" || busy} onClick={del} busy={busy}>{busy ? "Deleting…" : "Delete everything"}</Button>
     </Card>
   );
 }

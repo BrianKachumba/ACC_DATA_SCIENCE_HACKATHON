@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/db/browser";
+import { begin } from "@/lib/waiting";
 import { Button, Card, ErrorBox, ErrorSummary, FieldError, Input, Label, PasswordInput, Select } from "@/components/ui";
 import { CONSENT_VERSION } from "@/lib/consent";
 
@@ -29,6 +30,7 @@ export default function SignupPage() {
       return;
     }
     setLoading(true);
+    const done = begin({ kind: "work", label: "Creating your account" });
     const supabase = createClient();
     const { error } = await supabase.auth.signUp({
       email: form.email,
@@ -43,6 +45,7 @@ export default function SignupPage() {
         },
       },
     });
+    done();
     setLoading(false);
     if (error) return setError(error.message);
     setSent(true);
@@ -101,7 +104,7 @@ export default function SignupPage() {
           </span>
         </label>
         {error && <ErrorBox message={error} />}
-        <Button type="submit" className="w-full" disabled={loading}>
+        <Button type="submit" className="w-full" disabled={loading} busy={loading}>
           {loading ? "Creating account…" : "Create account"}
         </Button>
         <p className="text-center text-sm text-muted">

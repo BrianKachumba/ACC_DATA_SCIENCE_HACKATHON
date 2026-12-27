@@ -1,94 +1,78 @@
-// 9.1 Landing page.
+// 9.1 Landing page. The example sits on the flag's stripes, where the shield sits on the flag.
 import Link from "next/link";
-import { BookOpen, MessageCircleQuestion, ScrollText } from "lucide-react";
 import { getT } from "@/lib/i18n-server";
+import { FlagStripes } from "@/components/Flag";
+
+const primary = "inline-flex min-h-12 items-center rounded-lg bg-brand px-6 font-semibold text-on-brand hover:bg-brand-dark";
 
 export default async function Landing() {
   const { t } = await getT();
-  const benefits = [
-    { icon: BookOpen, title: t("landing.b1.title"), text: t("landing.b1.text") },
-    { icon: MessageCircleQuestion, title: t("landing.b2.title"), text: t("landing.b2.text") },
-    { icon: ScrollText, title: t("landing.b3.title"), text: t("landing.b3.text") },
-  ];
   return (
-    <div className="space-y-16">
-      <section className="grid items-center gap-8 md:grid-cols-[1.2fr_1fr]">
-        <div>
-          <p className="text-sm font-medium uppercase tracking-wider text-accent">{t("landing.kicker")}</p>
-          <h1 className="mt-2 font-serif text-4xl font-semibold leading-tight sm:text-5xl">
-            {t("landing.title")}
-          </h1>
-          <p className="mt-4 max-w-xl text-lg text-muted">
-            {t("landing.subtitle")}
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/signup" className="rounded-lg bg-brand px-5 py-3 font-medium text-on-brand hover:bg-brand-dark">
-              {t("nav.start")}
-            </Link>
-            <Link href="/login" className="rounded-lg px-5 py-3 font-medium text-brand ring-1 ring-line hover:bg-card">
-              {t("landing.haveAccount")}
-            </Link>
+    <div className="-my-6 sm:-my-9">
+      <section className="bleed overflow-hidden bg-card">
+        <div className="mx-auto grid max-w-6xl md:grid-cols-[1.15fr_1fr] md:gap-14">
+          <div className="px-4 py-12 md:py-20">
+            <h1 className="text-balance font-serif text-[2.1rem] font-semibold leading-[1.1] tracking-tight sm:text-5xl lg:text-[3.25rem]">{t("landing.title")}</h1>
+            <p className="mt-5 max-w-[31rem] text-lg text-muted">{t("landing.subtitle")}</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/signup" className={primary}>
+                {t("nav.start")}
+              </Link>
+              <Link href="/login" className="inline-flex min-h-12 items-center rounded-lg border border-line bg-card px-6 font-semibold text-brand hover:bg-paper">
+                {t("landing.haveAccount")}
+              </Link>
+            </div>
+            <p className="mt-6 text-sm text-muted">{t("landing.notAdvice")}</p>
           </div>
-          <p className="mt-5 max-w-xl rounded-lg bg-warn-soft px-3 py-2 text-sm text-warn">
-            {t("footer.notAdvice")}
-          </p>
-        </div>
-        <div className="rounded-2xl bg-card p-6 shadow-sm ring-1 ring-line/80">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted">{t("landing.exampleLabel")}</p>
-          <p className="mt-2 font-serif text-lg">&ldquo;{t("landing.exampleQuote")}&rdquo;</p>
-          <div className="mt-4 space-y-2 text-sm">
-            <p><span className="font-medium">{t("landing.exampleMeaning")}</span> {t("landing.exampleMeaningText")}</p>
-            <p><span className="font-medium">{t("landing.exampleOptions")}</span> {t("landing.exampleOptionsText")}</p>
-            <p><span className="font-medium">{t("landing.exampleQuestions")}</span> {t("landing.exampleQuestionsText")}</p>
+          <div className="relative grid place-items-center px-4 py-14 md:px-0">
+            <FlagStripes className="absolute inset-y-0 left-0 w-screen md:-left-6" />
+            <div className="relative w-full max-w-[25.5rem] rounded-2xl bg-card p-6 shadow-2xl md:mr-4 md:w-[calc(100%-1rem)]">
+              <p className="text-[13px] font-semibold text-muted">{t("landing.exampleLabel")}</p>
+              <p className="mt-2 font-serif text-xl leading-snug">&ldquo;{t("landing.exampleQuote")}&rdquo;</p>
+              <div className="mt-4 space-y-2.5 text-[15px]">
+                <p><strong className="font-semibold">{t("landing.exampleMeaning")}</strong> {t("landing.exampleMeaningText")}</p>
+                <p><strong className="font-semibold">{t("landing.exampleOptions")}</strong> {t("landing.exampleOptionsText")}</p>
+                <p><strong className="font-semibold">{t("landing.exampleQuestions")}</strong> {t("landing.exampleQuestionsText")}</p>
+              </div>
+              <p className="mt-4 border-t border-line pt-3 text-[13px] text-muted">{t("landing.exampleFoot")}</p>
+            </div>
           </div>
-          <p className="mt-4 text-xs text-muted">{t("landing.exampleFoot")}</p>
         </div>
       </section>
 
-      <section aria-labelledby="how-h" className="space-y-6">
-        <h2 id="how-h" className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">{t("landing.how.title")}</h2>
-        <ol className="grid gap-6 sm:grid-cols-3">
+      <section id="how" aria-labelledby="how-h" className="scroll-mt-20 py-14">
+        <h2 id="how-h" className="font-serif text-3xl font-semibold tracking-tight">{t("landing.how.title")}</h2>
+        <ol className="mt-6 grid gap-8 sm:grid-cols-3 sm:gap-10">
           {([1, 2, 3] as const).map((n) => (
-            <li key={n} className="flex gap-3">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand font-semibold text-on-brand tabular">{n}</span>
-              <span>
-                <span className="block font-semibold text-ink">{t(`landing.how.${n}.title`)}</span>
-                <span className="mt-1 block text-sm text-muted">{t(`landing.how.${n}.text`)}</span>
-              </span>
+            <li key={n} className={`border-t-4 pt-4 ${["border-ink", "border-flag-red", "border-flag-green"][n - 1]}`}>
+              <h3 className="text-lg font-semibold">{n}. {t(`landing.how.${n}.title`)}</h3>
+              <p className="mt-1.5 text-muted">{t(`landing.how.${n}.text`)}</p>
             </li>
           ))}
         </ol>
-        <figure className="overflow-hidden rounded-2xl bg-paper p-2 shadow-sm ring-1 ring-line sm:p-3">
-          <div className="mb-2 flex gap-1.5 px-1" aria-hidden>
-            <span className="h-2.5 w-2.5 rounded-full bg-line" />
-            <span className="h-2.5 w-2.5 rounded-full bg-line" />
-            <span className="h-2.5 w-2.5 rounded-full bg-line" />
-          </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/product-workspace.webp" alt={t("landing.how.shotAlt")} width={1400} height={730} loading="lazy" className="w-full rounded-xl bg-card" />
-          <figcaption className="px-1 pt-2 text-xs text-muted">{t("landing.how.shotCaption")}</figcaption>
-        </figure>
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-3">
-        {benefits.map((b) => (
-          <div key={b.title} className="rounded-2xl bg-card p-5 ring-1 ring-line/80">
-            <b.icon className="h-6 w-6 text-brand" aria-hidden />
-            <h2 className="mt-3 font-serif text-lg font-semibold">{b.title}</h2>
-            <p className="mt-1 text-sm text-muted">{b.text}</p>
-          </div>
-        ))}
-      </section>
-
-      <section className="rounded-2xl bg-brand-soft/60 p-6 text-sm ring-1 ring-brand/15">
-        <h2 className="font-serif text-lg font-semibold">{t("landing.fair.title")}</h2>
-        <ul className="mt-2 grid gap-1 sm:grid-cols-2">
-          <li>• {t("landing.fair.1")}</li>
-          <li>• {t("landing.fair.2")}</li>
-          <li>• {t("landing.fair.3")}</li>
-          <li>• {t("landing.fair.4")}</li>
+      <section aria-labelledby="fair-h" className="border-t border-line py-14">
+        <h2 id="fair-h" className="font-serif text-3xl font-semibold tracking-tight">{t("landing.fair.title")}</h2>
+        <ul className="mt-6 grid gap-x-10 gap-y-4 sm:grid-cols-2">
+          {([1, 2, 3, 4] as const).map((n) => (
+            <li key={n}>{t(`landing.fair.${n}`)}</li>
+          ))}
         </ul>
-        <Link href="/evals" className="mt-3 inline-block font-medium text-brand underline">{t("landing.fair.link")}</Link>
+      </section>
+
+      <section className="bleed bg-flag-black text-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-16 gap-y-7 px-4 py-12">
+          <div className="max-w-2xl flex-[1_1_26rem]">
+            <p className="text-balance font-serif text-2xl leading-snug sm:text-[1.75rem]">{t("landing.art48")}</p>
+            <p className="mt-2.5 text-[15px] text-white/85">{t("landing.art48.source")}</p>
+          </div>
+          <ul className="space-y-1">
+            {([["/research", "landing.see.science"], ["/evals", "landing.see.tests"], ["/break", "footer.break"]] as const).map(([href, k]) => (
+              <li key={href}><Link href={href} className="inline-block py-1.5 underline underline-offset-4 hover:no-underline">{t(k)}</Link></li>
+            ))}
+          </ul>
+        </div>
       </section>
     </div>
   );

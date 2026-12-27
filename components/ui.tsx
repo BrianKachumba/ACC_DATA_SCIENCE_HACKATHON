@@ -1,17 +1,23 @@
 // Small UI kit (shadcn-style, built on Tailwind) shared by every screen.
 import clsx from "clsx";
+import Link from "next/link";
+import { TurningMark } from "./Waiting";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 export function Button({
   variant = "primary",
   size = "md",
+  busy = false,
   className,
+  children,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "danger"; size?: "sm" | "md" | "lg" }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { /** Its own work is under way: shows the small turning logo. */ busy?: boolean; variant?: "primary" | "secondary" | "ghost" | "danger"; size?: "sm" | "md" | "lg" }) {
   return (
     <button
+      aria-busy={busy || undefined}
       className={clsx(
-        "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition disabled:cursor-not-allowed",
+        busy ? "disabled:opacity-90" : "disabled:opacity-50",
         size === "sm" && "min-h-9 px-3 py-1.5 text-sm",
         size === "md" && "min-h-11 px-4 py-2.5 text-sm sm:min-h-10",
         size === "lg" && "min-h-12 px-5 py-3 text-base",
@@ -22,7 +28,10 @@ export function Button({
         className,
       )}
       {...props}
-    />
+    >
+      {busy && <TurningMark />}
+      {children}
+    </button>
   );
 }
 
@@ -52,11 +61,24 @@ export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
   return <select {...props} className={clsx(field, props.className)} />;
 }
 
+/** Someone's initials and name. */
+export function Person({ name }: { name: string }) {
+  const plain = name.replace(/^(?:Officer|Supervisor)\s+/, "");
+  return (
+    <span className="inline-flex items-center gap-2 whitespace-nowrap">
+      <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-soft text-[11px] font-bold text-brand">
+        {plain.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}
+      </span>
+      {plain}
+    </span>
+  );
+}
+
 export function Badge({ tone = "neutral", children }: { tone?: "neutral" | "brand" | "warn" | "danger" | "accent"; children: ReactNode }) {
   return (
     <span
       className={clsx(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
+        "inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[13px] font-semibold",
         tone === "neutral" && "bg-paper text-muted ring-1 ring-line",
         tone === "brand" && "bg-brand-soft text-brand",
         tone === "warn" && "bg-warn-soft text-warn",
@@ -85,7 +107,7 @@ export function ErrorBox({ message, onRetry, retryLabel = "Try again" }: { messa
 export function Spinner({ label = "Loading" }: { label?: string }) {
   return (
     <span className="inline-flex items-center gap-2 text-sm text-muted" role="status">
-      <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+      <TurningMark className="h-5 text-brand" />
       {label}
     </span>
   );
@@ -150,9 +172,9 @@ export function Breadcrumbs({ items }: { items: { label: string; href?: string }
           <li key={i} className="flex items-center gap-1">
             {i > 0 && <span aria-hidden>›</span>}
             {it.href ? (
-              <a href={it.href} className="max-w-[14rem] truncate rounded hover:text-ink hover:underline">
+              <Link href={it.href} className="max-w-[14rem] truncate rounded hover:text-ink hover:underline">
                 {it.label}
-              </a>
+              </Link>
             ) : (
               <span aria-current="page" className="max-w-[14rem] truncate text-ink">
                 {it.label}

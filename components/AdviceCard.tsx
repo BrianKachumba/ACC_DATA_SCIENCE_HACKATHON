@@ -33,7 +33,7 @@ export function AdviceCard({ a }: { a: AnalysisRow }) {
   async function feedback(v: boolean) {
     setHelpful(v);
     try {
-      await api(`/api/analyses/${a.id}`, { method: "PATCH", json: { helpful: v } });
+      await api(`/api/analyses/${a.id}`, { method: "PATCH", json: { helpful: v }, wait: false });
     } catch {
       /* non-critical */
     }

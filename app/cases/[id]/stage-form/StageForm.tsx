@@ -2,7 +2,7 @@
 // 9.6 Stage form (the third view). Fixed questions from config, "I do not know" on every
 // question, autosave, progress, then up to three optional AI follow-up questions.
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/use-router";
 import clsx from "clsx";
 import { Breadcrumbs, Button, Card, ErrorBox, ErrorSummary, FieldError, Input, Label, PageHeader, Select, Textarea } from "@/components/ui";
 import { AiLabel } from "@/components/ai";
@@ -40,7 +40,7 @@ export default function StageForm({ caseId, caseTitle, stage, initial }: { caseI
   async function save(extra?: { question: string; answer: string }[]) {
     setSaveState("saving");
     try {
-      await api(`/api/cases/${caseId}/stage-form`, { method: "PUT", json: { stage, answers, followup_answers: extra } });
+      await api(`/api/cases/${caseId}/stage-form`, { method: "PUT", json: { stage, answers, followup_answers: extra }, wait: false });
       setSaveState("saved");
       return true;
     } catch (e) {
@@ -99,7 +99,7 @@ export default function StageForm({ caseId, caseTitle, stage, initial }: { caseI
     toast("Your answers are saved");
     setPhase("followups");
     try {
-      const res = await api<{ questions: string[] }>(`/api/cases/${caseId}/followups`, { method: "POST" });
+      const res = await api<{ questions: string[] }>(`/api/cases/${caseId}/followups`, { method: "POST", wait: false });
       setFollowups(res.questions);
       setFollowupAnswers(res.questions.map(() => ""));
       if (res.questions.length === 0) router.push(`/cases/${caseId}`);

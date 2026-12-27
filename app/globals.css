@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-source-serif), ui-serif, Georgia, Cambria, "Times New Roman", serif;
+}
+
 @theme {
   --color-ink: #1c2321;
   --color-muted: #5b6662;
@@ -12,15 +17,18 @@
   --color-on-brand: #ffffff;
   --color-accent: #9a5216;
   --color-accent-soft: #f8ecdf;
-  --color-warn: #8a5a00;
-  --color-warn-soft: #fff4d6;
-  --color-danger: #a23a2a;
+  --color-warn: #734b00;
+  --color-warn-soft: #fff1cf;
+  --color-danger: #a31521;
   --color-danger-soft: #fbe7e3;
   /* Chart series: checked for colour-blind separation and contrast on both backgrounds. */
   --color-series-1: #0f8a6b;
   --color-series-2: #c2571a;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  /* The flag. Black is the staff header and red marks late cases; --color-brand is the green for
+     buttons and links. These three stay the same in dark mode. */
+  --color-flag-black: #14130f;
+  --color-flag-red: #b3121d;
+  --color-flag-green: #0b6b3f;
 }
 
 /* Light is the default. Dark mode is switched on with the sun/moon button in the header,
@@ -70,7 +78,7 @@
 body {
   background: var(--color-paper);
   color: var(--color-ink);
-  font-family: var(--font-sans);
+  @apply font-sans;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -80,8 +88,28 @@ body {
   border-radius: 4px;
 }
 
+/* A section that runs the full width of the window from inside the page column. */
+html { overflow-x: clip; }
+.bleed { width: 100vw; margin-inline: calc(50% - 50vw); }
+
 /* Numbers that line up in tables and counters. */
 .tabular { font-variant-numeric: tabular-nums; }
+
+/* ---- The waiting logo (components/Waiting.tsx) ---- */
+.waiting-tile { animation: fade-in 140ms ease-out both; }
+.waiting-late { animation-delay: 400ms; }
+/* Three dashes, one for each colour of the flag, chasing each other around the shield. */
+.ml-run { stroke-dasharray: 24 96; animation: ml-run 1.8s linear infinite; }
+.ml-2 { animation-delay: -0.6s; }
+.ml-3 { animation-delay: -1.2s; }
+@keyframes ml-run { from { stroke-dashoffset: 120; } to { stroke-dashoffset: 0; } }
+/* The beam tips like a balance; the lens slides to the lower side and back to level. */
+.ml-beam { transform-origin: 20px 23px; animation: ml-beam 1.8s ease-in-out infinite; }
+@keyframes ml-beam { 0%, 100% { transform: rotate(-13deg); } 50% { transform: rotate(13deg); } }
+.ml-lens { animation: ml-lens 1.8s ease-in-out infinite; }
+@keyframes ml-lens { 0%, 100% { transform: translateX(-2.6px); } 50% { transform: translateX(2.6px); } }
+.turning-mark { animation: turning 1.1s linear infinite; }
+@keyframes turning { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
 
 /* Respect people who ask for less motion. */
 @media (prefers-reduced-motion: reduce) {
@@ -91,7 +119,13 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  /* Waiting still has to look like waiting: the logo keeps still and slowly fades in and out. */
+  .moving-logo, .turning-mark { animation: calm-wait 2.4s ease-in-out infinite !important; }
+  .ml-run { stroke-dasharray: 40 0; }
+  .ml-2, .ml-3 { display: none; }
+  .ml-beam, .ml-lens { animation: none !important; }
 }
+@keyframes calm-wait { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .animate-toast-in { animation: toast-in 180ms ease-out; }

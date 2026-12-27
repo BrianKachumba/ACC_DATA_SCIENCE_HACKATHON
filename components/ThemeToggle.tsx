@@ -6,7 +6,8 @@ import { Moon, Sun } from "lucide-react";
 
 import { THEME_COOKIE } from "@/lib/theme";
 
-export default function ThemeToggle({ dark: initial }: { dark: boolean }) {
+/** `row`: a full line with words, for a menu. Otherwise a small icon button. */
+export default function ThemeToggle({ dark: initial, row, words }: { dark: boolean; row?: boolean; words?: { light: string; dark: string } }) {
   const [dark, setDark] = useState(initial);
   function toggle() {
     const next = !dark;
@@ -14,7 +15,14 @@ export default function ThemeToggle({ dark: initial }: { dark: boolean }) {
     document.documentElement.classList.toggle("dark", next);
     document.cookie = `${THEME_COOKIE}=${next ? "dark" : "light"}; path=/; max-age=31536000; samesite=lax`;
   }
-  const label = dark ? "Switch to light theme" : "Switch to dark theme";
+  const label = dark ? (words?.light ?? "Light theme") : (words?.dark ?? "Dark theme");
+  const Icon = dark ? Sun : Moon;
+  if (row)
+    return (
+      <button type="button" onClick={toggle} className="flex min-h-11 w-full items-center gap-2.5 px-4 text-left text-sm hover:bg-paper">
+        {label}
+      </button>
+    );
   return (
     <button
       type="button"
@@ -22,9 +30,9 @@ export default function ThemeToggle({ dark: initial }: { dark: boolean }) {
       aria-label={label}
       title={label}
       aria-pressed={dark}
-      className="grid h-8 w-8 place-items-center rounded-md text-muted ring-1 ring-line hover:bg-paper hover:text-ink"
+      className="grid h-10 w-10 place-items-center rounded-lg text-muted ring-1 ring-line hover:bg-paper hover:text-ink"
     >
-      {dark ? <Sun className="h-4 w-4" aria-hidden /> : <Moon className="h-4 w-4" aria-hidden />}
+      <Icon className="h-4 w-4" aria-hidden />
     </button>
   );
 }

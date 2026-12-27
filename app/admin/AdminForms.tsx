@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/use-router";
 import { Button, Card, ErrorBox, Input, Label, Select, Textarea } from "@/components/ui";
 import { api } from "@/lib/fetcher";
 
