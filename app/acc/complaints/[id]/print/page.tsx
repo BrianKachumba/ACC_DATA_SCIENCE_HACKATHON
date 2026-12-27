@@ -11,7 +11,7 @@ export default async function AccPrintComplaintPage({ params }: { params: Promis
   const { supabase, user } = await requirePageRole(["officer", "supervisor"]);
   const { data: complaint } = await supabase
     .from("complaints")
-    .select("id, reference_number, status, submitted_at, structured_json, shared_milestone_ids")
+    .select("id, reference_number, status, submitted_at, structured_json, shared_milestone_ids, receipt_hash")
     .eq("id", id)
     .single();
   if (!complaint) notFound();

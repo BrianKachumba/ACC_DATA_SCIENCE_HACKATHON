@@ -9,7 +9,7 @@ export default async function PrintComplaintPage({ params }: { params: Promise<{
   const { supabase } = await requirePageRole(["complainant"]);
   const { data: complaint } = await supabase
     .from("complaints")
-    .select("reference_number, status, submitted_at, structured_json, shared_milestone_ids")
+    .select("reference_number, status, submitted_at, structured_json, shared_milestone_ids, receipt_hash")
     .eq("case_id", id)
     .order("created_at", { ascending: false })
     .limit(1)

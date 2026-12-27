@@ -1,4 +1,5 @@
 {
+  "accLogo": null,
   "_note": "CONFIRM EVERY VALUE WITH THE ADVOCATES COMPLAINTS COMMISSION BEFORE LAUNCH. These are placeholders, not the official ACC timelines or categories.",
   "complaintDueDays": 30,
   "pauseClockWhileInfoRequested": true,

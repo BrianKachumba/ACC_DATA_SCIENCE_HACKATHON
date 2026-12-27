@@ -1,7 +1,8 @@
 // Typed access to config/acc.json (ACC timelines and categories live in config, not code).
 import acc from "@/config/acc.json";
 
-export const ACC_CONFIG = acc;
+/** accLogo: a path such as "/acc-logo.png", once the ACC has given permission. Null shows no logo. */
+export const ACC_CONFIG = acc as Omit<typeof acc, "accLogo"> & { accLogo: string | null };
 export const COMPLAINT_CATEGORIES = acc.categories as [string, ...string[]];
 export type ComplaintCategory = (typeof COMPLAINT_CATEGORIES)[number];
 
@@ -32,6 +33,11 @@ export function effectiveDueDate(c: DueFields, today = new Date()): string | nul
   const d = new Date(`${c.due_date}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + extra);
   return d.toISOString().slice(0, 10);
+}
+
+/** Whole days from today (in Nairobi) to a date; negative when it has passed. */
+export function daysUntil(date: string | null, today = new Date()): number | null {
+  return date ? dayDiff(date, nairobiDay(today)) : null;
 }
 
 export function isPaused(c: DueFields): boolean {

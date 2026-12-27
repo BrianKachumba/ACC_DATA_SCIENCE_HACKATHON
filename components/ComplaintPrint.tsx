@@ -1,8 +1,10 @@
 // Printable complaint information pack (Print / Save as PDF). It is NOT the ACC's official form and
-// does not imitate its branding: it gathers every detail the complainant needs to complete the
+// does not imitate its branding (accLogo in config/acc.json stays null until the ACC allows its logo): it gathers every detail the complainant needs to complete the
 // official form from www.acc.go.ke and to email it, with evidence, to acc@ag.go.ke.
 import type { ComplaintPack } from "@/lib/ai/schemas";
 import { ACC_CONFIG } from "@/lib/config/acc";
+import { FlagStripes } from "./Flag";
+import { Mark } from "./Logo";
 import PrintButton from "./PrintButton";
 import { intakeAttribution } from "@/lib/intake/review";
 
@@ -47,8 +49,17 @@ export default function ComplaintPrint({
       </div>
 
       <article className="print-doc rounded-xl border border-line bg-white p-8 text-[13px] leading-relaxed text-ink shadow-sm">
+        <FlagStripes className="mb-5 h-2.5" />
         <header className="border-b-2 border-ink pb-3">
-          <p className="text-xs uppercase tracking-wider text-muted">Complaint information pack · prepared with HakiLens</p>
+          <div className="mb-3 flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {ACC_CONFIG.accLogo && <img src={ACC_CONFIG.accLogo} alt="Advocates Complaints Commission" className="h-14 w-auto" />}
+            <Mark className="h-10 w-auto text-brand [print-color-adjust:exact]" />
+            <p>
+              <span className="block font-semibold">Complaint information pack</span>
+              <span className="text-xs text-muted">Prepared with HakiLens</span>
+            </p>
+          </div>
           <h1 className="mt-1 font-serif text-2xl font-semibold">Complaint about the conduct of an advocate</h1>
           <p className="mt-1 text-xs text-muted">
             For the Advocates Complaints Commission (Advocates Act, Cap. 16, section 53).{" "}
