@@ -69,7 +69,7 @@ respond. Every delivery is recorded. It is fair to both sides."
 "The letter is checked against the file. A wrong amount, a promise or a verdict, and it can't be sent."
 
 ### 5c. The supervisor's agent (45 seconds) — Supervisor Wekesa
-*Assistant: type "Mwangi is on leave next week", then Approve.*
+*Assistant: type "Achieng is on leave for two weeks", then Approve.*
 "The supervisor gets an agent. It works out who can take each case: no conflict of interest, the right language, nobody
 overloaded. It proposes, and she approves. If the AI is down, the same page runs on rules."
 

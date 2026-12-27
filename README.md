@@ -61,7 +61,7 @@ way to see completeness, urgency, deadlines or patterns across complaints.
   Confirmed papers are compared with the payments the complaint describes.
 - **Letter desk:** drafts letters to the advocate in English or Kiswahili. Eleven rules check every letter against the file,
   and a wrong amount, a promise or a verdict stops it being sent.
-- **Supervisor's assistant:** ask in plain words ("Mwangi is on leave next week"). It looks things up with eleven tools,
+- **Supervisor's assistant:** ask in plain words ("Achieng is on leave for two weeks"). It looks things up with eleven tools,
   shares out cases by exact optimisation, forecasts late cases by simulation and turns plain words into office rules.
   Nothing changes until the supervisor approves.
 - **Case ownership:** only the officer who has the case, or a supervisor, can work on it.

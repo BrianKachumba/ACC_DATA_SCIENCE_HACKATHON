@@ -193,8 +193,9 @@ Needs migrations 0014 and 0015. Everything except reading photos also works with
 
 ### Supervisor's assistant (Wekesa)
 - [ ] **Assistant** shows today's position: overdue, due soon, cases with no officer, cases waiting for you.
-- [ ] `Mwangi is on leave next week` → a plan → **Approve** → the cases have new officers, their Activity tab says why, and
-      **Team** shows his leave.
+- [ ] `Achieng is on leave for two weeks` → a plan with fewer late cases than doing nothing → **Approve** → the cases have new officers, their Activity tab says why, and
+      **Team** shows her leave.
+- [ ] `Halima is on leave next week` → for a short absence the plan may not lower late cases; the page then says so.
 - [ ] `Assign the new complaints` → before approving, assign one of them by hand in another tab → **Approve** → refused as
       out of date.
 - [ ] `Send me any client money complaint over KSh 500,000` → the rule is read back → approve → matching complaints show it.

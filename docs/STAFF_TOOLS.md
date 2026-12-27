@@ -26,7 +26,7 @@ up, and prepares changes. **Nothing changes until the supervisor presses Approve
 
 | Ask | What happens |
 |---|---|
-| "Mwangi is on leave next week" | A plan that moves his urgent cases, with the reasons and the expected number of late cases |
+| "Achieng is on leave for two weeks" | A plan that moves her cases, with the reasons and the late cases to expect with and without it. For a short absence it says when moving cases would not help |
 | "Assign the new complaints" | Up to three plans to choose from |
 | "How likely are we to miss deadlines this quarter?" | A forecast with a range, from the office's own open cases |
 | "Is ACC-2026-000044 ready to close?" | A list of steps not done yet, and how similar cases ended |

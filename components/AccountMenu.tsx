@@ -33,7 +33,7 @@ export default function AccountMenu({ name, role, dark, onBlack, links = [], wor
       .join("")
       .toUpperCase() || "?";
   return (
-    <details ref={ref} className="relative ml-auto shrink-0 sm:ml-0">
+    <details ref={ref} className={clsx("relative shrink-0", onBlack && "ml-auto sm:ml-0")}>
       <summary aria-label={`${words.menu}${name ? `: ${name}` : ""}`} className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-1 text-sm [&::-webkit-details-marker]:hidden">
         <span className={clsx("grid h-9 w-9 place-items-center rounded-full text-xs font-bold", onBlack ? "bg-white text-flag-black" : "bg-brand-soft text-brand")}>{initials}</span>
         {role && <span>{role}</span>}

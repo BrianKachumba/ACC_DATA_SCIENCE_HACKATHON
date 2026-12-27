@@ -93,9 +93,11 @@ function Answer({ text, refs }: { text: string; refs: Map<string, string> }) {
 
 /** A plan for sharing out cases: what it does to deadlines, then who takes what and why. */
 function Plan({ v, refs }: { v: PlanView; refs: Map<string, string> }) {
+  const now = v.late_if_nothing_moves;
+  const helps = now !== null && v.late_with_plan < now;
   const figures = [
-    ...(v.late_if_nothing_moves !== null ? [{ n: v.late_if_nothing_moves, text: "late cases expected if nothing moves", tone: "" }] : []),
-    { n: v.late_with_plan, text: "late cases expected with this plan", tone: "text-brand" },
+    ...(now !== null ? [{ n: now, text: "late cases expected if nothing moves", tone: "" }] : []),
+    { n: v.late_with_plan, text: "late cases expected with this plan", tone: helps ? "text-brand" : "" },
   ];
   return (
     <div className="mt-3">
@@ -103,13 +105,18 @@ function Plan({ v, refs }: { v: PlanView; refs: Map<string, string> }) {
         {figures.map((f) => (
           <div key={f.text} className="flex flex-col-reverse justify-end">
             <dt className="text-sm text-muted">{f.text}</dt>
-            <dd className={`text-3xl font-semibold tabular ${f.tone}`}>{f.n}</dd>
+            <dd className={`text-3xl font-semibold tabular ${f.tone}`}>{f.n.toFixed(1)}</dd>
           </div>
         ))}
       </dl>
       <p className="mt-1 text-[13px] text-muted">
         Over the next {v.days} days, by simulation.{v.stays > 0 && ` ${v.stays} other case${v.stays === 1 ? "" : "s"} can stay where ${v.stays === 1 ? "it is" : "they are"}.`}
       </p>
+      {now !== null && !helps && (
+        <p className="mt-2 rounded-lg bg-warn-soft px-3 py-2 text-sm">
+          This plan is not expected to lower the number of late cases. It gives the cases to someone who is in the office; leaving them where they are is also reasonable.
+        </p>
+      )}
       <ul className="mt-3 border-b border-line">
         {v.moves.map((m) => (
           <li key={m.reference} className="grid items-center gap-x-5 gap-y-1 border-t border-line py-3 sm:grid-cols-[1.1fr_1fr_1.2fr]">
@@ -140,7 +147,7 @@ function Plan({ v, refs }: { v: PlanView; refs: Map<string, string> }) {
   );
 }
 
-function Proposal({ p, refs }: { p: ProposalRow; refs: Map<string, string> }) {
+function Proposal({ p, refs, titled = true }: { p: ProposalRow; refs: Map<string, string>; titled?: boolean }) {
   const router = useRouter();
   const toast = useToast();
   const [state, setState] = useState<{ status: ProposalRow["status"]; outcome: string | null }>({ status: p.status, outcome: p.outcome });
@@ -167,7 +174,7 @@ function Proposal({ p, refs }: { p: ProposalRow; refs: Map<string, string> }) {
   return (
     <li className="border-t border-line pt-4 first:border-0 first:pt-0">
       <p className="flex flex-wrap items-center gap-2 font-serif text-xl font-semibold leading-snug">
-        {niceDates(p.title)}
+        {titled && niceDates(p.title)}
         {state.status !== "waiting" && (
           <Badge tone={state.status === "approved" ? "brand" : state.status === "out_of_date" ? "warn" : "neutral"}>
             {state.status === "approved" ? "Approved" : state.status === "rejected" ? "Rejected" : "Out of date"}
@@ -272,7 +279,7 @@ export default function Assistant(props: {
   const refs = new Map(props.references.map((r) => [r.reference, r.id]));
   const waiting = props.proposals.filter((p) => p.status === "waiting" && !run?.proposals.some((x) => x.id === p.id));
   const examples = [
-    `${props.example.officer} is on leave next week`,
+    `${props.example.officer} is on leave for two weeks`,
     "How likely are we to miss deadlines this quarter?",
     "Which county has the most overdue cases?",
     "Is any advocate being named repeatedly?",
@@ -305,7 +312,7 @@ export default function Assistant(props: {
         >
           <Input
             aria-label="Ask the assistant"
-            placeholder="For example: Achieng is on leave next week"
+            placeholder="For example: Achieng is on leave for two weeks"
             className="min-w-0 flex-[1_1_18rem] border-2 border-brand px-4 !text-lg"
             value={q}
             maxLength={600}
@@ -403,7 +410,14 @@ export default function Assistant(props: {
                   <Letter key={l.id} l={l} />
                 ))}
                 {waiting.map((p) => (
-                  <Proposal key={p.id} p={p} refs={refs} />
+                  <li key={p.id} className="border-t border-line pt-3 first:border-0 first:pt-0">
+                    <details>
+                      <summary className="cursor-pointer font-medium">{niceDates(p.title)}</summary>
+                      <ul className="mt-3 pl-4">
+                        <Proposal p={p} refs={refs} titled={false} />
+                      </ul>
+                    </details>
+                  </li>
                 ))}
               </ul>
             </Card>

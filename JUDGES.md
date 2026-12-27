@@ -45,8 +45,8 @@ You can also **sign up** with any email to start from scratch.
      confidence level and missing facts.
 3. **Log in as the officer.** The queue shows KPIs and an **Overdue** flag. Open any complaint and look at
    **AI triage** and **Similar**.
-4. **Log in as the supervisor** and open **Assistant**. Type `Mwangi is on leave next week`.
-   - **Expect:** a plan that moves cases to colleagues, with a reason for each. Nothing changes until you press **Approve**.
+4. **Log in as the supervisor** and open **Assistant**. Type `Achieng is on leave for two weeks`.
+   - **Expect:** a plan that moves cases to colleagues, with a reason for each and the late cases to expect with and without it. Nothing changes until you press **Approve**.
 
 ---
 
