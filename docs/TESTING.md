@@ -75,7 +75,7 @@ Tick each box as you go. "AI" steps use your Gemini quota; space them out if you
 - [ ] Review: chronology is dated and factual ("The complainant states…"), category suggests *Fees* or
       *Failure to communicate*. Edit one line to check edits stick.
 - [ ] Tick the truth declaration → **Submit complaint**. A confirmation screen shows a reference like `ACC-2026-0000xx`.
-- [ ] Log in as **Officer Achieng**: the new complaint is in **Unassigned** with an AI triage within ~30 s
+- [ ] Log in as **Officer Achieng**: the new complaint is under **No officer** with an AI triage within ~30 s
       (spec expects: fees / communication, completeness ~70, missing item: proof of payment).
 
 ### C. Mary Akinyi: reply to an ACC request
@@ -130,13 +130,13 @@ Log in as `amina.demo@example.com` → **New case**:
 ## 4. ACC tests
 
 ### Officer Achieng
-- [ ] KPI cards show numbers; **Overdue** ≥ 1 (Chebet's complaint, red badge).
+- [ ] KPI cards show numbers; **Overdue** ≥ 1 (Chebet's complaint, shown in red as *days late*).
 - [ ] Default order: overdue first, then urgency, then oldest.
-- [ ] Tabs: *Unassigned* shows Odhiambo; *My cases* shows Kiprono, Njoroge, Nyambura.
+- [ ] Tabs: *No officer* shows Odhiambo; *My cases* shows Kiprono, Njoroge, Nyambura.
 - [ ] Search `Chebet` and filter Urgency = high → results update. Press `?` on the queue for keyboard shortcuts (j / k, Enter, /).
-- [ ] Open **Odhiambo** → **Assign to me** → **Move to: Under review**.
+- [ ] Open **Odhiambo** → **Assign to me** → **Move the case** → **Under review**.
 - [ ] AI triage tab → **Override** → category *Professional misconduct or negligence*, reason `Testing override` → saved; Activity shows *AI triage overridden … Reason: Testing override*.
-- [ ] Click **Move to: Resolved** → the **Confirm** button stays disabled until you write an outcome note.
+- [ ] Click **Move the case** → **Resolved** → the **Confirm** button stays disabled until you write an outcome note.
 - [ ] Notes → add `Called complainant`. Log in as Odhiambo → his status page does **not** show this note.
 - [ ] Timeline tab shows only the entries the complainant ticked, each tagged *user stated*.
 - [ ] Messages → choose a template → **Send request** → status *Information requested*.
@@ -173,7 +173,7 @@ Log in as `amina.demo@example.com` → **New case**:
       triage appears marked *fallback: TF-IDF word model (AI unavailable)* with a **Re-run AI triage** button.
 - [ ] `/research` (logged out) shows data, methods, results and limits, with the same numbers as `/evals`.
 - [ ] The queue and Analytics show a warning: *3 complaints received in the last 90 days name Benson K. Omondi (DEMO/2019/0457)*, with the categories, worded as complaints received, not findings. **See them** lists the three. Officers do not see it.
-- [ ] Open Njoroge (resolved) → **Move to: Closed** with a note (officers cannot do this step).
+- [ ] Open Njoroge (resolved) → **Move the case** → **Closed** with a note (officers cannot do this step).
 - [ ] Reassign Kiprono to Officer Mwangi; Activity shows the assignment.
 - [ ] Activity tab shows the **Access log** (who viewed the complaint).
 
@@ -202,6 +202,16 @@ Needs migrations 0014 and 0015. Everything except reading photos also works with
       such a case is refused with the reason. Switch the rule off again on the same page.
 - [ ] `Is ACC-2026-0000xx ready to close?` (a resolved case) → a list of what is not done, or that everything is.
 - [ ] `Who is the slowest officer?` → declines.
+
+### Look and waiting logo (any account)
+- [ ] The black strip at the top says *Hackathon prototype. Not an official government site.* in English and Kiswahili.
+- [ ] Slow the connection (browser developer tools → Network → *Slow 3G*) and open another page: the HakiLens shield appears
+      in the middle with the flag's colours running around it, and goes when the page is ready.
+- [ ] Send a message or add a note: the same logo appears until it is saved. Typing in a form that saves by itself never shows it.
+- [ ] Ask the supervisor's assistant something: the logo and the steps appear inside the answer card.
+- [ ] Turn on *Reduce motion* on your phone or computer: the logo keeps still and slowly fades instead.
+- [ ] On a phone, the queue shows one card for each complaint.
+- [ ] Open the menu under your initials: light or dark theme, and log out.
 
 ### SMS status updates (free Africa's Talking sandbox, optional)
 Set `AT_USERNAME=sandbox` and your sandbox `AT_API_KEY` in Vercel (Africa's Talking: create a free account, open
@@ -236,7 +246,7 @@ in Brevo's free plan) and `EMAIL_FROM_NAME` in Vercel. In the simulator, also st
 ## 5. Automated checks
 
 ```bash
-npm test               # 429 unit tests (including property-based tests)
+npm test               # 445 unit tests (including property-based tests)
 npm run test:mutation  # mutation testing on the safety-critical code (about 2 minutes)
 npm run holdout:verify # the held-back test sets are unchanged since they were sealed
 sudo bash supabase/tests/run-local.sh   # 51 database access tests on a throwaway local Postgres

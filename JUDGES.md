@@ -70,10 +70,10 @@ You can also **sign up** with any email to start from scratch.
      and buttons to copy the number or print.
 
 ### B2. The officer's side
-1. Log in as `officer.achieng.demo@example.com`. Otieno's complaint is under **Unassigned**.
+1. Log in as `officer.achieng.demo@example.com`. Otieno's complaint is under **No officer**.
 2. Open it and check the **AI triage** tab (within about 30 seconds of submission): category, completeness,
    urgency, rationale, labelled *Suggestion for human review*.
-3. Click **Assign to me**, then **Move to: Under review**.
+3. Click **Assign to me**, then **Move the case** → **Under review**.
 4. **Override** the triage with a reason.
    - **Expect:** the **Activity** tab records it.
 5. Open the **Similar** tab and click **Compute similarity**.
@@ -81,7 +81,7 @@ You can also **sign up** with any email to start from scratch.
      labelled *complaints received, not findings*.
 6. Under **Messages**, request information.
    - **Expect:** the status becomes *Information requested*.
-7. Try **Move to: Resolved**.
+7. Try **Move the case** → **Resolved**.
    - **Expect:** you cannot confirm without an outcome note.
 8. **Timeline** tab.
    - **Expect:** only the entries the complainant chose to share.
@@ -101,7 +101,7 @@ You can also **sign up** with any email to start from scratch.
    - **Expect:** he can read it and add a note, and nothing else.
 
 ### B2b. Officer intake: a complaint that arrived by email
-1. As `officer.achieng.demo@example.com`, click **New intake (email, letter, walk-in)** on the queue.
+1. As `officer.achieng.demo@example.com`, click **New intake** on the queue.
 2. Choose **Email**, click **Load a demo email** (a messy English and Kiswahili email from Otieno), then **Draft with AI**. The demo email sets *Date received* to 1 December 2026, the date on the email.
    - **Expect:** the original on the left, the draft complaint on the right. Tap the evidence chip under the
      amount or the advocate's name: the words it came from light up in the email.

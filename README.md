@@ -204,7 +204,7 @@ Deployment: [docs/DEPLOY.md](docs/DEPLOY.md). Backup demo video: [docs/DEMO_SCRI
 
 | Command | What it proves |
 |---|---|
-| `npm test` | 429 unit tests, including property-based tests (fast-check) on the workflow, the rule floor, redaction, the fence, the guard, the queue simulation and the Poisson test: Process-check rules, status workflow (and that the database enforces the same one), AI output schemas, accusation and distress patterns, redaction, intake quote checking, duplicate and LSK rules, evaluation statistics and checkers, knowledge-base integrity, seed data, translations, SMS and email wording, the triage and distress models, the queue simulation, the Poisson test, theme clustering, the completeness checklist, the case planner (against every possible plan on small offices), the letter checker, the evidence desk and the supervisor's agent |
+| `npm test` | 445 unit tests, including property-based tests (fast-check) on the workflow, the rule floor, redaction, the fence, the guard, the queue simulation and the Poisson test: Process-check rules, status workflow (and that the database enforces the same one), AI output schemas, accusation and distress patterns, redaction, intake quote checking, duplicate and LSK rules, evaluation statistics and checkers, knowledge-base integrity, seed data, translations, SMS and email wording, the triage and distress models, the queue simulation, the Poisson test, theme clustering, the completeness checklist, the case planner (against every possible plan on small offices), the letter checker, the evidence desk and the supervisor's agent |
 | `npm run test:mutation` | Mutation testing (Stryker) on the safety-critical code: 84% of 733 planted bugs caught |
 | `npm run holdout:verify` | The held-back test sets match their sealed fingerprints |
 | `sudo bash supabase/tests/run-local.sh` | 51 database access tests on a local Postgres: users cannot see each other's cases; staff see only filed complaints and shared entries; staff cannot rewrite a complaint, skip the workflow or widen what they can see; complainants cannot set due dates or assignments; officer intake rules; nobody can promote themselves; staff message records are staff-only, and complainants see only messages on their own page; receipts and hash chains detect any change to a filed complaint or its history; only the officer who has a case can work on it; staff tools are staff-only |
@@ -252,3 +252,8 @@ Legislative text: Kenya Law (National Council for Law Reporting) and Laws.Africa
 legislative content; the PDFs are licensed CC BY-NC-SA 4.0. They are used here non-commercially, with
 attribution. Public ACC information: www.acc.go.ke. All people, advocates and cases in the demo data are
 fictional; demo LSK numbers start with `DEMO/`.
+
+The HakiLens logo is original. The drawing of the Kenyan flag is from flag-icons (MIT licence). Fonts: Inter and Source
+Serif 4 (SIL Open Font License, copies in `app/fonts`). HakiLens is a hackathon prototype, not an official government
+site, and uses neither the ACC's logo nor the coat of arms. If the ACC gives permission, put its logo in `public/` and set
+`accLogo` in `config/acc.json`: it then appears on the printed complaint pack.
