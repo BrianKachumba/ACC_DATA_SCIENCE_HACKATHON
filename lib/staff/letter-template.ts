@@ -13,7 +13,7 @@ const long = (iso: string, lang: "en" | "sw") => {
 const bare = (t: string) => t.replace(/^the complainant (?:also )?(?:states|says|reports|alleges) that\s+/i, "").replace(/[.\s]+$/, "");
 
 export function templateLetter(file: Pick<CaseFile, "reference" | "received">, ledger: Fact[], o: { purpose: LetterPurpose; lang: "en" | "sw"; replyBy: string }): string {
-  const claims = ledger.filter((f) => f.who === "complainant" && f.kind === "claim" && !/^The advocate is reported/.test(f.text)).slice(0, 8);
+  const claims = ledger.filter((f) => f.who === "complainant" && f.kind === "claim" && !f.also && !/^The advocate is reported/.test(f.text)).slice(0, 8);
   const reply = ledger.filter((f) => f.who === "advocate");
   const by = long(o.replyBy, o.lang);
   const item = (f: Fact) => `- ${bare(f.text)}${f.date && !f.text.includes(f.date.slice(0, 4)) ? ` (${long(f.date, o.lang)})` : ""}`;

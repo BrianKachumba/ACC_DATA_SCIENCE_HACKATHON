@@ -35,10 +35,10 @@ export function describe(s: Step): string {
     case "plan_work": {
       const ps = arr(r.plans);
       if (!ps.length) return "No plan keeps every rule.";
-      const p = ps[0];
+      const p = ps.find((x) => x.plan === r.best_plan) ?? ps[0];
       const away = r.away as R | undefined;
       const np = arr(p.not_placed);
-      return `${away ? `${away.officer} is away from ${away.from} to ${away.to} and holds ${plural(r.cases_to_place, "open case")}. ` : `${plural(r.cases_to_place, "case")} to place. `}Plan A (${String(p.aim).toLowerCase()}) moves ${plural(p.cases_moved, "case")} and breaks no rule.${np.length ? ` ${plural(p.cases_not_placed, "case")} could not be placed: ${np.map((x) => `${x.reference} (${x.why})`).join("; ")}.` : ""}\n${arr(p.load_after).map((l) => `- ${l.officer}: ${l.before} → ${l.after} of ${l.limit}`).join("\n")}`;
+      return `${away ? `${away.officer} is away from ${away.from} to ${away.to} and holds ${plural(r.cases_to_place, "open case")}. ` : `${plural(r.cases_to_place, "case")} to place. `}Plan ${p.plan} (${String(p.aim).toLowerCase()}) moves ${plural(p.cases_moved, "case")} and breaks no rule.${np.length ? ` ${plural(p.cases_not_placed, "case")} could not be placed: ${np.map((x) => `${x.reference} (${x.why})`).join("; ")}.` : ""}${r.late_cases_expected_if_nothing_moves !== undefined ? ` Expected late cases in the next ${r.days_ahead} days: ${p.late_cases_expected} with this plan, ${r.late_cases_expected_if_nothing_moves} if nothing moves.${r.moving_helps ? "" : " Moving cases is not expected to help, so you may prefer to leave them."}` : ""}\n${arr(p.load_after).map((l) => `- ${l.officer}: ${l.before} → ${l.after} of ${l.limit}`).join("\n")}`;
     }
     case "propose_plan":
       return "The plan is below for your approval. Nothing changes until you approve it.";

@@ -57,8 +57,10 @@ describe("caseload planner", () => {
     expect(brokenRules(S("a", { conflicts: ["L1"] }), C("c", { lsk: "L1" }), T)).toEqual(["conflict"]);
     expect(brokenRules(S("a"), C("c", { language: "sw" }), T)).toEqual(["language"]);
     expect(brokenRules(S("a"), C("c", { needsSenior: true }), T)).toEqual(["senior"]);
-    expect(brokenRules(S("a", { away: [{ from: "2027-01-02", to: "2027-01-05" }] }), C("c"), T)).toEqual(["away"]);
+    expect(brokenRules(S("a", { away: [{ from: "2027-01-02", to: "2027-01-08" }] }), C("c"), T)).toEqual(["away"]);
     expect(brokenRules(S("a", { away: [{ from: "2027-01-02", to: "2027-01-03" }] }), C("c"), T)).toEqual([]); // two days: fine
+    // a week off is too long for a case due in 13 days, but not for one due in 28
+    expect(brokenRules(S("a", { away: [{ from: "2027-01-04", to: "2027-01-10" }] }), C("c", { due: "2027-01-25" }), T)).toEqual([]);
     expect(brokenRules(S("a", { away: [{ from: "2027-03-01", to: "2027-03-31" }] }), C("c"), T)).toEqual([]); // after it is due
     expect(daysAway({ away: [{ from: "2026-12-20", to: "2026-12-29" }] }, T, "2027-01-10")).toBe(2);
   });

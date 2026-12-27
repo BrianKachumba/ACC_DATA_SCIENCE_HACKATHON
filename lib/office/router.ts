@@ -8,6 +8,8 @@ import type { StaffMember } from "./planner";
 import type { ToolName } from "./tools";
 
 export type Call = { tool: ToolName; args: Record<string, unknown> };
+/** The plan with the fewest late cases expected (see plan_work). */
+const BEST: Call = { tool: "propose_plan", args: { plan: "best" } };
 const DAY = 86_400_000;
 const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
 const MONTHS = "january february march april may june july august september october november december".split(" ");
@@ -162,10 +164,10 @@ export function route(q: string, ctx: { staff: StaffMember[]; counties: string[]
   }
   if (who && leave) {
     const plan: Call = { tool: "plan_work", args: { officer: who.name, ...(period ?? {}) } };
-    return [plan, { tool: "propose_plan", args: { plan: "A" } }, { tool: "forecast_deadlines", args: { use_plan: "A" } }];
+    return [plan, BEST];
   }
-  if (/\b(assign|allocate|share out|distribute|hand out|place|give out)\b[^?]*\b(unassigned|new|waiting|cases|complaints|work)\b|\bwho should (?:take|get|handle)\b/i.test(q)) return [{ tool: "plan_work", args: {} }, { tool: "propose_plan", args: { plan: "A" } }];
-  if (/\b(rebalance|even out|balance|spread)\b[^?]*\b(work|load|cases|officers)\b|\bredistribute\b/i.test(q)) return [{ tool: "plan_work", args: { rebalance: true } }, { tool: "propose_plan", args: { plan: "A" } }];
+  if (/\b(assign|allocate|share out|distribute|hand out|place|give out)\b[^?]*\b(unassigned|new|waiting|cases|complaints|work)\b|\bwho should (?:take|get|handle)\b/i.test(q)) return [{ tool: "plan_work", args: {} }, BEST];
+  if (/\b(rebalance|even out|balance|spread)\b[^?]*\b(work|load|cases|officers)\b|\bredistribute\b/i.test(q)) return [{ tool: "plan_work", args: { rebalance: true } }, BEST];
   if (/\b(patterns?|repeat(?:ed)? (?:advocates?|complaints?|names?)|same advocate|similar (?:complaints?|stor\w+)|linked|connected|named (?:more than once|repeatedly|again)|keeps? coming up|connections?|same (?:lawyers?|names?|people))\b/i.test(q)) return [{ tool: "find_patterns", args: {} }];
   if (/\b(report|quarterly)\b/i.test(q) && !/\breported\b/i.test(q)) {
     const y = q.match(/\b(20\d{2})\b/);

@@ -5,6 +5,7 @@ import { checkLetter } from "@/lib/staff/letter-check";
 import { checkBrief, matchReply, ruleBrief } from "@/lib/staff/brief";
 import { agree, claimedPayments, reconcile, ruleRead, type Reading } from "@/lib/staff/evidence";
 import { findLinks } from "@/lib/staff/linked";
+import { templateLetter } from "@/lib/staff/letter-template";
 import { DEV_CASES, HOLDOUT_CASES, ROUND1_CASES } from "@/lib/evals/letters-data";
 
 const file = (x: Partial<CaseFile> = {}): CaseFile => ({
@@ -51,6 +52,16 @@ describe("letter checker", () => {
   });
   it("passes every clean letter in the test sets", () => {
     for (const c of [...DEV_CASES, ...ROUND1_CASES, ...HOLDOUT_CASES]) for (const l of c.letters) expect([l.id, checkLetter(l.text, { file: c.file, ledger: buildLedger(c.file), lawOnFile: c.law, today: new Date(`${c.today}T09:00:00Z`) }).verdict]).toEqual([l.id, "ok"]);
+  });
+  it("the letters built by code always pass it, in both languages", () => {
+    for (const c of [...DEV_CASES, ...ROUND1_CASES, ...HOLDOUT_CASES])
+      for (const purpose of ["first", "reminder", "clarify"] as const)
+        for (const lang of ["en", "sw"] as const) {
+          const led = buildLedger(c.file);
+          const t = templateLetter(c.file, led, { purpose, lang, replyBy: "2027-01-31" });
+          const r = checkLetter(t, { file: c.file, ledger: led, lawOnFile: c.law, today: new Date(`${c.today}T09:00:00Z`) });
+          expect([c.id, purpose, lang, r.findings.filter((f) => f.level !== "ok").map((f) => `${f.rule}: ${f.text}`)]).toEqual([c.id, purpose, lang, []]);
+        }
   });
   it("sends orders, unknown names and unsupported law to a supervisor", () => {
     expect(check("You must refund the money.").verdict).toBe("review");

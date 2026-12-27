@@ -87,7 +87,8 @@ export function checkLetter(text: string, ctx: LetterContext): LetterCheck {
   let lead: "complainant" | "advocate" | null = null;
   const voice = sents.map((s, i) => {
     const own = BY_COMPLAINANT.test(s.text) ? ("complainant" as const) : BY_ADVOCATE.test(s.text) ? ("advocate" as const) : null;
-    if (s.list) return own ?? lead;
+    // Under "The complainant states the following:" every line is their word, even "the advocate replied …".
+    if (s.list) return lead ?? own;
     const opens = /[:：]\s*$/.test(s.text) && (sents[i + 1]?.list ?? false);
     lead = opens ? own : null;
     return own;

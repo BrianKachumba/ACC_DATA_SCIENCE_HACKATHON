@@ -37,7 +37,7 @@ export type OpenCase = {
 export type RuleBreak = "conflict" | "away" | "language" | "senior" | "limit";
 export const RULE_TEXT: Record<RuleBreak, string> = {
   conflict: "has a conflict of interest with this advocate",
-  away: "is away while this case needs work",
+  away: "is away for too much of the time this case has left",
   language: "does not work in Kiswahili",
   senior: "is not a senior officer, and this case needs one",
   limit: "is at their case limit",
@@ -50,7 +50,7 @@ export function neededUntil(c: Pick<OpenCase, "due">, today: string): string {
   const min = addDays(today, 14);
   return c.due && c.due > min ? c.due : min;
 }
-/** Days away inside the time the case needs work. Up to 2 days (a short absence) is allowed. */
+/** Days away inside the time the case needs work. */
 export function daysAway(s: Pick<StaffMember, "away">, from: string, to: string): number {
   let n = 0;
   for (const a of s.away) {
@@ -61,11 +61,21 @@ export function daysAway(s: Pick<StaffMember, "away">, from: string, to: string)
   return n;
 }
 
+/**
+ * Too long away for this case: more than 2 days, and more than a third of the time it has left. So
+ * a week off moves a case due next week, but not one due in a month that can simply wait.
+ */
+export function tooLongAway(s: Pick<StaffMember, "away">, c: Pick<OpenCase, "due">, today: string): boolean {
+  const until = neededUntil(c, today);
+  const off = daysAway(s, today, until);
+  return off > 2 && off > ((Date.parse(until) - Date.parse(today)) / DAY + 1) / 3;
+}
+
 /** The hard rules for one officer and one case (the case limit is checked across the whole plan). */
 export function brokenRules(s: StaffMember, c: OpenCase, today: string): RuleBreak[] {
   const out: RuleBreak[] = [];
   if (c.lsk && s.conflicts.includes(c.lsk)) out.push("conflict");
-  if (daysAway(s, today, neededUntil(c, today)) > 2) out.push("away");
+  if (tooLongAway(s, c, today)) out.push("away");
   if (c.language === "sw" && !s.languages.includes("sw")) out.push("language");
   if (c.needsSenior && !s.senior) out.push("senior");
   return out;

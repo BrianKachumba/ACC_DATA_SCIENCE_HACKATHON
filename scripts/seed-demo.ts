@@ -1,11 +1,12 @@
 // Load the fictional demo data into Supabase:  npm run seed
 // - Deletes any previous demo accounts (emails ending .demo@example.com) and everything they own.
-// - Creates 4 staff + 12 complainant accounts (email already confirmed), cases at every stage,
+// - Creates 6 staff + 12 complainant accounts (email already confirmed), cases at every stage,
 //   confirmed summaries, stage answers, timelines, and complaints in every status with triage.
 // Uses NO AI calls. Never run against a database with real users' data you care about:
 // it only touches demo accounts, but check first.
 import { config } from "dotenv";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { seedOffice } from "./seed-office";
 import { CASES, DEMO_EMAIL_SUFFIX, STAFF, email, type SeedCase } from "./seed-data";
 
 config({ path: ".env.local" });
@@ -28,6 +29,8 @@ async function deleteOldDemoUsers(sb: SupabaseClient) {
     const { data, error } = await sb.auth.admin.listUsers({ page, perPage: 1000 });
     if (error) throw new Error(`listUsers: ${error.message}`);
     const demo = data.users.filter((u) => u.email?.endsWith(DEMO_EMAIL_SUFFIX));
+    // Complaints an officer registered have no case or account: remove them before the officer.
+    for (let i = 0; i < demo.length; i += 50) await sb.from("complaints").delete().in("intake_by", demo.slice(i, i + 50).map((u) => u.id));
     for (const u of demo) {
       // Cases first (complaints cascade from cases), then the auth user (profile cascades).
       await sb.from("cases").delete().eq("owner_id", u.id);
@@ -228,6 +231,8 @@ async function main() {
     const r = await seedCase(sb, c, id, staffIds);
     rows.push([email(c.key), c.stage, c.complaint ? `${r.reference} (${c.complaint.status})` : "no complaint", c.title]);
   }
+
+  await seedOffice(sb, staffIds);
 
   console.log(`\nDemo data loaded. Password for every account: ${PASSWORD}\n`);
   console.log("STAFF");

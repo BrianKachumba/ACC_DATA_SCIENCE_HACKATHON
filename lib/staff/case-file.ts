@@ -22,7 +22,7 @@ export async function loadCaseFile(complaintId: string): Promise<LoadedCase | nu
   if (!data) return null;
   const c = data as Row & { structured_json: ComplaintPack; shared_milestone_ids: string[] | null; status: string; due_date: string | null; clock_paused_at: string | null };
   const [milestones, replies, events, docs, staff, links, triage, rules] = await Promise.all([
-    c.shared_milestone_ids?.length ? db.from("milestones").select("occurred_on, raw_text, advocate_advice_text").in("id", c.shared_milestone_ids).order("occurred_on") : Promise.resolve({ data: [], error: null }),
+    c.shared_milestone_ids?.length ? db.from("milestones").select("id, occurred_on, raw_text, advocate_advice_text").in("id", c.shared_milestone_ids).order("occurred_on") : Promise.resolve({ data: [], error: null }),
     db.from("advocate_responses").select("responder_name, response_text, submitted_at").eq("complaint_id", complaintId).order("submitted_at"),
     db.from("complaint_events").select("event_type, payload_json, created_at").eq("complaint_id", complaintId).order("created_at"),
     db.from("complaint_documents").select("file_name, fields").eq("complaint_id", complaintId).not("confirmed_at", "is", null),

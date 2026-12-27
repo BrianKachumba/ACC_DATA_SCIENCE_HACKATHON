@@ -14,6 +14,8 @@ export type SeedStaff = { key: string; name: string; role: "officer" | "supervis
 export const STAFF: SeedStaff[] = [
   { key: "officer.achieng", name: "Officer Achieng Owino", role: "officer" },
   { key: "officer.mwangi", name: "Officer David Mwangi", role: "officer" },
+  { key: "officer.halima", name: "Officer Halima Noor", role: "officer" },
+  { key: "officer.kiptoo", name: "Officer Brian Kiptoo", role: "officer" },
   { key: "supervisor.wekesa", name: "Supervisor Esther Wekesa", role: "supervisor" },
   { key: "admin", name: "HakiLens Demo Admin", role: "admin" },
 ];

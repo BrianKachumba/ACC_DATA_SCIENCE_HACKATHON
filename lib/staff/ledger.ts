@@ -6,7 +6,7 @@ import { amounts, dates } from "./values";
 
 /** document = read from a paper and confirmed by an officer (the evidence desk). acc = the ACC's own record. */
 export type Author = "complainant" | "advocate" | "officer" | "document" | "acc";
-export type Fact = { id: string; who: Author; date: string | null; text: string; kind: "claim" | "issue" | "outcome" | "reply" | "message" | "note" | "document" | "record" };
+export type Fact = { id: string; who: Author; date: string | null; text: string; kind: "claim" | "issue" | "outcome" | "reply" | "message" | "note" | "document" | "record"; /** The same event told again (a timeline entry behind a line of the complaint). */ also?: boolean };
 
 export const AUTHOR_LABEL: Record<Author, string> = {
   complainant: "Complainant says",
@@ -25,7 +25,7 @@ export type CaseFile = {
   respondBy: string | null;
   pack: Pick<ComplaintPack, "chronology" | "issues_raised" | "documents_list" | "outcome_sought" | "missing_information"> &
     Partial<Pick<ComplaintPack, "advocate_details" | "complainant_details" | "case_type">>;
-  milestones: { occurred_on: string; raw_text: string; advocate_advice_text: string | null }[];
+  milestones: { id?: string; occurred_on: string; raw_text: string; advocate_advice_text: string | null }[];
   replies: { responder_name: string; response_text: string; submitted_at: string }[];
   events: { event_type: string; payload_json: Record<string, unknown>; created_at: string }[];
   /** Papers an officer confirmed on the evidence desk. */
@@ -49,8 +49,9 @@ export function buildLedger(f: CaseFile): Fact[] {
     out.push(x);
   };
   for (const c of f.pack.chronology ?? []) add({ who: "complainant", kind: "claim", date: /^\d{4}-\d{2}/.test(c.date) ? c.date : null, text: c.fact });
+  const told = new Set((f.pack.chronology ?? []).map((c) => c.milestone_id).filter(Boolean));
   for (const m of f.milestones) {
-    add({ who: "complainant", kind: "claim", date: day(m.occurred_on), text: m.raw_text });
+    add({ who: "complainant", kind: "claim", date: day(m.occurred_on), text: m.raw_text, ...(m.id && told.has(m.id) ? { also: true } : {}) });
     // What the advocate is reported to have said is still the complainant's word.
     if (m.advocate_advice_text) add({ who: "complainant", kind: "claim", date: day(m.occurred_on), text: `The advocate is reported to have said: ${m.advocate_advice_text}` });
   }

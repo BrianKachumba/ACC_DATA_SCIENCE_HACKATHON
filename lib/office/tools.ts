@@ -17,7 +17,7 @@ export type Proposal =
   | { kind: "rule"; title: string; detail: string[]; payload: { rule: OfficeRule; readback: string } }
   | { kind: "send_back"; title: string; detail: string[]; payload: { caseId: string; reference: string; reason: string } };
 
-export type ToolContext = { state: OfficeState; plans: Map<string, { plan: Plan; pool: string[]; away: { staffId: string; from: string; to: string } | null }>; proposals: Proposal[] };
+export type ToolContext = { state: OfficeState; plans: Map<string, { plan: Plan; pool: string[]; away: { staffId: string; from: string; to: string } | null }>; proposals: Proposal[]; best?: string };
 export const newContext = (state: OfficeState): ToolContext => ({ state, plans: new Map(), proposals: [] });
 
 const DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -141,7 +141,7 @@ export const TOOLS = {
   }),
 
   plan_work: tool({
-    description: "Work out who should take which cases. Give officer with from and to when someone is going away: their cases are shared out. With no officer, it places the unassigned cases (or rebalances everyone if rebalance is true). An exact solver returns up to three plans that break no rule. Then call propose_plan with the one that fits best.",
+    description: "Work out who should take which cases. Give officer with from and to when someone is going away: their cases are shared out. With no officer, it places the unassigned cases (or rebalances everyone if rebalance is true). An exact solver returns up to three plans that break no rule, each with the number of late cases to expect, next to leaving everything as it is. Then call propose_plan with the best one (best_plan is the one with the fewest late cases).",
     input: z.object({ officer: z.string().nullish(), from: DATE.nullish(), to: DATE.nullish(), rebalance: z.boolean().nullish() }).strict(),
     run: (a, cx) => {
       const st = cx.state;
@@ -161,6 +161,8 @@ export const TOOLS = {
       } else pool = a.rebalance ? open.map((c) => c.id) : open.filter((c) => !c.assigned).map((c) => c.id);
       if (!pool.length) return { cases_to_place: 0, note: a.officer ? "That officer holds no open cases." : "Every open case already has an officer." };
       const P = new Set(pool);
+      // What each plan does to deadlines, on the same draws, next to doing nothing.
+      const late = (reassign?: Record<string, string>) => r1(forecast(staff, open, st.today, { days: 60, runs: 400, scenario: { reassign } }).late.mean);
       const seen = new Set<string>();
       const plans: Record<string, unknown>[] = [];
       for (const strategy of Object.keys(STRATEGY) as Strategy[]) {
@@ -176,20 +178,25 @@ export const TOOLS = {
           plan: id,
           aim: STRATEGY[strategy].label,
           cases_moved: plan.moves,
+          late_cases_expected: late(Object.fromEntries(plan.assignments.map((x) => [x.caseId, x.to]))),
           cases_not_placed: plan.unplaced.length,
           not_placed: plan.unplaced.slice(0, 5).map((u) => ({ reference: u.reference, why: summariseReasons(u.reasons) })),
           load_after: plan.load.map((l) => ({ officer: l.name, before: l.before, after: l.after, limit: l.limit })),
           moves: plan.assignments.filter((x) => x.from !== x.to).slice(0, 15).map((x) => ({ reference: x.reference, to: nameOf(st, x.to), why: x.why.join(", ") || "has room" })),
         });
       }
-      return { ...(away ? { away: { officer: nameOf(st, away.staffId), from: away.from, to: away.to } } : {}), cases_to_place: pool.length, rules_broken: 0, plans };
+      const left = away ? late() : null;
+      const best = [...plans].sort((x, y) => Number(x.late_cases_expected) - Number(y.late_cases_expected) || Number(x.cases_moved) - Number(y.cases_moved))[0];
+      cx.best = best?.plan as string | undefined;
+      return { ...(best ? { best_plan: best.plan } : {}), ...(left !== null ? { days_ahead: 60, late_cases_expected_if_nothing_moves: left, moving_helps: !!best && Number(best.late_cases_expected) < left } : {}), ...(away ? { away: { officer: nameOf(st, away.staffId), from: away.from, to: away.to } } : {}), cases_to_place: pool.length, rules_broken: 0, plans };
     },
   }),
 
   propose_plan: tool({
     description: "Put one of the plans from plan_work in front of the supervisor for approval. Nothing changes until they approve.",
-    input: z.object({ plan: z.enum(["A", "B", "C"]) }).strict(),
-    run: ({ plan: id }, cx) => {
+    input: z.object({ plan: z.enum(["A", "B", "C", "best"]) }).strict(),
+    run: ({ plan }, cx) => {
+      const id = plan === "best" ? (cx.best ?? "A") : plan;
       const p = cx.plans.get(id);
       if (!p) return { error: `There is no plan ${id}. Call plan_work first.` };
       const moves = p.plan.assignments.filter((x) => x.from !== x.to).map((x) => ({ caseId: x.caseId, reference: x.reference, from: x.from, to: x.to }));

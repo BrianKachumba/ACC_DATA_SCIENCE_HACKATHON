@@ -137,7 +137,7 @@ export function checkBrief(b: Brief, ledger: Fact[]): BriefCheck {
 
 /** The brief built by rules: used when the AI is unavailable, and always shown as such. */
 export function ruleBrief(ledger: Fact[], missing: string[]): Brief {
-  const claims = ledger.filter((f) => f.who === "complainant" && (f.kind === "claim" || f.kind === "issue"));
+  const claims = ledger.filter((f) => f.who === "complainant" && !f.also && (f.kind === "claim" || f.kind === "issue"));
   const reply = ledger.filter((f) => f.who === "advocate");
   const m = matchReply(claims.map((c) => c.text), reply.map((r) => r.text));
   const issues = ledger.filter((f) => f.kind === "issue");
