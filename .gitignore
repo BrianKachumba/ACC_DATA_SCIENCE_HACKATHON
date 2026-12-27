@@ -49,3 +49,4 @@ evals/runs/
 evals/mutation/mutation.json
 research/field-study/pdfs/*.pdf
 research/field-study/text/
+*.whl
