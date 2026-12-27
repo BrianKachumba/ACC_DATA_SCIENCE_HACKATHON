@@ -10,6 +10,7 @@ import { createAdminClient } from "@/lib/db/admin";
 import { hashReplyToken, newReplyToken, replyDates } from "@/lib/reply/token";
 import { publicBaseUrl } from "@/lib/site-url";
 import { messageAdvocate, messageComplainant } from "@/lib/notify/outbound";
+import { NOT_TAKEN, NOT_YOURS, canWorkCase } from "@/lib/workflow/status";
 import type { ComplaintPack } from "@/lib/ai/schemas";
 
 const OPEN = new Set(["submitted", "under_review", "info_requested"]);
@@ -28,11 +29,12 @@ const Body = z.discriminatedUnion("recipient", [
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const { supabase, user } = await requireApiRole(["officer", "supervisor"]);
+    const { supabase, user, profile } = await requireApiRole(["officer", "supervisor"]);
     const body = await parseBody(req, Body);
     // Read with the staff member's own rights, so RLS decides whether they may see it.
-    const { data: c } = await supabase.from("complaints").select("id, status, reference_number, structured_json").eq("id", id).single();
+    const { data: c } = await supabase.from("complaints").select("id, status, reference_number, structured_json, assigned_officer_id").eq("id", id).single();
     if (!c) throw new ApiError(404, "Complaint not found.");
+    if (!canWorkCase({ id: user.id, role: profile.role }, c)) throw new ApiError(403, c.assigned_officer_id ? NOT_YOURS : NOT_TAKEN);
 
     if (body.recipient === "complainant") {
       const deliveries = await messageComplainant({ complaintId: c.id, body: body.body, actorId: user.id, isRequest: false });

@@ -8,7 +8,7 @@ import { Badge, Breadcrumbs, Button, Card, ErrorBox, Label, Select, Spinner, Tex
 import { useToast } from "@/components/Toast";
 import { Citations, type CitationView } from "@/components/ai";
 import { COMPLAINT_CATEGORIES, effectiveDueDate, isOverdue, isPaused } from "@/lib/config/acc";
-import { STATUS_LABELS, allowedNextStatuses, type ComplaintStatus } from "@/lib/workflow/status";
+import { STATUS_LABELS, allowedNextStatuses, canWorkCase, isReturn, type ComplaintStatus } from "@/lib/workflow/status";
 import type { ComplaintPack } from "@/lib/ai/schemas";
 import { SOURCE_LABELS, intakeAttribution } from "@/lib/intake/review";
 import { CHANNEL_LABELS } from "@/lib/analytics";
@@ -104,7 +104,10 @@ export default function ComplaintDetail(props: {
     }
   }
 
-  const next = allowedNextStatuses(c.status, me.role).filter((t) => t.to !== "info_requested");
+  const mine = canWorkCase(me, c);
+  // An unassigned new complaint can be taken by starting the review.
+  const canTake = !c.assigned_officer_id && c.status === "submitted";
+  const next = mine || canTake ? allowedNextStatuses(c.status, me.role).filter((t) => t.to !== "info_requested") : [];
   const overdue = isOverdue(c);
 
   return (
@@ -164,7 +167,12 @@ export default function ComplaintDetail(props: {
         </div>
       </Card>
 
-      <StatusActions complaintId={c.id} transitions={next} busy={busy} run={run} />
+      {!mine && !canTake && (
+        <p className="rounded-lg bg-paper px-4 py-3 text-sm ring-1 ring-line">
+          {c.assigned_officer_id ? `This complaint is with ${name(c.assigned_officer_id)}. You can read it and add notes; a supervisor can reassign it.` : "Assign this complaint to yourself to work on it."}
+        </p>
+      )}
+      <StatusActions complaintId={c.id} from={c.status} transitions={next} busy={busy} run={run} />
       {error && <ErrorBox message={error} />}
 
       <div className="flex gap-1 overflow-x-auto border-b border-line">
@@ -291,7 +299,8 @@ export default function ComplaintDetail(props: {
       {tab === "Messages" && (
         <MessagesPanel
           complaintId={c.id}
-          canRequest={allowedNextStatuses(c.status, me.role).some((t) => t.to === "info_requested")}
+          canSend={mine}
+          canRequest={mine && allowedNextStatuses(c.status, me.role).some((t) => t.to === "info_requested")}
           canLink={["submitted", "under_review", "info_requested"].includes(c.status)}
           hasAccount={!isIntake}
           advocateName={pack.advocate_details?.name ?? null}
@@ -320,7 +329,7 @@ function describeEvent(e: Event, name: (id: string | null) => string) {
   }
 }
 
-function StatusActions({ complaintId, transitions, busy, run }: { complaintId: string; transitions: { to: ComplaintStatus; requiresNote?: boolean }[]; busy: boolean; run: (fn: () => Promise<unknown>) => void }) {
+function StatusActions({ complaintId, from, transitions, busy, run }: { complaintId: string; from: ComplaintStatus; transitions: { to: ComplaintStatus; requiresNote?: boolean }[]; busy: boolean; run: (fn: () => Promise<unknown>) => void }) {
   const [target, setTarget] = useState<ComplaintStatus | null>(null);
   const [note, setNote] = useState("");
   if (transitions.length === 0) return null;
@@ -331,13 +340,13 @@ function StatusActions({ complaintId, transitions, busy, run }: { complaintId: s
         <span className="text-sm text-muted">Move to:</span>
         {transitions.map((x) => (
           <Button key={x.to} size="sm" variant={target === x.to ? "primary" : "secondary"} onClick={() => (x.requiresNote ? setTarget(x.to) : run(() => api(`/api/complaints/${complaintId}/status`, { method: "PATCH", json: { to: x.to } })))} disabled={busy}>
-            {STATUS_LABELS[x.to]}
+            {isReturn(from, x.to) ? "Send back to the officer" : STATUS_LABELS[x.to]}
           </Button>
         ))}
       </div>
       {t && (
         <div className="mt-3 space-y-2">
-          <Label hint="Required. The complainant can see this note on their status page. Use Notes for anything internal.">{t.to === "resolved" || t.to === "referred" ? "Outcome note (visible to the complainant)" : "Reason (visible to the complainant)"}</Label>
+          <Label hint={isReturn(from, t.to) ? "Required. Only ACC staff see this. The complainant sees that the complaint is under review again." : "Required. The complainant can see this note on their status page. Use Notes for anything internal."}>{isReturn(from, t.to) ? "What still needs to be done (staff only)" : t.to === "resolved" || t.to === "referred" ? "Outcome note (visible to the complainant)" : "Reason (visible to the complainant)"}</Label>
           <Textarea value={note} onChange={(e) => setNote(e.target.value)} />
           <div className="flex gap-2">
             <Button size="sm" disabled={busy || !note.trim()} onClick={() => run(async () => { await api(`/api/complaints/${complaintId}/status`, { method: "PATCH", json: { to: t.to, note } }); setTarget(null); setNote(""); })}>Confirm</Button>

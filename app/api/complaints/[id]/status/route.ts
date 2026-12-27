@@ -5,7 +5,7 @@ import { notifyStatusBySms } from "@/lib/sms/notify";
 import { messageComplainant, type Delivery } from "@/lib/notify/outbound";
 import { z } from "zod";
 import { ApiError, handleError, parseBody, requireApiRole, writeAudit } from "@/lib/api";
-import { COMPLAINT_STATUSES, findTransition } from "@/lib/workflow/status";
+import { COMPLAINT_STATUSES, NOT_TAKEN, NOT_YOURS, canWorkCase, findTransition, isReturn } from "@/lib/workflow/status";
 
 const Body = z.object({
   to: z.enum(COMPLAINT_STATUSES),
@@ -24,6 +24,11 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const t = findTransition(c.status, body.to, profile.role);
     if (!t) throw new ApiError(400, `Moving from ${c.status} to ${body.to} is not allowed for your role.`);
     if (t.requiresNote && !body.note) throw new ApiError(400, "Please add a note explaining this step.");
+    // Only the assigned officer or a supervisor works a case. Starting a review on an unassigned
+    // complaint takes it, below.
+    const taking = c.status === "submitted" && body.to === "under_review" && !c.assigned_officer_id;
+    if (!taking && !canWorkCase({ id: user.id, role: profile.role }, c)) throw new ApiError(403, c.assigned_officer_id ? NOT_YOURS : NOT_TAKEN);
+    const returned = isReturn(c.status, body.to);
 
     const patch: Record<string, unknown> = { status: body.to };
     // Taking a submitted complaint into review assigns it to the officer if unassigned.
@@ -33,8 +38,11 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     if (error) throw error;
 
     const events = [
-      { complaint_id: c.id, actor_id: user.id, event_type: "status_change", payload_json: { from: c.status, to: body.to, note: body.note ?? null } },
+      { complaint_id: c.id, actor_id: user.id, event_type: "status_change", payload_json: { from: c.status, to: body.to, note: returned ? null : (body.note ?? null), ...(returned ? { returned: true } : {}) } },
     ];
+    // Why a supervisor sent it back is between ACC staff, so it is a private note: the complainant
+    // sees only that their complaint is under review again.
+    if (returned) events.push({ complaint_id: c.id, actor_id: user.id, event_type: "note", payload_json: { text: `Sent back for more work: ${body.note}` } as never });
     if (body.to === "info_requested") {
       events.push({ complaint_id: c.id, actor_id: user.id, event_type: "info_request", payload_json: { from: c.status, to: body.to, note: body.note ?? null } });
     }

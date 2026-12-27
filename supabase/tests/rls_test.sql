@@ -528,3 +528,74 @@ begin
   raise notice 'PASS 33e: complaints filed before receipts existed get one when backfilled';
 end $$;
 reset role;
+
+-- 34. Deleting an account works, the person's id is cleared, and every chain still verifies (0014)
+do $$
+declare v_ok boolean; v_events boolean;
+begin
+  insert into auth.users (id, email, raw_user_meta_data) values ('dddddddd-0000-0000-0000-000000000034','gone@test','{"full_name":"Leaving officer"}');
+  update profiles set role = 'officer' where id = 'dddddddd-0000-0000-0000-000000000034';
+  -- its own complaint: earlier tests tamper with the others on purpose
+  insert into complaints (id, intake_channel, intake_by, received_at, structured_json, status) values ('34343434-0000-0000-0000-000000000034','email','cccccccc-0000-0000-0000-000000000003', now(), '{"issues_raised":["x"]}', 'under_review');
+  insert into audit_log (actor_id, action, object_type) values ('dddddddd-0000-0000-0000-000000000034', 'viewed', 'complaint');
+  insert into complaint_events (complaint_id, actor_id, event_type, payload_json) values ('34343434-0000-0000-0000-000000000034','dddddddd-0000-0000-0000-000000000034','note','{"text":"before leaving"}');
+  delete from auth.users where id = 'dddddddd-0000-0000-0000-000000000034';
+  if exists (select 1 from complaint_events where actor_id = 'dddddddd-0000-0000-0000-000000000034') then raise exception 'FAIL 34: id not cleared'; end if;
+  select ok into v_events from verify_complaint_chain_internal('34343434-0000-0000-0000-000000000034');
+  if not v_events then raise exception 'FAIL 34: event chain broken by account deletion'; end if;
+  raise notice 'PASS 34a: an account can be deleted and the event chain still verifies';
+end $$;
+do $$ begin
+  begin
+    update complaint_events set payload_json = '{"text":"edited"}', actor_id = null where complaint_id = '34343434-0000-0000-0000-000000000034';
+    raise exception 'FAIL 34b: event changed while clearing the actor';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+    raise notice 'PASS 34b: clearing the actor cannot be used to change an event';
+  end;
+end $$;
+
+-- 35. Who may work a case
+insert into auth.users (id, email, raw_user_meta_data) values
+ ('eeeeeeee-0000-0000-0000-000000000035','o2@test','{"full_name":"Second officer"}'),
+ ('eeeeeeee-0000-0000-0000-000000000036','s2@test','{"full_name":"Second supervisor"}');
+update profiles set role='officer' where id='eeeeeeee-0000-0000-0000-000000000035';
+update profiles set role='supervisor' where id='eeeeeeee-0000-0000-0000-000000000036';
+insert into complaints (id, intake_channel, intake_by, received_at, structured_json, status, assigned_officer_id)
+values ('35353535-0000-0000-0000-000000000035','email','cccccccc-0000-0000-0000-000000000003', now(), '{"issues_raised":["x"]}', 'under_review', 'cccccccc-0000-0000-0000-000000000003');
+set role authenticated;
+set request.jwt.claim.sub = 'eeeeeeee-0000-0000-0000-000000000035';
+do $$ begin
+  begin
+    update complaints set status = 'resolved' where id = '35353535-0000-0000-0000-000000000035';
+    raise exception 'FAIL 35a: an officer moved a colleague''s case';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+    raise notice 'PASS 35a: an officer cannot move a case assigned to a colleague';
+  end;
+  begin
+    insert into complaint_events (complaint_id, actor_id, event_type, payload_json) values ('35353535-0000-0000-0000-000000000035', auth.uid(), 'status_change', '{"to":"resolved"}');
+    raise exception 'FAIL 35b: status event on a colleague''s case';
+  exception when insufficient_privilege then raise notice 'PASS 35b: nor record a status event on it';
+  end;
+  insert into complaint_events (complaint_id, actor_id, event_type, payload_json) values ('35353535-0000-0000-0000-000000000035', auth.uid(), 'note', '{"text":"a colleague''s note"}');
+  raise notice 'PASS 35c: but can add a note';
+end $$;
+set request.jwt.claim.sub = 'cccccccc-0000-0000-0000-000000000003';
+update complaints set status = 'resolved' where id = '35353535-0000-0000-0000-000000000035';
+do $$ begin
+  begin
+    update complaints set status = 'under_review' where id = '35353535-0000-0000-0000-000000000035';
+    raise exception 'FAIL 35d: an officer reopened a resolved case';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+    raise notice 'PASS 35d: an officer cannot reopen a resolved case';
+  end;
+end $$;
+set request.jwt.claim.sub = 'eeeeeeee-0000-0000-0000-000000000036';
+update complaints set status = 'under_review' where id = '35353535-0000-0000-0000-000000000035';
+do $$ begin
+  if (select status from complaints where id = '35353535-0000-0000-0000-000000000035') <> 'under_review' then raise exception 'FAIL 35e: supervisor could not send it back'; end if;
+  raise notice 'PASS 35e: a supervisor can send a resolved case back to review';
+end $$;
+reset role;

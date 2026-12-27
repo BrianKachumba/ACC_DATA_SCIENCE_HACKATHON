@@ -2,6 +2,7 @@
 // ai_override event and sets triage_results.officer_overrode = true (Spec 11.3).
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { NOT_TAKEN, NOT_YOURS, canWorkCase } from "@/lib/workflow/status";
 import { ApiError, handleError, parseBody, requireApiRole, writeAudit } from "@/lib/api";
 import { COMPLAINT_CATEGORIES } from "@/lib/config/acc";
 
@@ -19,8 +20,12 @@ const Body = z.discriminatedUnion("action", [
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const { supabase, user } = await requireApiRole(["officer", "supervisor"]);
+    const { supabase, user, profile } = await requireApiRole(["officer", "supervisor"]);
     const body = await parseBody(req, Body);
+
+    const { data: c } = await supabase.from("complaints").select("id, assigned_officer_id").eq("id", id).single();
+    if (!c) throw new ApiError(404, "Complaint not found.");
+    if (!canWorkCase({ id: user.id, role: profile.role }, c)) throw new ApiError(403, c.assigned_officer_id ? NOT_YOURS : NOT_TAKEN);
 
     const { data: t } = await supabase.from("triage_results").select("*").eq("id", body.triage_id).single();
     if (!t || t.complaint_id !== id) throw new ApiError(404, "Triage result not found.");

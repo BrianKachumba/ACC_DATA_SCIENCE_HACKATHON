@@ -17,6 +17,8 @@ describe("workflow table, pinned", () => {
       "under_review>referred:officer+supervisor:note",
       "resolved>closed:supervisor:note",
       "referred>closed:supervisor:note",
+      "resolved>under_review:supervisor:note",
+      "referred>under_review:supervisor:note",
     ]);
   });
   it("lists the next steps for each person", () => {

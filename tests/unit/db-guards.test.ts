@@ -12,7 +12,9 @@ function sqlPairs(block: string): string[] {
 }
 
 describe("database status workflow matches lib/workflow/status.ts", () => {
-  const fn = sql.slice(sql.indexOf("function public.complaint_transition_allowed"), sql.indexOf("-- ---------- One guard"));
+  // The newest definition: migration 0014 added "send back".
+  const m14 = readFileSync("supabase/migrations/0014_case_ownership.sql", "utf8");
+  const fn = m14.slice(m14.indexOf("function public.complaint_transition_allowed"), m14.indexOf("-- ---------- 3."));
   const [staffBlock, supervisorBlock] = fn.split(") and p_role in ('officer', 'supervisor')");
 
   it("officer and supervisor moves are the same in both places", () => {

@@ -62,6 +62,7 @@ function SmsMeter({ text }: { text: string }) {
 
 export default function MessagesPanel(props: {
   complaintId: string;
+  canSend: boolean;
   canRequest: boolean;
   canLink: boolean;
   hasAccount: boolean;
@@ -132,7 +133,8 @@ export default function MessagesPanel(props: {
 
   return (
     <div className="space-y-4">
-      <Card className="space-y-4">
+      {!props.canSend && <p className="rounded-lg bg-paper px-4 py-3 text-sm ring-1 ring-line">Only the assigned officer or a supervisor can send messages on this complaint.</p>}
+      <Card className={clsx("space-y-4", !props.canSend && "hidden")}>
         <div role="tablist" className="flex gap-6 border-b border-line">
           {tab("complainant", "To the complainant")}
           {tab("advocate", "To the advocate")}

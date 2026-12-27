@@ -6,6 +6,7 @@ import { ApiError, handleError, parseBody, requireApiRole, writeAudit } from "@/
 import { createAdminClient } from "@/lib/db/admin";
 import { hashReplyToken, newReplyToken, replyDates } from "@/lib/reply/token";
 import { publicBaseUrl } from "@/lib/site-url";
+import { NOT_TAKEN, NOT_YOURS, canWorkCase } from "@/lib/workflow/status";
 import type { ComplaintPack } from "@/lib/ai/schemas";
 
 const OPEN = new Set(["submitted", "under_review", "info_requested"]);
@@ -13,10 +14,11 @@ const OPEN = new Set(["submitted", "under_review", "info_requested"]);
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const { supabase, user } = await requireApiRole(["officer", "supervisor"]);
+    const { supabase, user, profile } = await requireApiRole(["officer", "supervisor"]);
     // Read with the staff member's own rights first, so RLS decides whether they may see it.
-    const { data: c } = await supabase.from("complaints").select("id, status, structured_json").eq("id", id).single();
+    const { data: c } = await supabase.from("complaints").select("id, status, structured_json, assigned_officer_id").eq("id", id).single();
     if (!c) throw new ApiError(404, "Complaint not found.");
+    if (!canWorkCase({ id: user.id, role: profile.role }, c)) throw new ApiError(403, c.assigned_officer_id ? NOT_YOURS : NOT_TAKEN);
     if (!OPEN.has(c.status)) throw new ApiError(409, "A reply link can only be made for an open complaint.");
     const pack = c.structured_json as ComplaintPack;
 
@@ -51,10 +53,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const { supabase, user } = await requireApiRole(["officer", "supervisor"]);
+    const { supabase, user, profile } = await requireApiRole(["officer", "supervisor"]);
     const { linkId } = await parseBody(req, z.object({ linkId: z.string().uuid() }));
-    const { data: c } = await supabase.from("complaints").select("id").eq("id", id).single();
+    const { data: c } = await supabase.from("complaints").select("id, assigned_officer_id").eq("id", id).single();
     if (!c) throw new ApiError(404, "Complaint not found.");
+    if (!canWorkCase({ id: user.id, role: profile.role }, c)) throw new ApiError(403, c.assigned_officer_id ? NOT_YOURS : NOT_TAKEN);
     const { error } = await createAdminClient()
       .from("advocate_reply_links")
       .update({ revoked_at: new Date().toISOString() } as never)
