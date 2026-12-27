@@ -70,6 +70,15 @@ describe("letter checker", () => {
   });
 });
 
+describe("promises in a letter", () => {
+  it.each(["We promise you will get your money back.", "The Commission guarantees a refund.", "The complainant will soon get her money.", "We will make sure she is compensated.", "The complaint will definitely succeed.", "Tunakuhakikishia utapata haki."])("%s is stopped", (t) => {
+    expect(check(t).findings.filter((f) => f.rule === "promise").map((f) => f.level)).toEqual(["block"]);
+  });
+  it.each(["We cannot promise any outcome.", "The complainant states that you said she will get her money after the sale.", "You will receive a copy of our decision.", "We will write to you when the review ends."])("%s is fine", (t) => {
+    expect(check(t).findings.filter((f) => f.rule === "promise")).toEqual([]);
+  });
+});
+
 describe("case brief", () => {
   const f = file({ replies: [{ responder_name: "John Kilonzo", response_text: "I confirm that I received 80,000 shillings. I issued a receipt.", submitted_at: "2026-12-10T00:00:00Z" }] });
   const led = buildLedger(f);

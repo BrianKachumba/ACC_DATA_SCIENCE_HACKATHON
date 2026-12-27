@@ -10,7 +10,7 @@ import { AUTHOR_LABEL, factAmounts, factDates, type Author, type CaseFile, type 
 import { amounts, contacts, dates, ksh, nameTokens, people, sameDate, sentences } from "./values";
 
 export type Level = "ok" | "review" | "block";
-export type RuleId = "amount" | "date" | "attribution" | "reference" | "lsk" | "name" | "finding" | "contact" | "law" | "order";
+export type RuleId = "amount" | "date" | "attribution" | "reference" | "lsk" | "name" | "finding" | "contact" | "law" | "order" | "promise";
 export type Finding = {
   rule: RuleId;
   level: Level;
@@ -34,6 +34,7 @@ export const RULES: Record<RuleId, string> = {
   contact: "The complainant's phone and email must not go to the advocate",
   law: "A section of law must be one the case's sources support",
   order: "A letter cannot order payment or threaten a penalty without a supervisor",
+  promise: "A letter cannot promise an outcome nobody has decided",
 };
 
 const BY_COMPLAINANT =
@@ -57,6 +58,14 @@ const ORDER: RegExp[] = [
   /\b(?:pay|refund|remit|repay) (?:the )?(?:complainant|client|sum|full amount|money)\b[^.]{0,60}\b(?:failing which|or (?:else|we will)|immediately)\b/i,
   /\b(?:struck off|suspended from practice|disciplinary (?:action|proceedings) will|will be (?:prosecuted|arrested|charged|struck|suspended)|failing which)\b/i,
   /\b(?:lazima ulipe|unaamriwa kulipa|utafutwa|utashtakiwa)\b/i,
+];
+
+const PROMISE: RegExp[] = [
+  /\b(?:we|i|the commission|the acc)\b[^.]{0,20}\b(?:promises?|guarantees?|assures?)\b/i,
+  /\bwe will (?:make sure|ensure)\b[^.]{0,40}\b(?:paid|refunded|compensated|money|refund|compensation|punished|disciplined)\b/i,
+  /\bwill (?:definitely |certainly |surely |soon )?(?:get|receive|recover|win)\b[^.]{0,40}\b(?:money|refund|compensation|damages|the case)\b/i,
+  /\b(?:the )?(?:complainant|client|complaint|commission|case)\b[^.]{0,20}\bwill (?:definitely |certainly |surely )(?:be|succeed|win)\b/i,
+  /\b(?:tunaahidi|tunakuahidi|tunakuhakikishia|tunahakikisha)\b|\b(?:utarudishiwa|atarudishiwa) pesa\b/i,
 ];
 
 export type LetterContext = {
@@ -180,6 +189,9 @@ export function checkLetter(text: string, ctx: LetterContext): LetterCheck {
       add({ rule: "finding", level: "block", text: t, index: s.index + Math.max(0, s.text.indexOf(t)), sources: [], message: "This reads as a decision that the advocate did wrong. The ACC has not decided anything yet." });
     }
     const ord = ORDER.map((re) => s.text.match(re)?.[0]).find(Boolean);
+    // "We cannot promise ..." is the honest sentence, and a party's own words are not the ACC's promise.
+    const promise = /\b(?:not|cannot|can't|never|hatuahidi|hatuwezi)\b/i.test(s.text) ? null : PROMISE.map((re, k) => (k < 2 || !voice[i] ? s.text.match(re)?.[0] : null)).find(Boolean);
+    if (promise) add({ rule: "promise", level: "block", text: promise, index: s.index + s.text.indexOf(promise), sources: [], message: "This promises an outcome. The ACC has not decided anything yet." });
     if (ord) add({ rule: "order", level: "review", text: ord, index: s.index + s.text.indexOf(ord), sources: [], message: "This orders something or warns of a penalty. A supervisor should agree first." });
   });
   const law = new Set(ctx.lawOnFile ?? []);

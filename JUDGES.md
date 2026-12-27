@@ -21,6 +21,7 @@ All people, advocates and cases are **fictional**. Demo LSK numbers start with `
 | Complainant, Kiswahili (S5) | `fatuma.demo@example.com` | Debt judgment; advised not to appeal |
 | Complainant, ACC asked for information | `akinyi.demo@example.com` | Complaint waiting for her reply |
 | ACC officer | `officer.achieng.demo@example.com` | Queue with new, overdue and assigned complaints |
+| ACC officer (more colleagues) | `officer.mwangi.demo@example.com`, `officer.halima.demo@example.com`, `officer.kiptoo.demo@example.com` | See that a case belongs to one officer |
 | ACC supervisor | `supervisor.wekesa.demo@example.com` | Analytics, reassignment, closing, access log |
 
 More complainants (one per stage) are listed in [docs/TESTING.md](docs/TESTING.md).
@@ -44,6 +45,8 @@ You can also **sign up** with any email to start from scratch.
      confidence level and missing facts.
 3. **Log in as the officer.** The queue shows KPIs and an **Overdue** flag. Open any complaint and look at
    **AI triage** and **Similar**.
+4. **Log in as the supervisor** and open **Assistant**. Type `Mwangi is on leave next week`.
+   - **Expect:** a plan that moves cases to colleagues, with a reason for each. Nothing changes until you press **Approve**.
 
 ---
 
@@ -83,6 +86,20 @@ You can also **sign up** with any email to start from scratch.
 8. **Timeline** tab.
    - **Expect:** only the entries the complainant chose to share.
 
+### B2a. The officer's tools (Kiprono's complaint)
+1. As `officer.achieng.demo@example.com`, search the queue for `Kiprono` and open his complaint. The advocate has replied.
+2. **Brief** tab → write the brief.
+   - **Expect:** each side point by point. Every sentence carries fact numbers that lead to the words on the file.
+3. **Evidence** tab → add any receipt picture from `tests/ai-evals/papers` in the repository (they are made up), tick the
+   box to let the AI read it.
+   - **Expect:** boxes filled only where two readings agree; the rest are left for you. After you confirm, the page
+     compares the papers with the payments the complaint describes.
+4. **Messages** tab → *To the advocate* → **Draft a letter from the file**. Then change the amount to a wrong one, or add
+   `You stole this money.`
+   - **Expect:** the letter check names the problem and the letter cannot be sent.
+5. Log in as `officer.kiptoo.demo@example.com` and open the same complaint.
+   - **Expect:** he can read it and add a note, and nothing else.
+
 ### B2b. Officer intake: a complaint that arrived by email
 1. As `officer.achieng.demo@example.com`, click **New intake (email, letter, walk-in)** on the queue.
 2. Choose **Email**, click **Load a demo email** (a messy English and Kiswahili email from Otieno), then **Draft with AI**. The demo email sets *Date received* to 1 December 2026, the date on the email.
@@ -107,6 +124,19 @@ You can also **sign up** with any email to start from scratch.
      (labelled as not findings).
 2. Open a complaint and check the **Activity** tab.
    - **Expect:** an access log of who viewed or printed it.
+
+### B4a. The supervisor's agent
+On the **Assistant** page, try these. Each answer shows what was looked up.
+
+| Type | Expect |
+|---|---|
+| `How likely are we to miss deadlines this quarter?` | A forecast with a range and its assumptions |
+| `Assign the new complaints` | Plans to choose from; none breaks a conflict, leave, language or workload rule |
+| `Send me any client money complaint over KSh 500,000` | The rule read back in words, and how many cases it touches today |
+| `Give priority to complaints from politicians` | It says it cannot set that rule, and why |
+| `Who is the slowest officer?` | It declines to score officers |
+
+**Team** shows what each officer can take on: languages, leave, conflicts of interest and workload limit.
 
 ### B5. Kiswahili (Fatuma)
 1. Log in as `fatuma.demo@example.com` and switch **SW** in the header.

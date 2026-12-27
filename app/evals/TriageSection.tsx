@@ -96,6 +96,7 @@ function Calibration({ rows, votes }: { rows: TriageRow[]; votes: ReportV2["tria
   }
   return (
     <>
+      <div className="overflow-x-auto">
       <table className="mt-1 w-full text-sm">
         <thead className="text-left text-xs text-muted">
           <tr>
@@ -118,6 +119,7 @@ function Calibration({ rows, votes }: { rows: TriageRow[]; votes: ReportV2["tria
           ))}
         </tbody>
       </table>
+      </div>
       <p className="mt-2 text-sm">
         {cal.ordered === null
           ? "Every complaint landed on the same level, so this run cannot show whether the levels separate right from wrong answers."
@@ -191,6 +193,7 @@ export default function TriageSection({
             <h3 className="text-sm font-semibold">
               {g.title} <span className="font-normal text-muted">({g.rows.length} complaints)</span>
             </h3>
+            <div className="overflow-x-auto">
             <table className="mt-1 w-full text-sm">
               <thead className="text-left text-xs text-muted">
                 <tr>
@@ -211,6 +214,7 @@ export default function TriageSection({
                 <MethodRow name="Always the most common" m={m("majority", g.rows)} />
               </tbody>
             </table>
+            </div>
           </div>
         ))}
 

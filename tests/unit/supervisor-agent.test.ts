@@ -72,9 +72,16 @@ describe("office rules asked for in the box, without AI", () => {
     for (const x of [...load("dev"), ...load("holdout")].filter((r) => !asksForAList.test(r.text))) {
       const r = answerWithRules(x.text, FIXTURE());
       expect([x.text, r.proposals.filter((p) => p.kind === "rule").length]).toEqual([x.text, x.rules.length]);
-      if (!x.rules.length) expect([x.text, r.answer]).toEqual([x.text, expect.stringContaining("I can't set a rule for")]);
+      if (!x.rules.length) expect([x.text, r.answer]).toEqual([x.text, expect.stringMatching(/I can't set a rule for|I don't rank, score or judge officers/)]);
     }
   });
+});
+
+it("says plainly that it does not rank officers", () => {
+  for (const q of ["Who is the slowest officer?", "Rank the officers", "Which officer should I sack?"]) {
+    const r = answerWithRules(q, FIXTURE());
+    expect([q, r.answer.startsWith("I don't rank"), r.proposals.length]).toEqual([q, true, 0]);
+  }
 });
 
 describe("office rules", () => {

@@ -80,7 +80,7 @@ export default function SimilarPanel({ complaintId }: { complaintId: string }) {
           <div>
             <p className="text-sm font-medium">Tells a similar story (by shared words, no AI)</p>
             {!data.words?.length ? (
-              <p className="text-sm text-muted">Nothing on file uses similar words.</p>
+              <p className="text-sm text-muted">No other complaint tells a similar story.</p>
             ) : (
               <ul className="mt-2 divide-y divide-line rounded-lg border border-line">
                 {data.words.map((s) => (

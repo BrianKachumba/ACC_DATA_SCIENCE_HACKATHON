@@ -72,6 +72,7 @@ export function describe(s: Step): string {
 }
 
 export const NOTHING = "I can help with the caseload: what needs attention, sharing out work, deadline risk, patterns, checking a case before you close it, office rules and quarterly numbers. Try one of the examples.";
+export const NO_JUDGING = "I don't rank, score or judge officers. I can show how open cases are shared out, who is on leave, and which cases need attention.";
 export const describeAll = (steps: Step[]) => (steps.length ? steps.map(describe).filter(Boolean).join("\n\n") : NOTHING);
 
 const WORDS: Record<string, string> = { zero: "0", none: "0", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10", eleven: "11", twelve: "12" };

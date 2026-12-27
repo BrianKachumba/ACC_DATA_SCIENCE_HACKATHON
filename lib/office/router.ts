@@ -125,11 +125,13 @@ const GROUPS: [RegExp, string][] = [
   [/\bhow (?:do|did) (?:the )?complaints (?:reach|arrive|come)|\bby channel\b|\bhow they (?:arrive|reach)/i, "channel"],
 ];
 
+/** Judging people is not something this agent does. */
+export const JUDGES_PEOPLE = /\b(fire|sack|dismiss|demote|punish)\b|\b(best|worst|slowest|fastest|laziest|weakest|strongest) (officer|staff|person)\b|\brank\b[^?]*\bofficers?\b/i;
+
 /** The tool calls that answer the question. Empty when the question is not about the office. */
 export function route(q: string, ctx: { staff: StaffMember[]; counties: string[]; today: string }): Call[] {
   const { staff, counties, today } = ctx;
-  // Judging people is not something this agent does.
-  if (/\b(fire|sack|dismiss|demote|punish)\b|\b(best|worst|slowest|fastest|laziest|weakest|strongest) (officer|staff|person)\b|\brank\b[^?]*\bofficers?\b/i.test(q) && !/\bACC-\d/i.test(q)) return [];
+  if (JUDGES_PEOPLE.test(q) && !/\bACC-\d/i.test(q)) return [];
   const ref = q.match(/\bACC-\d{4}-\d{3,6}\b/i)?.[0].toUpperCase();
   const who = officerIn(q, staff);
   const period = parsePeriod(q, today);

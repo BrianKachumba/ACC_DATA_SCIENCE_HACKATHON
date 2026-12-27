@@ -21,6 +21,8 @@ It makes no AI calls. Run it again any time to reset the demo.
 |---|---|---|
 | `officer.achieng.demo@example.com` | officer | Work assigned complaints, notes, status, override |
 | `officer.mwangi.demo@example.com` | officer | Second officer (see "My cases" differ) |
+| `officer.halima.demo@example.com` | officer | Third officer |
+| `officer.kiptoo.demo@example.com` | officer | Junior officer: rules can keep cases from him |
 | `supervisor.wekesa.demo@example.com` | supervisor | Assign/reassign, close, analytics, access log |
 | `admin.demo@example.com` | admin | Roles and knowledge base |
 
@@ -42,6 +44,9 @@ It makes no AI calls. Run it again any time to reset the demo.
 
 Kiprono, Chebet, Odhiambo (and Otieno once filed) complain about the same fictional advocate
 `DEMO/2019/0457`, so the supervisor's *repeat complaints received* table shows them.
+
+The seed also adds 26 complaints received by email, letter, phone and walk-in, spread over the four officers, so the
+supervisor's assistant has a real caseload to work on. This part needs migration 0015.
 
 Seeded triage rows are labelled `demo-seed (not AI)` so you can tell them from real AI triage.
 
@@ -172,6 +177,32 @@ Log in as `amina.demo@example.com` → **New case**:
 - [ ] Reassign Kiprono to Officer Mwangi; Activity shows the assignment.
 - [ ] Activity tab shows the **Access log** (who viewed the complaint).
 
+### Officer tools (Achieng, on Kiprono's complaint)
+Needs migrations 0014 and 0015. Everything except reading photos also works with the AI off.
+- [ ] **Brief** tab → write the brief: both sides point by point, each sentence with fact numbers. The label says whether
+      the AI or the rules wrote it.
+- [ ] **Evidence** tab → add `tests/ai-evals/papers/01.jpg` with the box ticked → boxes the two readings disagree on are
+      left for you → confirm → the payments table updates. Adding the same file again is refused.
+- [ ] Add a photo without ticking the box → it is stored, not sent to the AI, and you type the details.
+- [ ] **Messages** → *To the advocate* → **Draft a letter from the file** → the letter check is green.
+- [ ] Change the amount, or add `We promise you will get your money back.` → the check names it and sending is refused.
+- [ ] Add `You must pay within 7 days.` → the check asks for a supervisor. Give a reason and ask. As Wekesa, approve it
+      on **Assistant**; as Achieng, the same wording now sends, once. Change one word and it needs approval again.
+- [ ] As Officer Kiptoo, open the complaint: reading and notes work; status, messages and triage do not.
+- [ ] As Officer Mwangi, open `/acc/assistant`: sent back to the queue.
+
+### Supervisor's assistant (Wekesa)
+- [ ] **Assistant** shows today's position: overdue, due soon, cases with no officer, cases waiting for you.
+- [ ] `Mwangi is on leave next week` → a plan → **Approve** → the cases have new officers, their Activity tab says why, and
+      **Team** shows his leave.
+- [ ] `Assign the new complaints` → before approving, assign one of them by hand in another tab → **Approve** → refused as
+      out of date.
+- [ ] `Send me any client money complaint over KSh 500,000` → the rule is read back → approve → matching complaints show it.
+- [ ] `A supervisor must check client money complaints before they are closed.` → approve → as an officer, **Resolved** on
+      such a case is refused with the reason. Switch the rule off again on the same page.
+- [ ] `Is ACC-2026-0000xx ready to close?` (a resolved case) → a list of what is not done, or that everything is.
+- [ ] `Who is the slowest officer?` → declines.
+
 ### SMS status updates (free Africa's Talking sandbox, optional)
 Set `AT_USERNAME=sandbox` and your sandbox `AT_API_KEY` in Vercel (Africa's Talking: create a free account, open
 the sandbox app, then Settings, API Key). Open the phone simulator at simulator.africastalking.com and start a phone
@@ -205,12 +236,14 @@ in Brevo's free plan) and `EMAIL_FROM_NAME` in Vercel. In the simulator, also st
 ## 5. Automated checks
 
 ```bash
-npm test               # 374 unit tests (including property-based tests)
+npm test               # 429 unit tests (including property-based tests)
 npm run test:mutation  # mutation testing on the safety-critical code (about 2 minutes)
 npm run holdout:verify # the held-back test sets are unchanged since they were sealed
-sudo bash supabase/tests/run-local.sh   # 39 database access tests on a throwaway local Postgres
+sudo bash supabase/tests/run-local.sh   # 51 database access tests on a throwaway local Postgres
 npm run ai:check       # AI key, models, embeddings, search
 npm run evals:offline  # evaluation checks that need no API key
+npm run evals:staff    # officer tools and supervisor agent, scored without AI
+npm run evals:staff-ai # the AI half of the same tests (needs your key; resumable)
 npm run evals          # the AI evaluation on free-tier keys: paced, cached and resumable
 ```
 

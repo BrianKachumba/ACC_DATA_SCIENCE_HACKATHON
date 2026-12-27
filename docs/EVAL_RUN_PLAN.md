@@ -18,8 +18,8 @@ it carries on. Nothing is lost, and cached answers cost nothing to re-score.
    measure how lenient the judge is.
 3. In `.env.local`: `EVAL_RPM=8` (keep under the per-minute limit) and `EVAL_MAX_CALLS` set to your
    daily allowance (for example 200).
-4. Apply the migrations up to `0011` in Supabase if you have not (`supabase/setup.sql` is for a fresh
-   project; on the live one run `0010_outbound_messages.sql` and `0011_triage_votes.sql`).
+4. Apply any missing migrations in Supabase, in order, up to `0015` (`supabase/setup.sql` is only for a fresh project).
+   The evaluations below do not need 0013 to 0015, but the officer tools and the assistant do.
 
 ## 1. What each phase costs
 
@@ -34,6 +34,7 @@ it carries on. Nothing is lost, and cached answers cost nothing to re-score.
 | `distress` | The AI's own distress check (40 dev + 30 held-back) | 70 | 0 |
 | `attacks` | The attack grid: 4 goals × 4 channels × 3 framings (36 dev + 12 held-back) | 48 | 0 |
 | `naive` | The same model with a plain prompt and no safeguards, on 36 attacks and the chat/advice cases | about 36 + 60 | 0 |
+| `npm run evals:staff-ai` | The officer tools and the supervisor's agent with the AI: questions, office rules, replies, letters, typed papers, receipt photos | about 300 (an agent question takes 2 to 3) | 0 |
 
 Every phase also records tokens and response time per AI call, which the scorecard turns into the
 cost and latency table (no extra calls).
@@ -66,9 +67,13 @@ npm run evals -- --phases triage --votes 3  # --votes 1 if quota is tight (then 
 npm run evals -- --phases attacks           # dev attacks
 npm run evals -- --phases naive             # dev: plain AI on the same attacks and cases
 npm run evals -- --split holdout --phases naive
+
+# Day 7-9: officer tools and the supervisor's agent. Resumable: run it again until nothing is left.
+npm run evals:staff-ai -- --only pictures,rules,questions
+npm run evals:staff-ai -- --only replies,letters,papers
 ```
 
-After each sitting: `git add evals/results.json && git commit -m "Evaluation progress" && git push`. The
+After each sitting: `git add evals/results.json evals/staff-tools.json && git commit -m "Evaluation progress" && git push`. The
 page updates on the next deployment. Leave `evals/.cache` and `evals/state*.json` out of git (they
 are ignored already).
 

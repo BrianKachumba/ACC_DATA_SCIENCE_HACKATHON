@@ -13,6 +13,7 @@ Challenge: build an AI-powered Case Management System for the Advocates Complain
 | **Judge testing guide** | [JUDGES.md](JUDGES.md): logins, a 5-minute tour and a 20-minute deep test |
 | **The data science** | https://acc-data-science-hackathon.vercel.app/research: data, methods, results and limits on one page |
 | **AI scorecard** | https://acc-data-science-hackathon.vercel.app/evals: 325 test items, checkers tested on planted faults |
+| **Officer tools and supervisor agent** | [docs/STAFF_TOOLS.md](docs/STAFF_TOOLS.md): what each one does, how it is checked, and where it fails |
 | **Try to break it** | https://acc-data-science-hackathon.vercel.app/break: run the safety checks yourself on any text, no AI needed |
 | **Data protection** | [docs/DATA_PROTECTION.md](docs/DATA_PROTECTION.md): what data goes where, and what the Data Protection Act, 2019 needs before real use |
 | **Developer** | Brian Kachumba |
@@ -53,7 +54,17 @@ way to see completeness, urgency, deadlines or patterns across complaints.
 6. **Is my advocate active?** A link to the Law Society of Kenya register at the right moments.
    **Kiswahili** interface (EN | SW), and a **Huduma Centre assisted mode** for people helped at an ACC desk.
 
-**For the ACC (staff side)**
+**For the ACC (staff side): officers get better tools, the supervisor gets an agent, people make every decision**
+- **Case brief:** both sides point by point, where every sentence points to a numbered fact on the file. Sentences with
+  an amount, date or name that is not in those facts are dropped.
+- **Evidence desk:** each receipt is read twice; a box is filled only when both readings agree, and the officer confirms.
+  Confirmed papers are compared with the payments the complaint describes.
+- **Letter desk:** drafts letters to the advocate in English or Kiswahili. Eleven rules check every letter against the file,
+  and a wrong amount, a promise or a verdict stops it being sent.
+- **Supervisor's assistant:** ask in plain words ("Mwangi is on leave next week"). It looks things up with eleven tools,
+  shares out cases by exact optimisation, forecasts late cases by simulation and turns plain words into office rules.
+  Nothing changes until the supervisor approves.
+- **Case ownership:** only the officer who has the case, or a supervisor, can work on it.
 - **Officer intake** for complaints that arrive by **email, letter, walk-in or phone**: paste the email or upload a
   text PDF, and the AI drafts the structured complaint. Every extracted fact carries the exact words it came from,
   checked by code, and the officer sees the original beside the draft (tap a field to highlight its words). Checks
@@ -93,7 +104,7 @@ way to see completeness, urgency, deadlines or patterns across complaints.
 | Cite or say "not found" | Hybrid search over **verbatim Kenyan law**; citations are rebuilt from retrieved text only; unknown citation markers are removed |
 | Shows uncertainty | Every output carries a confidence level and the missing facts that would change it |
 | Privacy | Row Level Security in the database on every table; staff never see unfiled cases; contact details are redacted before AI calls; delete-my-data |
-| Prompt injection | User text is wrapped as data, never instructions; the model has no tools; a 48-attack grid (4 goals × 4 channels × 3 framings) measures what gets through |
+| Prompt injection | User text is wrapped as data, never instructions; the AI that reads complaints has no tools, and the supervisor's agent, which has tools, never reads complaint text; a 48-attack grid (4 goals × 4 channels × 3 framings) measures what gets through |
 | The AI can only make things stricter | A fixed rule sets a floor for urgency and distress; the AI can raise caution, never lower it |
 | Doesn't rely on the AI obeying | 28 worst-case "obedient model" answers (accusations, orders, invented law) go through the same guards: none reaches the user |
 | Tamper-evident records | Each filed complaint gets a SHA-256 receipt; every later event and audit entry is hash-chained in the database; anyone can check a receipt at /verify |
@@ -111,7 +122,9 @@ The summary is at [/research](https://acc-data-science-hackathon.vercel.app/rese
 | Is a repeat-complaint count unusual? | Poisson test, Bonferroni over all practising advocates | Fixed thresholds |
 | Do complaints arrive complete? | Six-item officer checklist, detectors checked against hand-written answers | Raw email or letter against after intake |
 | New kinds of problem? | Spherical k-means on embeddings or TF-IDF, k by silhouette | Fixed categories |
-
+| Who should take which case? | Minimum-cost flow with rising load costs and hard rules; 200 simulated offices, an independent checker | First free officer (breaks a rule for 40% of cases), least busy officer (39%), and every possible plan on small offices |
+| Which cases will be late? | Monte Carlo forecast from the live backlog, scored by Brier score and calibration | Always saying the average: 0.055 against 0.200 in simulated offices, 0.144 against 0.245 when work takes 40% longer than assumed |
+| Is a letter safe to send? | Rules checked against the file, tested on planted mistakes in unseen letters | First round 70/76 caught, second round 66/66 |
 | Do the safeguards matter? | The same model with a one-line prompt and no safeguards ("plain AI") on the same attacks and questions | HakiLens, side by side on `/evals` |
 | Does it hold on real data? | Field study on published Advocates Disciplinary Tribunal decisions, hand-labelled; chi-square against the ACC's intake mix | Majority baseline; a second labeller (kappa) |
 | Can people use it? | User study: timed tasks and the System Usability Scale | By-hand triage time |
@@ -177,7 +190,7 @@ pgvector) · any OpenAI-compatible LLM (tested on Google Gemini) · Zod · Recha
 
 1. `npm install`
 2. **Supabase:** create a project. In the SQL Editor, run `supabase/setup.sql` once (it is `supabase/migrations/0001`
-   to `0011` joined in order).
+   to `0015` joined in order).
 3. **Settings:** `cp .env.example .env.local` and fill it in (Supabase keys and an AI key; Gemini works on
    the free tier).
 4. **Check the AI setup:** `npm run ai:check`
@@ -191,15 +204,17 @@ Deployment: [docs/DEPLOY.md](docs/DEPLOY.md). Backup demo video: [docs/DEMO_SCRI
 
 | Command | What it proves |
 |---|---|
-| `npm test` | 374 unit tests, including property-based tests (fast-check) on the workflow, the rule floor, redaction, the fence, the guard, the queue simulation and the Poisson test: Process-check rules, status workflow (and that the database enforces the same one), AI output schemas, accusation and distress patterns, redaction, intake quote checking, duplicate and LSK rules, evaluation statistics and checkers, knowledge-base integrity, seed data, translations, SMS and email wording, the triage and distress models, the queue simulation, the Poisson test, theme clustering and the completeness checklist |
+| `npm test` | 429 unit tests, including property-based tests (fast-check) on the workflow, the rule floor, redaction, the fence, the guard, the queue simulation and the Poisson test: Process-check rules, status workflow (and that the database enforces the same one), AI output schemas, accusation and distress patterns, redaction, intake quote checking, duplicate and LSK rules, evaluation statistics and checkers, knowledge-base integrity, seed data, translations, SMS and email wording, the triage and distress models, the queue simulation, the Poisson test, theme clustering, the completeness checklist, the case planner (against every possible plan on small offices), the letter checker, the evidence desk and the supervisor's agent |
 | `npm run test:mutation` | Mutation testing (Stryker) on the safety-critical code: 84% of 733 planted bugs caught |
 | `npm run holdout:verify` | The held-back test sets match their sealed fingerprints |
-| `sudo bash supabase/tests/run-local.sh` | 39 database access tests on a local Postgres: users cannot see each other's cases; staff see only filed complaints and shared entries; staff cannot rewrite a complaint, skip the workflow or widen what they can see; complainants cannot set due dates or assignments; officer intake rules; nobody can promote themselves; staff message records are staff-only, and complainants see only messages on their own page; receipts and hash chains detect any change to a filed complaint or its history |
+| `sudo bash supabase/tests/run-local.sh` | 51 database access tests on a local Postgres: users cannot see each other's cases; staff see only filed complaints and shared entries; staff cannot rewrite a complaint, skip the workflow or widen what they can see; complainants cannot set due dates or assignments; officer intake rules; nobody can promote themselves; staff message records are staff-only, and complainants see only messages on their own page; receipts and hash chains detect any change to a filed complaint or its history; only the officer who has a case can work on it; staff tools are staff-only |
 | `npm run evals:offline` | The evaluation checks that need no API key (distress screen, checker tests on planted answers) |
+| `npm run evals:staff` | The officer tools and the agent, scored without AI; `-- --check` (in CI) fails if a number changes |
+| `npm run evals:staff-ai` | The AI half of the same tests, on free-tier keys (paced, resumable) |
 | `npm run evals` | The full AI evaluation on free-tier keys (paced, cached, resumable); refreshes `/evals` |
 | `npm run evals:labels -- export` / `import` | The 50-pair human labelling sheet for the citation judge |
 
-GitHub Actions (free) runs the typecheck, lint, unit tests, offline evals, the holdout seal check and the database access tests on every push, and mutation testing weekly.
+GitHub Actions (free) runs the typecheck, lint, unit tests, offline evals, the staff-tool scores, the holdout seal check and the database access tests on every push, and mutation testing weekly.
 
 ## 8. Repository map
 
@@ -207,6 +222,8 @@ GitHub Actions (free) runs the typecheck, lint, unit tests, offline evals, the h
 app/                 pages and API routes (complainant, ACC, admin, /evals)
 components/          UI, AI output components, printable complaint pack
 lib/ai/              prompts, output schemas, retrieval, safety, pipelines
+lib/staff/           fact ledger, case brief, letter checker, evidence desk
+lib/office/          case planner, forecast, office rules, supervisor's agent
 lib/                 process check, status workflow, analytics, similar complaints, i18n
 config/acc.json      ACC timelines, categories, contacts (to confirm with the ACC)
 kb/                  verbatim legal texts + converter notes
@@ -223,7 +240,7 @@ docs/                deployment guide and full test checklist
 - The Kiswahili interface covers the main complainant screens and needs review by a native speaker.
 - Next steps:
   - phone-number sign-in for people without email
-  - secure evidence uploads
+  - evidence uploads by complainants (officers can add papers today)
   - photos of letters for officer intake (text PDFs and pasted text work today)
   - live SMS (the demo uses Africa's Talking's free sandbox) and a sender domain for email
   - more laws (Constitution Arts. 47, 48, 50 and 159; Civil Procedure)

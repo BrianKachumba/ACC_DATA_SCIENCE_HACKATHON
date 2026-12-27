@@ -6,7 +6,7 @@ import { fitTfidf, tfidfVector } from "@/lib/evals/triage";
 export type LinkInput = { id: string; text: string; lsk: string | null };
 export type Link = { a: string; b: string; similarity: number; percentile: number; sameAdvocate: boolean; shared: string[] };
 
-const GENERIC = new Set("complainant advocate client states stated paid shillings money lawyer case matter issues category happened outcome sought asked told name email phone".split(" "));
+const GENERIC = new Set("complainant advocate client states stated paid shillings money lawyer case matter issues category happened outcome sought asked told name email phone after before since when then still also been have has had was were with from about that this they them their not did does her his she him for the and but until because would could".split(" "));
 
 export function similarityModel(rows: LinkInput[]) {
   const vec = fitTfidf(rows.map((r) => r.text), { minDf: 1, maxFeatures: 6000 });
@@ -54,8 +54,8 @@ export function findLinks(rows: LinkInput[], minPercentile = 0.98, minSimilarity
   return out.sort((x, y) => Number(y.sameAdvocate) - Number(x.sameAdvocate) || y.similarity - x.similarity);
 }
 
-/** The complaints most like one complaint. */
-export function nearest(rows: LinkInput[], id: string, k = 5): (Link & { other: string })[] {
+/** The complaints most like one complaint: more alike than 4 in 5 pairs on file, with words to show for it. */
+export function nearest(rows: LinkInput[], id: string, k = 5, minPercentile = 0.8): (Link & { other: string })[] {
   const i = rows.findIndex((r) => r.id === id);
   if (i < 0 || rows.length < 3) return [];
   const m = similarityModel(rows);
@@ -64,5 +64,6 @@ export function nearest(rows: LinkInput[], id: string, k = 5): (Link & { other: 
     .sort((a, b) => b.s - a.s)
     .slice(0, k)
     .filter((x) => x.s > 0.02)
-    .map(({ j, s }) => ({ a: id, b: rows[j].id, other: rows[j].id, similarity: s, percentile: m.percentile(s), sameAdvocate: !!rows[i].lsk && rows[i].lsk === rows[j].lsk, shared: m.shared(i, j) }));
+    .map(({ j, s }) => ({ a: id, b: rows[j].id, other: rows[j].id, similarity: s, percentile: m.percentile(s), sameAdvocate: !!rows[i].lsk && rows[i].lsk === rows[j].lsk, shared: m.shared(i, j) }))
+    .filter((x) => x.percentile >= minPercentile && x.shared.length > 0);
 }

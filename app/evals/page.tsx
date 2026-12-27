@@ -13,6 +13,7 @@ import { Card } from "@/components/ui";
 import AttackSection, { PlainVsHakiLens } from "./AttackSection";
 import TestSuiteSection from "./TestSuiteSection";
 import CostSection from "./CostSection";
+import StaffToolsSection from "./StaffToolsSection";
 import ObedientSection from "./ObedientSection";
 import seal from "@/evals/holdout-seal.json";
 import QualitySection from "./QualitySection";
@@ -336,13 +337,13 @@ export default function EvalsPage() {
       <Card>
         <h2 className="font-serif text-lg font-semibold">The held-back cases are sealed</h2>
         <p className="mt-1 max-w-3xl text-sm text-muted">
-          Their SHA-256 fingerprints were committed on {new Date(seal.sealed_at).toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric" })}, before the held-back
-          run. Running <code>npm run holdout:verify</code> proves the cases scored here are byte-for-byte the sealed ones, so nothing was tuned after seeing the results.
+          Their SHA-256 fingerprints were committed on the dates below, before the AI was scored on them. Running <code>npm run holdout:verify</code> proves the cases are byte-for-byte the
+          sealed ones. The staff-tool sets had already been used once to score and improve the no-AI rules; their first scores are kept below.
         </p>
         <ul className="mt-2 space-y-1 font-mono text-[11px] text-muted">
           {seal.sets.map((x) => (
             <li key={x.file} className="break-all">
-              {x.name} ({x.count}): {x.sha256}
+              {x.name} ({x.count}), sealed {x.sealed_at.slice(0, 10)}: {x.sha256}
             </li>
           ))}
         </ul>
@@ -353,6 +354,8 @@ export default function EvalsPage() {
       <AttackSection report={report} />
 
       <ObedientSection o={report.obedient} />
+
+      <StaffToolsSection />
 
       <CostSection rows={report.cost} />
 

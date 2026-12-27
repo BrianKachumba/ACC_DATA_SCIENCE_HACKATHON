@@ -16,6 +16,9 @@
   --color-warn-soft: #fff4d6;
   --color-danger: #a23a2a;
   --color-danger-soft: #fbe7e3;
+  /* Chart series: checked for colour-blind separation and contrast on both backgrounds. */
+  --color-series-1: #0f8a6b;
+  --color-series-2: #c2571a;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
 }
@@ -41,6 +44,8 @@
     --color-warn-soft: #3a3014;
     --color-danger: #f08a78;
     --color-danger-soft: #3d1f1a;
+    --color-series-1: #2fa583;
+    --color-series-2: #d0752f;
   }
   /* The printable complaint pack is a paper document: keep it light on screen too. */
   html.dark .print-doc {

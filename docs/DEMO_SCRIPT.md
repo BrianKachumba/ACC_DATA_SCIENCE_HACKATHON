@@ -62,6 +62,17 @@ exact words it came from."
 respond. Every delivery is recorded. It is fair to both sides."
 *Show the simulator phone and the email arriving, then the Advocate reply tab.*
 
+### 5b. The officer's tools (45 seconds) — Officer Achieng, Kiprono's complaint
+*Brief tab, then click a fact number.*
+"One page with both sides. Every sentence points to the fact it came from; if it can't, the officer never sees it."
+*Messages, To the advocate, Draft a letter from the file. Type "You stole this money."*
+"The letter is checked against the file. A wrong amount, a promise or a verdict, and it can't be sent."
+
+### 5c. The supervisor's agent (45 seconds) — Supervisor Wekesa
+*Assistant: type "Mwangi is on leave next week", then Approve.*
+"The supervisor gets an agent. It works out who can take each case: no conflict of interest, the right language, nobody
+overloaded. It proposes, and she approves. If the AI is down, the same page runs on rules."
+
 ### 6. Oversight, with numbers (45 seconds) — Supervisor Wekesa
 *Open the warning at the top of the queue and point at "Statistically unusual volume".*
 "Three complaints about one advocate in 90 days: a Poisson test says that is unusual for 20,000 advocates. Two

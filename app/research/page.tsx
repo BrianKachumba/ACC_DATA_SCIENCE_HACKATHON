@@ -13,6 +13,7 @@ import { COMPLAINT_CATEGORIES } from "@/lib/config/acc";
 import { DEFAULT_PARAMS, replicate } from "@/lib/sim/queue";
 import { repeatTest } from "@/lib/warnings";
 import { Card } from "@/components/ui";
+import { staffTools } from "@/app/evals/StaffToolsSection";
 import ImpactCalculator from "./ImpactCalculator";
 import fieldStudy from "@/evals/field-study.json";
 import userStudy from "@/evals/user-study.json";
@@ -20,6 +21,8 @@ import userStudy from "@/evals/user-study.json";
 export const metadata: Metadata = { title: "HakiLens: the data science" };
 
 const report = raw as unknown as ReportV2;
+const st = staffTools.report;
+const letters2 = st.letters.rounds[1];
 const pct = (k: number, n: number) => (n ? `${Math.round((k / n) * 100)}%` : "—");
 const frac = (k: number, n: number) => (n ? `${k}/${n} (${pct(k, n)})` : "not measured yet");
 
@@ -278,7 +281,62 @@ export default function ResearchPage() {
       </Card>
 
       <Card>
-        <H2 id="field">9. Evidence from outside our test sets</H2>
+        <H2 id="staff">9. Tools for the officer, an agent for the supervisor</H2>
+        <p className="mt-2 max-w-3xl text-sm text-muted">
+          Officers get better tools, the supervisor gets an agent, and people make every decision. In each part the AI proposes and ordinary code checks.
+        </p>
+        <dl className="mt-3 grid gap-x-8 gap-y-4 text-sm md:grid-cols-2">
+          <div>
+            <dt className="font-semibold">Every sentence points to a fact</dt>
+            <dd className="mt-1">
+              Each thing on the file is numbered and marked with who said it. The case brief may only use those facts; a sentence with an amount, date or name that is not in the facts it points to is dropped before
+              the officer sees it.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-semibold">Letters are checked by eleven fixed rules</dt>
+            <dd className="mt-1">
+              Amounts, dates, names and law are looked up in the file, and verdicts, orders and promises are caught. On a second set of unseen letters it caught {letters2.caught} of {letters2.planted} planted
+              mistakes and wrongly flagged {letters2.falseAlarms} of {letters2.clean} good letters.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-semibold">Cases are shared out by exact optimisation</dt>
+            <dd className="mt-1">
+              A minimum-cost flow with a cost that grows as an officer gets busier, under hard rules on conflicts, leave, language, seniority and limits. A second program checks each plan. Giving each case to the
+              least busy officer would break a rule for {Math.round((st.planner.leastLoaded.rate ?? 0) * 100)}% of cases.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-semibold">Late cases are forecast by simulation</dt>
+            <dd className="mt-1">
+              The office&apos;s own open cases are played forward many times to give each a chance of being late. In simulated offices the Brier score is {st.forecast[0].brier}, against {st.forecast[0].baseline}{" "}
+              for always saying the average. Hours per case are assumptions until the Commission measures them.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-semibold">The agent&apos;s answers are checked against its own look-ups</dt>
+            <dd className="mt-1">
+              The agent picks from eleven tools and never reads what complainants wrote, so a complaint cannot give it orders. Each number, case and name in its answer must come from a tool result. If not, it gets one
+              chance to correct itself, then code writes the answer. Changes wait for the supervisor to approve them.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-semibold">Receipts are read twice</dt>
+            <dd className="mt-1">
+              Two separate readings must agree before a box is filled, and the officer confirms it. Confirmed papers are then compared with the payments the complaint describes.
+            </dd>
+          </div>
+        </dl>
+        <p className="mt-3 text-sm">
+          <Link href="/evals#staff-tools" className="text-brand underline">
+            All the scores, including where these tools fail
+          </Link>
+        </p>
+      </Card>
+
+      <Card>
+        <H2 id="field">10. Evidence from outside our test sets</H2>
         <div className="mt-3 grid gap-4 md:grid-cols-2 text-sm">
           <div>
             <h3 className="font-semibold">Real disciplinary decisions</h3>
@@ -318,11 +376,12 @@ export default function ResearchPage() {
       </Card>
 
       <Card>
-        <H2 id="limits">10. Limits we state plainly</H2>
+        <H2 id="limits">11. Limits we state plainly</H2>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
           <li>Most test complaints were written for testing; the real-complaint set is small ({real.length}). Results on real complaints carry wide intervals.</li>
           <li>The AI runs on free API tiers, so some measurements finish over several days; the scorecard shows which are pending.</li>
           <li>ACC timelines and categories in config/acc.json are placeholders until confirmed with the Commission.</li>
+          <li>The late-case forecast assumes 4 hours of work a case and 3 hours a day on cases. If real work takes longer, it says too few cases will be late.</li>
           <li>The queue simulation&apos;s staffing and review times are assumptions; only the arrival rate is published.</li>
           <li>The Kiswahili wording needs review by a native speaker.</li>
         </ul>

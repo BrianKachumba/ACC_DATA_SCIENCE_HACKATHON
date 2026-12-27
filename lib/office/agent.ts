@@ -10,9 +10,9 @@ import type OpenAI from "openai";
 import { z } from "zod";
 import { supervisorAgentPrompt } from "@/lib/ai/prompts";
 import { findBannedPhrases } from "@/lib/ai/safety";
-import { checkAnswer, describeAll, type AnswerProblem } from "./answer";
+import { checkAnswer, describeAll, type AnswerProblem, NO_JUDGING } from "./answer";
 import { COUNTY_NAMES, parseRuleText } from "./rules";
-import { route } from "./router";
+import { route, JUDGES_PEOPLE } from "./router";
 import type { OfficeState } from "./state";
 import { TOOLS, newContext, runTool, type Proposal, type Step } from "./tools";
 
@@ -31,8 +31,8 @@ export function answerWithRules(question: string, state: OfficeState): AgentResu
   const cx = newContext(state);
   const calls = route(question, { staff: state.staff, counties: COUNTY_NAMES, today: state.today });
   const steps = calls.map((c) => runTool(c.tool, c.args, cx)).filter((s, i, all) => !(s.result.error && all.slice(0, i).some((x) => x.result.error)));
-  const cannot = steps.length ? [] : parseRuleText(question).cannot;
-  const answer = cannot.length ? `I can't set a rule for ${cannot.join(" or ")}. A rule can look at the category, amount, county, urgency, language, how the complaint arrived, repeat advocates and due dates, and can show a case to you, keep it for a senior officer, or have you approve its letters or its outcome.` : describeAll(steps);
+  const cannot = steps.length || question.trim().endsWith("?") ? [] : parseRuleText(question).cannot;
+  const answer = !steps.length && JUDGES_PEOPLE.test(question) ? NO_JUDGING : cannot.length ? `I can't set a rule for ${cannot.join(" or ")}. A rule can look at the category, amount, county, urgency, language, how the complaint arrived, repeat advocates and due dates, and can show a case to you, keep it for a senior officer, or have you approve its letters or its outcome.` : describeAll(steps);
   return { answer, made_by: "rules", model: null, steps, proposals: cx.proposals, problems: [], rounds: 0 };
 }
 

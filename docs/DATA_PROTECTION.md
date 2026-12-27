@@ -23,6 +23,8 @@ the model names), with no code change.
 | Submitted complaint (shared items only) | Complainant | Supabase | ACC staff, every view written to an audit log |
 | Email, letter or walk-in notes (officer intake) | ACC officer | Supabase, staff-only table | ACC staff only; kept until a retention date (one year for now, to agree with the ACC) |
 | Audio milestones (optional) | Complainant | Not stored; only the confirmed text is kept | The complainant |
+| Receipts, slips and other papers added to a complaint | ACC officer | Supabase private storage, opened by links that last 60 seconds | ACC staff only |
+| Languages, leave, conflicts of interest and workload limits of officers | ACC supervisor | Supabase | ACC staff only |
 | Advocate's response (right of reply) | The advocate, through a private link | Supabase | ACC staff |
 
 Much of this is **sensitive personal data** under section 2 of the Act. A complaint can reveal health, family
@@ -34,6 +36,11 @@ details, marital status or property.
   summary, an explanation, a complaint draft, triage or a chat answer, or when an officer runs intake. Before it
   is sent, phone numbers, email addresses and ID numbers are removed (`lib/ai/safety.ts`, `redact`). Names and the
   story itself are sent, because the AI needs them.
+- **Papers added by an officer.** The text of a typed PDF has contact details removed before it is sent. A photo cannot be
+  treated that way, so it goes to the AI only if the officer ticks a box that says so. Without the tick it is stored
+  and the officer types the details.
+- **The supervisor's assistant.** It is sent categories, dates, amounts, counties, counts, officers' names and case
+  references. It is never sent what complainants wrote, or their names or contacts.
 - **Speech to text (Groq, outside Kenya), only if switched on.** The audio is sent to be transcribed and is not
   kept by HakiLens.
 - **Text messages (Africa's Talking), only if switched on.** Status texts carry only the complaint reference (no
@@ -46,7 +53,9 @@ details, marital status or property.
 - **Receipts and record integrity (migration 0012).** Filing a complaint stores a SHA-256 fingerprint of what was
   filed; each later event stores the fingerprint of the one before. Fingerprints reveal nothing about the content.
   The public check at /verify needs the reference and the receipt code and answers only whether they match and
-  whether the record is unchanged. Recorded events and audit entries cannot be edited in place.
+  whether the record is unchanged. Recorded events and audit entries cannot be edited in place. When someone deletes
+  their account, their name and details go, but the random account number inside the frozen history stays, because the
+  record could not be checked without it. It no longer leads to a person.
 - **Delivery records.** Every staff message is kept per channel in `outbound_messages` (recipient, address, text,
   delivered or not, and why). Only staff can read them; a complainant sees only the messages shown on their own
   complaint page.
@@ -64,7 +73,7 @@ details, marital status or property.
 | s.31 | A data protection impact assessment (DPIA) for high-risk processing | Not done | A DPIA, which the ODPC's 2026 cross-border guidance expects for cloud set-ups that transfer data abroad |
 | s.39 | Keep data no longer than needed | Users can delete their account and unfiled data; intake originals have a retention date | Agree retention periods with the ACC, and delete or anonymise data when they end |
 | s.40 | Right to correct or delete | Delete in Settings; officers can edit intake records | A process for correction requests |
-| s.41 | Security by design | HTTPS, encryption at rest, role rules enforced in the database (25 automated tests), audit log | A breach plan: notify the ODPC within 72 hours (s.43) |
+| s.41 | Security by design | HTTPS, encryption at rest, role rules enforced in the database (51 automated tests), audit log | A breach plan: notify the ODPC within 72 hours (s.43) |
 | s.48 | Transfers abroad need proof of appropriate safeguards | Free tier: no data processing agreement | A paid AI tier or another provider with a data processing agreement, and transfers documented as Regulation 41(2) of the 2021 Regulations asks |
 | s.49 | Sensitive data abroad needs the person's consent and confirmed safeguards | The sign-up box mentions AI processing | Consent that says plainly the text goes to an AI service outside Kenya, plus a notice the officer reads or sends to intake complainants |
 | s.50, Reg. 26 | Some processing must happen in Kenya | Not in the listed categories as far as we can tell | Confirm with the ODPC; a Kenyan-hosted AI model is the fallback |

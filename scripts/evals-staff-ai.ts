@@ -1,5 +1,5 @@
 // The AI half of the staff-tool evaluation. Needs your API key, so it runs on your computer:
-//   npm run evals:staff-ai                      everything (about 120 AI calls)
+//   npm run evals:staff-ai                      everything (about 300 AI calls)
 //   npm run evals:staff-ai -- --only questions  one part: questions, rules, replies, letters or papers
 //   npm run evals:staff-ai -- --split dev       leave the held-back wordings alone while changing prompts
 // Finished items are saved as it goes (evals/runs/staff-ai.json), so if the free quota runs out,
