@@ -599,3 +599,44 @@ do $$ begin
   raise notice 'PASS 35e: a supervisor can send a resolved case back to review';
 end $$;
 reset role;
+
+-- 36. Officer tools and the agent's record (0015)
+insert into staff_letters (complaint_id, body, body_hash, verdict) values ('35353535-0000-0000-0000-000000000035','x','h','review');
+insert into complaint_documents (complaint_id, file_name, file_type, size_bytes, sha256, storage_path) values ('35353535-0000-0000-0000-000000000035','r.pdf','application/pdf',10,'s','p');
+insert into agent_runs (id, question, answer, made_by) values ('36363636-0000-0000-0000-000000000036','q','a','rules');
+insert into staff_conflicts (staff_id, lsk_number) values ('eeeeeeee-0000-0000-0000-000000000035','DEMO/1');
+set role authenticated;
+set request.jwt.claim.sub = 'bbbbbbbb-0000-0000-0000-000000000002';
+do $$ begin
+  if (select count(*) from staff_letters) + (select count(*) from complaint_documents) + (select count(*) from agent_runs) + (select count(*) from staff_profiles) + (select count(*) from office_rules) <> 0 then raise exception 'FAIL 36a: complainant sees staff tools'; end if;
+  raise notice 'PASS 36a: a complainant sees none of the staff tools';
+end $$;
+set request.jwt.claim.sub = 'cccccccc-0000-0000-0000-000000000003';
+do $$ declare n int; begin
+  if (select count(*) from complaint_documents) <> 1 then raise exception 'FAIL 36b: officer cannot see papers'; end if;
+  if (select count(*) from agent_runs) <> 0 then raise exception 'FAIL 36b: officer sees the agent record'; end if;
+  if (select count(*) from staff_conflicts) <> 0 then raise exception 'FAIL 36b: officer sees a colleague''s conflict'; end if;
+  begin
+    insert into office_rules (rule, readback) values ('{}', 'x');
+    raise exception 'FAIL 36c: officer wrote an office rule';
+  exception when insufficient_privilege then null; end;
+  update staff_letters set status = 'approved';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FAIL 36c: officer approved a letter'; end if;
+  raise notice 'PASS 36b: an officer reads papers, not the agent''s record or a colleague''s conflicts';
+  raise notice 'PASS 36c: an officer cannot write office rules or approve a letter';
+end $$;
+set request.jwt.claim.sub = 'eeeeeeee-0000-0000-0000-000000000036';
+do $$ declare n int; begin
+  insert into office_rules (rule, readback) values ('{}', 'x');
+  insert into staff_leave (staff_id, from_date, to_date) values ('cccccccc-0000-0000-0000-000000000003','2027-01-04','2027-01-08');
+  if (select count(*) from agent_runs) <> 1 or (select count(*) from staff_conflicts) <> 1 then raise exception 'FAIL 36d: supervisor cannot read'; end if;
+  update agent_proposals set status = 'approved';
+  begin
+    insert into agent_proposals (run_id, kind, title, payload) values ('36363636-0000-0000-0000-000000000036','reassign','x','{}');
+    raise exception 'FAIL 36e: a proposal was written directly';
+  exception when insufficient_privilege then null; end;
+  raise notice 'PASS 36d: a supervisor keeps rules and leave, and reads the agent''s record';
+  raise notice 'PASS 36e: proposals can only be written by the server';
+end $$;
+reset role;
