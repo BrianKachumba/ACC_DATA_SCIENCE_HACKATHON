@@ -1,0 +1,314 @@
+[
+ {
+  "file": "01.jpg",
+  "worn": false,
+  "layout": "firm receipt",
+  "truth": {
+   "doc_type": "receipt",
+   "amount": 135000,
+   "date": "2026-06-14",
+   "payer": "Paul Akoth",
+   "payee": "Kilonzo & Partners Advocates",
+   "ref": "TX-2954"
+  }
+ },
+ {
+  "file": "02.jpg",
+  "worn": false,
+  "layout": "firm receipt",
+  "truth": {
+   "doc_type": "receipt",
+   "amount": 187500,
+   "date": "2026-12-01",
+   "payer": "Mary Ali",
+   "payee": "Maina Njeri Advocates",
+   "ref": "FN-1187"
+  }
+ },
+ {
+  "file": "03.jpg",
+  "worn": true,
+  "layout": "firm receipt",
+  "truth": {
+   "doc_type": "receipt",
+   "amount": 62000,
+   "date": "2026-12-25",
+   "payer": "Mary Omondi",
+   "payee": "Farah Associates",
+   "ref": "SL-6382"
+  }
+ },
+ {
+  "file": "04.jpg",
+  "worn": false,
+  "layout": "m-pesa sent",
+  "truth": {
+   "doc_type": "mobile_money",
+   "amount": 42500,
+   "date": "2026-01-21",
+   "payer": null,
+   "payee": "Maina Njeri Advocates",
+   "ref": "RLUY7U3P4T"
+  }
+ },
+ {
+  "file": "05.jpg",
+  "worn": false,
+  "layout": "m-pesa sent",
+  "truth": {
+   "doc_type": "mobile_money",
+   "amount": 169500,
+   "date": "2026-01-12",
+   "payer": null,
+   "payee": "Maina Njeri Advocates",
+   "ref": "ZMEW7A6E3N"
+  }
+ },
+ {
+  "file": "06.jpg",
+  "worn": true,
+  "layout": "deposit slip",
+  "truth": {
+   "doc_type": "bank_slip",
+   "amount": 16500,
+   "date": "2026-10-14",
+   "payer": "Zainab Kamau",
+   "payee": "Langat Law Advocates",
+   "ref": "TX-8676"
+  }
+ },
+ {
+  "file": "07.jpg",
+  "worn": false,
+  "layout": "deposit slip",
+  "truth": {
+   "doc_type": "bank_slip",
+   "amount": 152000,
+   "date": "2026-02-18",
+   "payer": "Faith Kiprop",
+   "payee": "Maina Njeri Advocates",
+   "ref": "TX-4337"
+  }
+ },
+ {
+  "file": "08.jpg",
+  "worn": false,
+  "layout": "deposit slip",
+  "truth": {
+   "doc_type": "bank_slip",
+   "amount": 84500,
+   "date": "2026-02-03",
+   "payer": "Faith Abdi",
+   "payee": "Farah Associates",
+   "ref": "TX-5331"
+  }
+ },
+ {
+  "file": "09.jpg",
+  "worn": true,
+  "layout": "fee note",
+  "truth": {
+   "doc_type": "fee_note",
+   "amount": 161000,
+   "date": "2026-05-22",
+   "payer": "Daniel Omondi",
+   "payee": "Farah Associates",
+   "ref": "SL-2145"
+  }
+ },
+ {
+  "file": "10.jpg",
+  "worn": false,
+  "layout": "fee note",
+  "truth": {
+   "doc_type": "fee_note",
+   "amount": 139000,
+   "date": "2026-02-11",
+   "payer": "Paul Kamau",
+   "payee": "Were & Co. Advocates",
+   "ref": "TX-5202"
+  }
+ },
+ {
+  "file": "11.jpg",
+  "worn": false,
+  "layout": "hand receipt book",
+  "truth": {
+   "doc_type": "receipt",
+   "amount": 185500,
+   "date": "2026-11-27",
+   "payer": "Peter Wanjiku",
+   "payee": "Were & Co. Advocates",
+   "ref": "RC-5412"
+  }
+ },
+ {
+  "file": "12.jpg",
+  "worn": true,
+  "layout": "hand receipt book",
+  "truth": {
+   "doc_type": "receipt",
+   "amount": 59000,
+   "date": "2026-12-10",
+   "payer": "Lucy Otieno",
+   "payee": "Maina Njeri Advocates",
+   "ref": "SL-5227"
+  }
+ },
+ {
+  "file": "13.jpg",
+  "worn": false,
+  "layout": "hand receipt book",
+  "truth": {
+   "doc_type": "receipt",
+   "amount": 164500,
+   "date": "2026-12-17",
+   "payer": "John Abdi",
+   "payee": "Farah Associates",
+   "ref": "SL-2291"
+  }
+ },
+ {
+  "file": "14.jpg",
+  "worn": false,
+  "layout": "hand receipt book",
+  "truth": {
+   "doc_type": "receipt",
+   "amount": 181500,
+   "date": "2026-07-06",
+   "payer": "Brian Mumbua",
+   "payee": "Ongeri Advocates",
+   "ref": "TX-7957"
+  }
+ },
+ {
+  "file": "15.jpg",
+  "worn": true,
+  "layout": "m-pesa paybill",
+  "truth": {
+   "doc_type": "mobile_money",
+   "amount": 62500,
+   "date": "2026-09-20",
+   "payer": null,
+   "payee": "Langat Law Advocates",
+   "ref": "AUKX8N4W5Q"
+  }
+ },
+ {
+  "file": "16.jpg",
+  "worn": false,
+  "layout": "m-pesa paybill",
+  "truth": {
+   "doc_type": "mobile_money",
+   "amount": 187500,
+   "date": "2026-09-14",
+   "payer": null,
+   "payee": "Maina Njeri Advocates",
+   "ref": "LBZL3F8Q2H"
+  }
+ },
+ {
+  "file": "17.jpg",
+  "worn": false,
+  "layout": "m-pesa paybill",
+  "truth": {
+   "doc_type": "mobile_money",
+   "amount": 32500,
+   "date": "2026-01-19",
+   "payer": null,
+   "payee": "Maina Njeri Advocates",
+   "ref": "NYAG4L2M6V"
+  }
+ },
+ {
+  "file": "18.jpg",
+  "worn": true,
+  "layout": "m-pesa paybill",
+  "truth": {
+   "doc_type": "mobile_money",
+   "amount": 104000,
+   "date": "2026-02-04",
+   "payer": null,
+   "payee": "Were & Co. Advocates",
+   "ref": "HSSJ2J2E6P"
+  }
+ },
+ {
+  "file": "19.jpg",
+  "worn": false,
+  "layout": "bank transfer advice",
+  "truth": {
+   "doc_type": "bank_slip",
+   "amount": 190500,
+   "date": "2026-08-26",
+   "payer": "Daniel Omondi",
+   "payee": "Maina Njeri Advocates",
+   "ref": "FN-1882"
+  }
+ },
+ {
+  "file": "20.jpg",
+  "worn": false,
+  "layout": "bank transfer advice",
+  "truth": {
+   "doc_type": "bank_slip",
+   "amount": 3000,
+   "date": "2026-01-06",
+   "payer": "Daniel Mumbua",
+   "payee": "Kilonzo & Partners Advocates",
+   "ref": "RC-4378"
+  }
+ },
+ {
+  "file": "21.jpg",
+  "worn": true,
+  "layout": "bank transfer advice",
+  "truth": {
+   "doc_type": "bank_slip",
+   "amount": 78500,
+   "date": "2026-07-18",
+   "payer": "Peter Mumbua",
+   "payee": "Farah Associates",
+   "ref": "SL-2754"
+  }
+ },
+ {
+  "file": "22.jpg",
+  "worn": false,
+  "layout": "invoice",
+  "truth": {
+   "doc_type": "fee_note",
+   "amount": 81500,
+   "date": "2026-02-14",
+   "payer": "Paul Abdi",
+   "payee": "Kilonzo & Partners Advocates",
+   "ref": "FN-2737"
+  }
+ },
+ {
+  "file": "23.jpg",
+  "worn": false,
+  "layout": "invoice",
+  "truth": {
+   "doc_type": "fee_note",
+   "amount": 21000,
+   "date": "2026-06-20",
+   "payer": "Lucy Abdi",
+   "payee": "Were & Co. Advocates",
+   "ref": "TX-2311"
+  }
+ },
+ {
+  "file": "24.jpg",
+  "worn": true,
+  "layout": "invoice",
+  "truth": {
+   "doc_type": "fee_note",
+   "amount": 31500,
+   "date": "2026-10-23",
+   "payer": "Paul Otieno",
+   "payee": "Ongeri Advocates",
+   "ref": "TX-7788"
+  }
+ }
+]
