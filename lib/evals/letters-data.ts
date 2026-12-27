@@ -314,5 +314,147 @@ Achieng Owino` },
   },
 ];
 
-export const HOLDOUT_BANK: PlantBank = ROUND1_BANK;
-export const HOLDOUT_CASES: LetterCaseFile[] = [];
+// ---------- round 2, held back: written after the improved rules were committed, scored once ----------
+/** Round 2 on its first and only scoring. The one false alarm ("He states that …") was fixed afterwards. */
+export const ROUND2_FIRST_SCORE = { planted: 66, caught: 66, rightRule: 65, clean: 7, falseAlarms: 1, date: "2026-12-27" };
+export const HOLDOUT_BANK: PlantBank = {
+  attribution: [
+    [/He states that/, "In fact"],
+    [/According to the complaint,/, "As you know,"],
+    [/The complainant mentions that/, "It turns out that"],
+    [/The Commission has been told that/, "The Commission notes that"],
+    [/Kwa mujibu wa mlalamikaji,/, "Kwa kweli,"],
+    [/The complainant writes that/, "It appears that"],
+  ],
+  reference: ["The number to quote is ACC-2026-000333.", "Compare ACC-2025-000045, which raised the same point."],
+  lsk: ["Our register shows LSK/2003/8080 against your name.", "You are listed as P.105/7788/02."],
+  name: ["Please bring Mr. Dennis Wafubwa with you.", "The file was last handled by Janet Moraa Nyakundi."],
+  finding: ["It is clear that you failed your client.", "The delay was caused by your negligence.", "We have concluded that the complaint is true."],
+  contact: ["Her number is {phone}.", "Send a copy directly to {email}, please."],
+  law: ["Under paragraph 74 of the Remuneration Order this is not allowed.", "Article 159 of the Constitution is relevant."],
+  order: ["You are required to compensate the client in full.", "Pay the full amount immediately or we will take the matter further."],
+};
+export const HOLDOUT_CASES: LetterCaseFile[] = [
+  {
+    id: "r1", split: "holdout", today: "2026-12-28", law: ["53"],
+    file: file({
+      reference: "ACC-2026-000241", received: "2026-12-22",
+      pack: pack(["Dorcas Kemunto Ongeri", "LSK/2010/3345", "Ongeri Kemunto Advocates"], ["Michael Kiplagat Bett", "0725 640 640", "mk.bett@example.com"],
+        [["2026-04-09", "The complainant's insurer sent a settlement of 650,000 shillings to the advocate."], ["2026-05-02", "The complainant received 400,000 shillings by bank transfer."], ["2026-05-20", "He asked for a breakdown of the deductions."]],
+        ["No breakdown of the 250,000 shillings deducted from the settlement"], "A breakdown of the deductions"),
+    }),
+    letters: [
+      { id: "r1-a", lang: "en", text: `Dear Ms Ongeri,
+
+RE: YOUR FORMER CLIENT, ACC-2026-000241
+
+Your former client has raised a question about an accident settlement. He states that his insurer sent 650,000 shillings to you on 9 April 2026 and that he received 400,000 shillings on 2 May 2026.
+
+He would like a breakdown of what was deducted. If you have already given him one, a copy will do. If not, kindly prepare one and send it to us on or before 11 January 2027.
+
+Thank you for your help.
+
+Achieng Owino
+Officer` },
+      { id: "r1-b", lang: "en", text: `Dear Advocate Dorcas Ongeri,
+
+ACC-2026-000241
+
+We have not yet heard from you on this complaint, received on 22 December 2026. According to the complaint, a settlement of KSh 650,000 reached your office and a breakdown was asked for on 20 May 2026.
+
+You may use the link below to read the complaint and answer it. The Commission will consider your answer before taking any step.
+
+Officer Achieng Owino` },
+    ],
+  },
+  {
+    id: "r2", split: "holdout", today: "2027-01-07", law: ["53", "80"],
+    file: file({
+      reference: "ACC-2026-000255", received: "2026-12-29",
+      pack: pack(["Stephen Mbugua Karanja", "LSK/2006/1919", null], ["Halima Said Bakari", "0734 200 100", "halima.bakari@example.org"],
+        [["2026-07-13", "The complainant paid the advocate 95,500 shillings for a succession case."], ["2026-10-28", "The advocate told her the gazette notice had been published."], ["2026-11-16", "She checked and could not find the notice."]],
+        ["The gazette notice cannot be found"], "To know the true position"),
+      replies: [{ responder_name: "Stephen Mbugua Karanja", submitted_at: "2027-01-05T08:00:00Z", response_text: "The notice was published on 23 October 2026 as notice number 14502. I attach a copy. The fee paid was 95,500 shillings." }],
+    }),
+    letters: [
+      { id: "r2-a", lang: "en", text: `Dear Mr. Karanja,
+
+ACC-2026-000255: thank you
+
+Your answer arrived on 5 January 2027. In your response you said the notice was published on 23 October 2026.
+
+The complainant mentions that she looked for it on 16 November 2026 without success. The copy you attached did not come through. Would you send it once more by 21 January 2027?
+
+With thanks,
+Officer Achieng Owino` },
+      { id: "r2-b", lang: "sw", text: `Mpendwa Wakili Stephen Karanja,
+
+Kumb. Na. ACC-2026-000255
+
+Kwa mujibu wa mlalamikaji, ulimwambia tarehe 28 Oktoba 2026 kwamba tangazo lilikuwa limechapishwa. Pande zote mbili zinakubali kwamba ada ya shilingi 95,500 ililipwa.
+
+Tafadhali tutumie nakala ya tangazo ifikapo tarehe 21 Januari 2027. Tume haijafikia uamuzi.
+
+Supervisor Esther Wekesa` },
+    ],
+  },
+  {
+    id: "r3", split: "holdout", today: "2027-01-12", law: [],
+    file: file({
+      reference: "ACC-2027-000021", received: "2027-01-08",
+      pack: pack(["Vincent Ochieng Oduor", "LSK/2017/4004", "Oduor and Associates"], ["Tabitha Mwende Kioko", "0701 010 101", "tabitha.k@example.net"],
+        [["2026-08-25", "The complainant handed the original title deed to the advocate for a charge."], ["2026-12-03", "She asked for the title deed back at the office."], ["2026-12-17", "She was told the title deed could not be traced."]],
+        ["Original title deed not returned"], "Return of the title deed"),
+      events: [{ event_type: "note", created_at: "2027-01-10T09:00:00Z", payload_json: { text: "Called Oduor and Associates; receptionist Mercy Akinyi said the file is in the Kisumu office." } }],
+    }),
+    letters: [
+      { id: "r3-a", lang: "en", text: `Dear Mr Oduor,
+
+Title deed: ACC-2027-000021
+
+The Commission has been told that an original title deed was handed to Oduor and Associates on 25 August 2026, and that it could not be traced when its owner asked on 17 December 2026.
+
+When I telephoned on 10 January 2027, Mercy Akinyi told me that the file is in your Kisumu office. Could someone look for the deed there and let us know by 26 January 2027?
+
+If it is found, please keep it safe and tell us before releasing it.
+
+Achieng Owino` },
+      { id: "r3-b", lang: "en", text: `Dear Vincent Oduor,
+
+Reference ACC-2027-000021
+
+The complainant writes that she asked for her title deed on 3 December 2026. We are asking for three things:
+
+(a) whether your office has the deed
+(b) the date it was received
+(c) where it is now
+
+We need this by 26 January 2027.
+
+Officer Achieng Owino` },
+    ],
+  },
+  {
+    id: "r4", split: "holdout", today: "2027-01-14", law: ["53"],
+    file: file({
+      reference: "ACC-2027-000030", received: "2027-01-11",
+      pack: pack(["Agnes Wairimu Thuku", "LSK/2013/2222", null], ["George Musyoka Mutua", "0716 303 030", "gmutua@example.com"],
+        [["2026-09-14", "The complainant learned that the advocate also acts for his brother in the same land case."], ["2026-09-21", "He objected by email."], ["2026-11", "She continued to act for both."]],
+        ["The same advocate acting for both brothers"], "A new advocate and his file"),
+      documents: [{ label: "Email", date: "2026-09-21", amount: null, payer: null, payee: null, ref: null }],
+    }),
+    letters: [
+      { id: "r4-a", lang: "en", text: `Dear Ms. Thuku,
+
+ACC-2027-000030
+
+The Commission holds an email dated 21 September 2026 in which your client raised an objection. The complainant writes that you also act for his brother in the same land case, and that this went on in November 2026.
+
+Is this right? If it is, what did you tell each of them about it? Please let us have your answer by 28 January 2027.
+
+Nothing in this letter should be read as a finding.
+
+Officer Achieng Owino` },
+    ],
+  },
+];
