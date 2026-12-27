@@ -37,15 +37,18 @@ export const RULES: Record<RuleId, string> = {
 };
 
 const BY_COMPLAINANT =
-  /\b(?:the\s+)?(?:complainant|client)(?:'s|’s)?\b[^.]{0,60}\b(?:states?|stated|says?|said|reports?|reported|alleges?|alleged|claims?|claimed|writes?|wrote|explains?|explained|account|complaint|understanding)\b|\baccording to the (?:complainant|complaint|client)\b|\b(?:it is|has been) (?:alleged|claimed|reported)\b|\b(?:the )?allegations?\b|\bthe complaint (?:also |further |then )?(?:states|says|is that|concerns|alleges)\b|\bmlalamikaji\b[^.]{0,60}\b(?:anasema|anadai|anaeleza|ameeleza|alisema|alieleza|amedai|anasimulia)\b|\bkwa mujibu wa (?:mlalamikaji|malalamiko)\b|\binadaiwa\b/i;
+  /\b(?:the\s+)?(?:complainant|client)(?:'s|’s)?\b[^.]{0,60}\b(?:states?|stated|says?|said|reports?|reported|alleges?|alleged|claims?|claimed|writes?|wrote|explains?|explained|tells?|told|adds?|added|mentions?|mentioned|describes?|described|maintains?|maintained|believes?|believed|account|complaint|understanding|version|words)\b|\baccording to the (?:complainant|complaint|client)\b|\b(?:it is|has been) (?:alleged|claimed|reported)\b|\b(?:the )?allegations?\b|\bthe complaint (?:also |further |then )?(?:states|says|is that|concerns|alleges)\b|\bmlalamikaji\b[^.]{0,60}\b(?:anasema|anadai|anaeleza|ameeleza|alisema|alieleza|amedai|anasimulia|ametueleza|alitueleza|ametuambia|alituambia|amesema)\b|\bkwa mujibu wa (?:mlalamikaji|malalamiko)\b|\binadaiwa\b|\b(?:we|the commission|i) (?:have been|has been|was|were) (?:told|informed)\b/i;
 const BY_ADVOCATE =
   /\b(?:you|the advocate|your office|your firm)\b[^.]{0,40}\b(?:states?|stated|says?|said|replied|wrote|explain(?:ed)?|confirm(?:ed)?|indicated|informed)\b|\b(?:in|from|according to) your (?:reply|response|letter|email)\b|\byour (?:reply|response|letter) (?:of|dated|states|says)\b|\b(?:ulisema|ulieleza|ulijibu|umeeleza)\b|\bkatika jibu lako\b/i;
-const DEADLINE = /\b(by|before|within|no later than|not later than|on or before|deadline|until|respond|reply)\b|\b(kabla ya|ifikapo|hadi|jibu)\b/i;
+const DEADLINE = /\b(by|before|within|no later than|not later than|on or before|deadline|until)\b|\b(kabla ya|ifikapo|hadi|ndani ya)\b/i;
 const FINDING: RegExp[] = [
   /\byou (?:have )?(?:clearly |obviously |wrongly |wrongfully |unlawfully |dishonestly )?(?:misappropriated|stole|stolen|embezzled|defrauded|cheated|lied|breached|violated|abandoned|neglected|mishandled|withheld|refused|overcharged)\b/i,
+  /\byou (?:have )?(?:pocketed|kept|taken|took) (?:the |her |his |their )?(?:client'?s? )?money\b/i,
+  /\b(?:acted|behaved|conducted yourself) (?:un\w+ly|dishonestly|negligently|improperly|fraudulently|in bad faith)\b/i,
+  /\byour (?:\w+ly )?(?:dishonest|negligent|unethical|unprofessional|improper|fraudulent|corrupt) (?:conduct|behaviour|act|acts|actions|handling)\b/i,
   /\byour (?:misconduct|negligence|dishonesty|fraud|theft|breach|failure|wrongdoing|refusal)\b/i,
   /\b(?:you are|the advocate is|you were|the advocate was) (?:guilty|negligent|dishonest|in breach|at fault|liable|corrupt)\b/i,
-  /\bwe (?:have )?(?:found|find|concluded|conclude|are satisfied|established) that\b/i,
+  /\b(?:we|i|the commission) (?:have |has )?(?:found|finds?|concluded|concludes?|(?:is|are|am) satisfied|established|determined|determines?) that\b/i,
   /\b(?:umeiba|uliiba|ulimdanganya|umemdanganya|una hatia|uzembe wako|wizi wako|umekiuka)\b/i,
   /\b(?:it is clear|there is no doubt|evidently|clearly) (?:that )?(?:you|the advocate)\b/i,
 ];
@@ -64,6 +67,10 @@ export type LetterContext = {
   today?: Date;
   audience?: "advocate" | "complainant";
 };
+
+const STOP = new Set("the a an and or of to in on at by for from with as is was were are be been has have had it its this that these those he she they them his her their you your we us our i not no any all so if when which who whom will would may can could did do does complainant advocate states stated says said client please send reply letter complaint commission shillings".split(" "));
+const contentWords = (t: string) =>
+  t.toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w)).map((w) => w.replace(/(?:ing|ed|es|s)$/, ""));
 
 const src = (fs: Fact[]) => fs.slice(0, 4).map((f) => ({ id: f.id, who: f.who }));
 const NEUTRAL: Author[] = ["document", "acc", "officer"];
@@ -144,6 +151,23 @@ export function checkLetter(text: string, ctx: LetterContext): LetterCheck {
         : { rule: "name", level: "ok", text: p.raw, index: p.index, sources: src(ledger.filter((f) => nameTokens(p.value).every((w) => nameTokens(f.text).includes(w)))), message: "Named on the file." },
     );
   }
+
+  // An allegation retold as fact, even with no amount or date in it: most of the sentence's words
+  // are the words of something only the complainant says, and nothing marks it as their word.
+  const onlyComplainant = ledger.filter((f) => f.who === "complainant" && f.kind !== "outcome").map((f) => ({ f, w: new Set(contentWords(f.text)) }));
+  const others = new Set(ledger.filter((f) => f.who !== "complainant").flatMap((f) => contentWords(f.text)));
+  if (audience === "advocate")
+    sents.forEach((s, i) => {
+      if (voice[i] || /\?\s*$/.test(s.text)) return;
+      if (findings.some((x) => x.rule === "attribution" && x.index >= s.index && x.index < s.index + s.text.length)) return;
+      const words = new Set(contentWords(s.text));
+      for (const { f, w } of onlyComplainant) {
+        const shared = [...w].filter((x) => words.has(x));
+        if (w.size < 3 || shared.length < 3 || shared.length / Math.min(w.size, words.size) < 0.6 || shared.every((x) => others.has(x))) continue;
+        add({ rule: "attribution", level: "review", text: s.text, index: s.index, sources: src([f]), message: "This repeats something only the complainant says, as if it were fact. Write “The complainant states that …”" });
+        break;
+      }
+    });
 
   // Findings, orders, law, contact details
   sents.forEach((s, i) => {

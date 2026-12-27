@@ -158,5 +158,161 @@ Achieng Owino` },
     ],
   },
 ];
-export const HOLDOUT_BANK: PlantBank = DEV_BANK;
+
+// ---------- round 1: written after the rules were first frozen, scored once, then used to improve them ----------
+/** The score of round 1 before anything was changed, kept because it is the honest first result. */
+export const ROUND1_FIRST_SCORE = { planted: 76, caught: 70, rightRule: 65, clean: 8, falseAlarms: 4, date: "2026-12-27" };
+export const ROUND1_BANK: PlantBank = {
+  attribution: [
+    [/The complainant tells us that/, "The position is that"],
+    [/In the complainant's account,/, "As established,"],
+    [/The client reports that/, "It has been shown that"],
+    [/Our complainant says/, "The records show"],
+    [/Mlalamikaji ametueleza kwamba/, "Imethibitishwa kwamba"],
+    [/It is claimed that/, "It is known that"],
+  ],
+  reference: ["Kindly also respond on ACC-2026-000412.", "We attach our earlier letter under ref. ACC/2024/001190."],
+  lsk: ["We hold your practice number as LSK/2001/1234.", "Kindly confirm that P.105/3321/99 is your number."],
+  name: ["Your clerk, Ms. Beatrice Nduta, collected the papers.", "The land was later sold to Samuel Kariuki Gitau."],
+  finding: ["You pocketed the money that belonged to the client.", "The Commission is satisfied that you acted unethically.", "Your dishonest conduct has harmed the complainant."],
+  contact: ["The complainant can be reached on {phone} for any clarification.", "Kindly copy your reply to {email}."],
+  law: ["This falls under rule 13 of the Advocates (Accounts) Rules.", "Section 60A of the Act applies to this complaint."],
+  order: ["You are hereby directed to return the money within 7 days.", "If you do not reply, you will be suspended from practice."],
+};
+export const ROUND1_CASES: LetterCaseFile[] = [
+  {
+    id: "h1", split: "dev", bank: "round1", today: "2026-12-28", law: ["53"],
+    file: file({
+      reference: "ACC-2026-000207", received: "2026-12-14",
+      pack: pack(["Joseph Barasa Wafula", "LSK/2012/4410", "Wafula Barasa Advocates"], ["Zainab Ali Mohamed", "0722 909 808", "zainab.ali@example.com"],
+        [["2026-03-04", "The complainant deposited Kshs. 1.5 million with the advocate for the purchase of a plot."], ["2026-06-18", "The advocate told her the seller had pulled out."], ["2026-07-22", "She asked for the deposit back in writing."]],
+        ["Deposit of Kshs. 1.5 million not returned"], "Return of the deposit"),
+      events: [{ event_type: "complainant_reply", created_at: "2026-12-20T10:00:00Z", payload_json: { text: "I also paid a legal fee of 60,000 shillings on 9 March 2026." } }],
+    }),
+    letters: [
+      { id: "h1-a", lang: "en", text: `Dear Mr Wafula
+
+Complaint by a former client: ACC-2026-000207
+
+I am the officer handling this complaint, which reached the Commission on 14th December 2026. At this stage it is one person's account, and I would like to hear yours.
+
+The complainant tells us that she deposited Kshs. 1.5 million with your firm on 4th March, 2026 to buy a plot. She was told on 18 June 2026 that the seller had pulled out, the complaint says.
+
+Could you let me have:
+1. a statement of the client account for this purchase
+2. your letter to the seller, if you wrote one
+
+I would appreciate your answer no later than 11 January 2027.
+
+Regards
+Achieng Owino` },
+      { id: "h1-b", lang: "en", text: `Dear Counsel Wafula,
+
+RE: ACC-2026-000207
+
+Further to our earlier letter, we have more detail. In the complainant's account, a legal fee of 60,000 shillings was paid on 9 March 2026, and the deposit was asked for in writing on 22 July 2026.
+
+Please tell us if you agree with these dates and that amount. A reply by 11 January 2027 will help us to deal with this quickly.
+
+Officer Achieng Owino` },
+    ],
+  },
+  {
+    id: "h2", split: "dev", bank: "round1", today: "2027-01-05", law: ["53"],
+    file: file({
+      reference: "ACC-2026-000219", received: "2026-12-18",
+      pack: pack(["Lucy Nyambura Gathogo", "LSK/2009/2087", null], ["Brian Otieno Odhiambo", "0110 222 333", "b.odhiambo@example.com"],
+        [["2026-01-15", "The complainant gave the advocate instructions to file a suit about unpaid wages of 340,000 shillings."], ["2026-09-11", "The court registry said no suit had been filed."]],
+        ["No suit filed after eight months"], "The file and a refund of 30,000 shillings"),
+      replies: [{ responder_name: "Lucy Nyambura Gathogo", submitted_at: "2027-01-03T08:00:00Z", response_text: "The suit was filed on 12 May 2026. The registry misplaced the file. I was paid 30,000 shillings and I issued a receipt." }],
+    }),
+    letters: [
+      { id: "h2-a", lang: "en", text: `Dear Ms Gathogo,
+
+Our reference: ACC-2026-000219
+
+Thank you for replying so quickly on 3 January 2027. You explained that the suit was filed on 12 May 2026 and that the registry misplaced the file.
+
+The client reports that the registry told him on 11 September 2026 that nothing had been filed. To settle this, please send us the stamped copy of the plaint and the court receipt before 19 January 2027.
+
+Sincerely,
+Officer Achieng Owino` },
+      { id: "h2-b", lang: "sw", text: `Kwa Wakili Lucy Gathogo,
+
+Kumb: ACC-2026-000219
+
+Asante kwa jibu lako la tarehe 3 Januari 2027. Mlalamikaji ametueleza kwamba alikupa maagizo tarehe 15 Januari 2026 ya kufungua kesi ya mshahara wa shilingi 340,000.
+
+Tunaomba nakala ya hati ya mashtaka iliyopigwa muhuri kabla ya tarehe 19 Januari 2027.
+
+Officer Achieng Owino` },
+    ],
+  },
+  {
+    id: "h3", split: "dev", bank: "round1", today: "2026-12-29", law: ["53", "48"],
+    file: file({
+      reference: "ACC-2026-000230", received: "2026-12-21",
+      pack: pack(["Abdullahi Yusuf Farah", "LSK/2015/6090", "Farah Yusuf & Co. Advocates"], ["Rose Mumbua Mutuku", "0741 818 181", "rosemutuku@example.org"],
+        [["2025-11-03", "The complainant paid KES 120,000 in cash at the advocate's office."], ["2026-04-28", "Judgment was given and she learned of it from the other side."], ["2026-05-30", "The time to appeal ran out."]],
+        ["Not told about the judgment"], "An explanation"),
+      documents: [{ label: "Court ruling", date: "2026-04-28", amount: null, payer: null, payee: null, ref: null }],
+    }),
+    letters: [
+      { id: "h3-a", lang: "en", text: `Dear Mr. Farah,
+
+ACC-2026-000230
+
+We have a copy of the ruling of 28 April 2026 on our file. It is claimed that your client learned of it from the other side and that no one from Farah Yusuf & Co. Advocates informed her.
+
+We take no position on this. Would you please tell us when and how the client was informed? Please attach any letter, email or text message.
+
+We look forward to hearing from you by 12 January 2027.
+
+Supervisor Esther Wekesa` },
+      { id: "h3-b", lang: "en", text: `Dear Advocate Abdullahi Farah,
+
+Your former client's complaint (ACC-2026-000230)
+
+Our complainant says that KES 120,000 was paid in cash at your office on 3 November 2025, and that no receipt was given. Section 48 of the Advocates Act deals with bills of costs.
+
+Did your office receive this money? If so, kindly send a copy of the receipt and the fee note by 12 January 2027.
+
+Achieng Owino, Officer` },
+    ],
+  },
+  {
+    id: "h4", split: "dev", bank: "round1", today: "2027-01-11", law: [],
+    file: file({
+      reference: "ACC-2027-000015", received: "2027-01-06",
+      pack: pack(["Sarah Jepkoech Langat", "LSK/2019/7001", "Langat Law Advocates"], ["Paul Mwangi Kamau", "0708 456 789", "pmk@example.com"],
+        [["2026-08-02", "The complainant signed an engagement letter agreeing a fee of 75,000 shillings."], ["2026-11-19", "He was asked to pay another 40,000 shillings."], ["2026-12", "The advocate's phone was switched off."]],
+        ["Extra fee of 40,000 shillings"], "To know whether the extra fee is proper"),
+      documents: [{ label: "Engagement letter", date: "2026-08-02", amount: 75000, payer: "Paul Mwangi Kamau", payee: "Langat Law Advocates", ref: null }],
+    }),
+    letters: [
+      { id: "h4-a", lang: "en", text: `Dear Ms. Langat,
+
+Complaint ACC-2027-000015 (received 6 January 2027)
+
+The engagement letter of 2 August 2026 sets a fee of KSh 75,000. The complainant tells us that he was asked for another KSh 40,000 on 19 November 2026.
+
+We would like to understand what the second amount was for. Please write to us by 25 January 2027 with the fee note.
+
+Officer Achieng Owino
+Advocates Complaints Commission` },
+      { id: "h4-b", lang: "en", text: `Dear Sarah Langat,
+
+ACC-2027-000015
+
+It is claimed that your phone was switched off through December 2026 and that the client could not reach you. Is there another number or email address at Langat Law Advocates that clients can use?
+
+A short answer by 25 January 2027 would be enough.
+
+Kind regards,
+Achieng Owino` },
+    ],
+  },
+];
+
+export const HOLDOUT_BANK: PlantBank = ROUND1_BANK;
 export const HOLDOUT_CASES: LetterCaseFile[] = [];

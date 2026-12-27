@@ -65,6 +65,7 @@ export function buildLedger(f: CaseFile): Fact[] {
   }
   for (const d of f.documents)
     add({ who: "document", kind: "document", date: d.date, text: [d.label, d.amount != null ? `for KSh ${d.amount.toLocaleString("en-KE")}` : null, d.payer && `from ${d.payer}`, d.payee && `to ${d.payee}`, d.ref && `(ref ${d.ref})`].filter(Boolean).join(" ") });
+  for (const r of f.replies) add({ who: "acc", kind: "record", date: day(r.submitted_at), text: `The ACC received the reply from ${r.responder_name}.` });
   if (f.received) add({ who: "acc", kind: "record", date: f.received, text: `The ACC received complaint ${f.reference}.` });
   if (f.respondBy) add({ who: "acc", kind: "record", date: f.respondBy, text: "The advocate's reply is due on this date." });
   if (f.due) add({ who: "acc", kind: "record", date: f.due, text: "The ACC's own due date for this complaint." });
