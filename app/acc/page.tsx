@@ -6,7 +6,7 @@ import { SupervisorWarnings } from "./SupervisorWarnings";
 import { requirePageRole } from "@/lib/auth/roles";
 import { Card, PageHeader } from "@/components/ui";
 import QueueTable, { type QueueRow } from "./QueueTable";
-import { COMPLAINT_CATEGORIES, effectiveDueDate, isOverdue, isPaused } from "@/lib/config/acc";
+import { COMPLAINT_CATEGORIES, daysUntil, effectiveDueDate, isOverdue, isPaused } from "@/lib/config/acc";
 import { COMPLAINT_STATUSES, STATUS_LABELS, type ComplaintStatus } from "@/lib/workflow/status";
 import { KENYA_COUNTIES } from "@/lib/config/stages";
 import { CHANNEL_LABELS } from "@/lib/analytics";
@@ -49,9 +49,9 @@ export default async function AccDashboard({ searchParams }: { searchParams: Pro
   const today = new Date();
   const monthStart = today.toISOString().slice(0, 7);
   const kpis = [
-    { label: "New (unassigned)", value: rows.filter((r) => !r.assigned_officer_id && r.status === "submitted").length, href: "/acc?tab=unassigned&status=submitted" },
-    { label: "In review", value: rows.filter((r) => r.status === "under_review").length, href: "/acc?status=under_review" },
-    { label: "Awaiting information", value: rows.filter((r) => r.status === "info_requested").length, href: "/acc?status=info_requested" },
+    { label: "New, no officer", value: rows.filter((r) => !r.assigned_officer_id && r.status === "submitted").length, href: "/acc?tab=unassigned&status=submitted" },
+    { label: "Under review", value: rows.filter((r) => r.status === "under_review").length, href: "/acc?status=under_review" },
+    { label: "Waiting for information", value: rows.filter((r) => r.status === "info_requested").length, href: "/acc?status=info_requested" },
     { label: "Overdue", value: rows.filter((r) => isOverdue(r, today)).length, tone: "danger", href: "/acc?sort=due" },
     { label: "Resolved this month", value: rows.filter((r) => r.status === "resolved" && r.submitted_at.slice(0, 7) === monthStart).length, href: "/acc?status=resolved" },
   ];
@@ -107,6 +107,7 @@ export default async function AccDashboard({ searchParams }: { searchParams: Pro
       urgency: t?.urgency ?? null,
       completeness: t ? t.completeness_score : null,
       status: STATUS_LABELS[r.status],
+      dueIn: daysUntil(effectiveDueDate(r, today), today),
       officer: r.assigned_officer_id ? (staffName.get(r.assigned_officer_id) ?? "Staff") : null,
       due: effectiveDueDate(r, today),
       overdue: isOverdue(r, today),
@@ -114,6 +115,7 @@ export default async function AccDashboard({ searchParams }: { searchParams: Pro
       channel: CHANNEL_LABELS[r.intake_channel ?? "portal"] ?? "Portal",
     };
   });
+  const counts: Record<string, number> = { all: rows.length, unassigned: rows.filter((r) => !r.assigned_officer_id).length, mine: rows.filter((r) => r.assigned_officer_id === user.id).length };
   const moreFilters = !!(sp.category || sp.county || sp.from || sp.to || sp.channel);
   const ctl = "min-h-10 rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink";
 
@@ -121,48 +123,50 @@ export default async function AccDashboard({ searchParams }: { searchParams: Pro
     <div className="space-y-6">
       <PageHeader
         title="Complaints queue"
-        subtitle="Complaints arrive structured, with a timeline and an AI triage suggestion for human review."
-        action={<Link href="/acc/intake/new" className="inline-flex min-h-10 items-center rounded-lg bg-brand px-4 text-sm font-medium text-on-brand hover:bg-brand-dark">New intake (email, letter, walk-in)</Link>}
+        action={<Link href="/acc/intake/new" className="inline-flex min-h-11 items-center rounded-lg bg-brand px-5 font-semibold text-on-brand hover:bg-brand-dark">New intake</Link>}
       />
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        {kpis.map((k) => {
+          const late = k.tone === "danger" && k.value > 0;
+          return (
+            <Link key={k.label} href={k.href} className={`flex flex-col-reverse justify-end rounded-2xl px-4 py-3.5 ring-1 transition max-sm:last:col-span-2 ${late ? "bg-flag-red text-white ring-flag-red hover:bg-flag-red/90" : "bg-card ring-line hover:ring-brand"}`}>
+              <span className={`mt-1 text-sm ${late ? "" : "text-muted"}`}>{k.label}</span>
+              <span className="text-4xl font-semibold tabular">{k.value}</span>
+            </Link>
+          );
+        })}
+      </div>
 
       {warnings.length > 0 && <SupervisorWarnings warnings={warnings} />}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        {kpis.map((k) => (
-          <Link key={k.label} href={k.href} className="rounded-2xl bg-card p-4 ring-1 ring-line/80 transition hover:ring-brand/50">
-            <p className="text-xs text-muted">{k.label}</p>
-            <p className={`mt-1 text-3xl font-semibold tabular ${k.tone === "danger" && k.value > 0 ? "text-danger" : ""}`}>{k.value}</p>
-          </Link>
-        ))}
-      </div>
-
       <Card className="space-y-4 p-4 sm:p-5">
         <div role="tablist" aria-label="Queue" className="flex gap-6 border-b border-line">
-          {[["all", "All"], ["unassigned", "Unassigned"], ["mine", "My cases"]].map(([k, l]) => (
+          {[["all", "All"], ["unassigned", "No officer"], ["mine", "My cases"]].map(([k, l]) => (
             <Link
               key={k}
               href={qs({ tab: k })}
               role="tab"
               aria-selected={tab === k}
-              className={`-mb-px border-b-2 px-1 pb-2.5 text-sm ${tab === k ? "border-brand font-semibold text-ink" : "border-transparent text-muted hover:text-ink"}`}
+              className={`-mb-px whitespace-nowrap border-b-[3px] px-1 pb-2.5 text-[15px] ${tab === k ? "border-brand font-semibold text-ink" : "border-transparent text-muted hover:text-ink"}`}
             >
-              {l}
+              {l} <span className="tabular">{counts[k]}</span>
             </Link>
           ))}
         </div>
         <form className="space-y-2" action="/acc">
           <input type="hidden" name="tab" value={tab} />
           <div className="flex flex-wrap gap-2">
-            <input name="q" defaultValue={sp.q} placeholder="Search reference or name  ( / )" aria-label="Search by reference or name" className={`${ctl} min-w-56 flex-1`} />
-            <select name="status" defaultValue={sp.status ?? ""} aria-label="Status" className={ctl}>
+            <input name="q" defaultValue={sp.q} placeholder="Search reference, name or LSK number" aria-label="Search by reference or name" className={`${ctl} min-w-56 flex-1`} />
+            <select name="status" defaultValue={sp.status ?? ""} aria-label="Status" className={`${ctl} max-sm:flex-1`}>
               <option value="">Any status</option>
               {COMPLAINT_STATUSES.filter((s) => s !== "draft").map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
             </select>
-            <select name="urgency" defaultValue={sp.urgency ?? ""} aria-label="Urgency" className={ctl}>
+            <select name="urgency" defaultValue={sp.urgency ?? ""} aria-label="Urgency" className={`${ctl} max-sm:flex-1`}>
               <option value="">Any urgency</option>
               <option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option>
             </select>
-            <select name="sort" defaultValue={sort} aria-label="Sort" className={ctl}>
+            <select name="sort" defaultValue={sort} aria-label="Sort" className={`${ctl} max-sm:w-full`}>
               <option value="default">Sort: overdue, urgency, oldest</option>
               <option value="submitted">Sort: newest first</option>
               <option value="due">Sort: due date</option>

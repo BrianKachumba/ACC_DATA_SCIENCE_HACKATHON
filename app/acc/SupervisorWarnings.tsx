@@ -2,39 +2,54 @@
 import Link from "next/link";
 import { warningText, type SupervisorWarning } from "@/lib/warnings";
 
-export function SupervisorWarnings({ warnings }: { warnings: SupervisorWarning[] }) {
+const SHOWN = 2;
+
+/** One sentence. With many kinds of complaint, the list of kinds goes under "How this is worked out". */
+const headline = (w: SupervisorWarning) => (w.categories.length <= 2 ? warningText(w) : warningText({ ...w, categories: [] }));
+
+function Row({ w }: { w: SupervisorWarning }) {
   return (
-    <section aria-labelledby="sup-warnings" className="rounded-2xl bg-warn-soft p-4 ring-1 ring-warn/30">
-      <h2 id="sup-warnings" className="font-serif text-base font-semibold text-ink">
-        {warnings.length === 1 ? "1 pattern worth a look" : `${warnings.length} patterns worth a look`}
-      </h2>
-      <p className="text-xs text-muted">
-        Several complaints naming the same advocate (by LSK number) in a short time. These are complaints received, not findings;
-        none of them has been decided. Visible to supervisors only.
+    <li className="flex flex-wrap items-center justify-between gap-x-6">
+      <p className="min-w-0 flex-[1_1_20rem]">
+        <strong className="font-semibold">{headline(w)}</strong> {w.stats.unusual ? "That is more than chance would explain." : "Chance alone could explain this."}
       </p>
-      <p className="mt-1 text-xs text-muted">
-        &quot;Statistically unusual&quot; means the count would happen by chance less than 1 time in 20 even after allowing for checking every practising advocate (Poisson test, Bonferroni
-        correction). It assumes every advocate has a similar number of clients; a busy practice is named more often for that reason alone. It is a reason to look, never a conclusion.
-      </p>
-      <ul className="mt-2 space-y-1 text-sm">
-        {warnings.map((w) => (
-          <li key={w.lsk}>
-            {warningText(w)}{" "}
-            <Link href={`/acc?q=${encodeURIComponent(w.lsk)}`} className="text-brand underline">
-              See them
-            </Link>{" "}
-            <span className="text-xs text-muted">
-              ({w.first} to {w.last})
-            </span>{" "}
-            <span
-              className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${w.stats.unusual ? "bg-card text-warn ring-1 ring-warn/40" : "bg-card text-muted ring-1 ring-line"}`}
-              title={`Expected about ${w.stats.expected.toFixed(4)} complaints per advocate in ${w.windowDays} days if complaints fell evenly across practising advocates. Chance of ${w.count} or more: p = ${w.stats.pValue.toExponential(1)}; after allowing for checking every advocate: ${w.stats.adjustedP < 0.001 ? "< 0.001" : w.stats.adjustedP.toFixed(3)}.`}
-            >
-              {w.stats.unusual ? "Statistically unusual volume" : "Within chance"}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <Link href={`/acc?q=${encodeURIComponent(w.lsk)}`} className="inline-flex min-h-10 items-center font-semibold text-warn underline underline-offset-2">
+        See all {w.count}
+      </Link>
+    </li>
+  );
+}
+
+export function SupervisorWarnings({ warnings }: { warnings: SupervisorWarning[] }) {
+  const more = warnings.slice(SHOWN);
+  return (
+    <section aria-labelledby="sup-warnings" className="rounded-2xl bg-warn-soft px-5 py-4 text-[15px]">
+      <h2 id="sup-warnings" className="sr-only">Patterns worth a look</h2>
+      <ul className="space-y-2">{warnings.slice(0, SHOWN).map((w) => <Row key={w.lsk} w={w} />)}</ul>
+      {more.length > 0 && (
+        <details>
+          <summary className="cursor-pointer py-1 font-semibold text-warn">{more.length} more</summary>
+          <ul className="space-y-2">{more.map((w) => <Row key={w.lsk} w={w} />)}</ul>
+        </details>
+      )}
+      <details className="mt-1 text-[13px]">
+        <summary className="cursor-pointer py-1">Complaints received, not findings. How this is worked out</summary>
+        <div className="mt-1 max-w-4xl space-y-1.5 text-ink">
+          <p>
+            These are complaints naming the same advocate (by LSK number) in a short time. None has been decided. Only supervisors see this. A Poisson test asks how often the count would happen by chance if
+            complaints fell evenly across practising advocates, corrected (Bonferroni) for checking every one of them. It assumes every advocate has a similar number of clients; a busy practice is named more
+            often for that reason alone. It is a reason to look, never a conclusion.
+          </p>
+          <ul className="list-disc pl-5">
+            {warnings.map((w) => (
+              <li key={w.lsk}>
+                {warningText(w)} From {w.first} to {w.last}. Expected about {w.stats.expected.toFixed(4)}, received {w.count}. Chance of that many or more, for one advocate: {w.stats.pValue.toExponential(1)}; for any
+                advocate: {w.stats.adjustedP < 0.001 ? "less than 0.001" : w.stats.adjustedP.toFixed(3)}.
+              </li>
+            ))}
+          </ul>
+        </div>
+      </details>
     </section>
   );
 }

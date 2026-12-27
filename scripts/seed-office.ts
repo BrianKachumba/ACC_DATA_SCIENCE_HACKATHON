@@ -74,7 +74,7 @@ export async function seedOffice(sb: SupabaseClient, staff: Record<string, strin
   if (k) {
     const c = k as { id: string; structured_json: { advocate_details: { name: string | null; lsk_number: string | null } } };
     const adv = c.structured_json.advocate_details;
-    const link = await sb.from("advocate_reply_links").insert({ complaint_id: c.id, token_hash: `demo-${c.id}`, advocate_name: adv.name, advocate_lsk: adv.lsk_number, created_by: staff["officer.achieng"], respond_by: ago(-7).slice(0, 10), expires_at: ago(-20) }).select("id").single();
+    const link = await sb.from("advocate_reply_links").insert({ complaint_id: c.id, token_hash: `demo-${c.id}`, advocate_name: adv.name, advocate_lsk: adv.lsk_number, created_by: staff["officer.achieng"], created_at: ago(7), respond_by: ago(-7).slice(0, 10), expires_at: ago(-20) }).select("id").single();
     must(link, "reply link");
     must(
       await sb.from("advocate_responses").insert({ complaint_id: c.id, link_id: (link.data as { id: string }).id, responder_name: adv.name ?? "Advocate", submitted_at: ago(3), response_text: "I confirm that the buyer paid 1,200,000 shillings into my client account. The transfer was registered as the client says. I deducted my agreed fee of 60,000 shillings. The balance has not been released because the land rates clearance certificate is still pending." }),

@@ -27,7 +27,7 @@ export default function SimilarPanel({ complaintId }: { complaintId: string }) {
     setBusy(true);
     setError(null);
     try {
-      setData(await api(`/api/complaints/${complaintId}/similar`, { method: compute ? "POST" : "GET" }));
+      setData(await api(`/api/complaints/${complaintId}/similar`, { method: compute ? "POST" : "GET", wait: compute ? "Comparing complaints" : false }));
     } catch (e) {
       setError((e as Error).message);
     } finally {

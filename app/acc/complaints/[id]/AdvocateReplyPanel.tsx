@@ -1,7 +1,7 @@
 "use client";
 // Staff tab: make a reply link for the advocate, print the notice letter, read the response.
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/use-router";
 import { Badge, Button, Card, ErrorBox } from "@/components/ui";
 import { api } from "@/lib/fetcher";
 import { linkState } from "@/lib/reply/state";
@@ -37,7 +37,7 @@ export default function AdvocateReplyPanel({
     setBusy(true);
     setError(null);
     try {
-      const r = await api<{ url: string; token: string; respondBy: string }>(`/api/complaints/${complaintId}/advocate-link`, { method: "POST" });
+      const r = await api<{ url: string; token: string; respondBy: string }>(`/api/complaints/${complaintId}/advocate-link`, { method: "POST", wait: "Making the link" });
       setMade(r);
       router.refresh();
     } catch (e) {

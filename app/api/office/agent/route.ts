@@ -54,7 +54,7 @@ export async function POST(req: Request) {
     const runId = (run as { id: string }).id;
     let proposals: unknown[] = [];
     if (r.proposals.length) {
-      const res = await db.from("agent_proposals").insert(r.proposals.map((p) => ({ run_id: runId, kind: p.kind, title: p.title, detail: p.detail, payload: p.payload })) as never).select("id, kind, title, detail, status, outcome, created_at");
+      const res = await db.from("agent_proposals").insert(r.proposals.map((p) => ({ run_id: runId, kind: p.kind, title: p.title, detail: p.detail, payload: p.payload })) as never).select("id, kind, title, detail, payload, status, outcome, created_at");
       if (res.error) throw res.error;
       proposals = res.data ?? [];
     }

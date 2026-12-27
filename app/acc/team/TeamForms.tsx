@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/use-router";
 import { Badge, Button, Card, ErrorBox, Input, Label } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 import { COMPLAINT_CATEGORIES } from "@/lib/config/acc";

@@ -64,6 +64,7 @@ function SmsMeter({ text }: { text: string }) {
 
 export default function MessagesPanel(props: {
   complaintId: string;
+  startWith: "complainant" | "advocate";
   isSupervisor: boolean;
   letters: LetterRow[];
   ledger: Fact[];
@@ -81,7 +82,7 @@ export default function MessagesPanel(props: {
   run: (fn: () => Promise<unknown>) => void;
 }) {
   const toast = useToast();
-  const [to, setTo] = useState<"complainant" | "advocate">("complainant");
+  const [to, setTo] = useState<"complainant" | "advocate">(props.startWith);
   const [kind, setKind] = useState<"request" | "message">(props.canRequest ? "request" : "message");
   const [text, setText] = useState("");
   const [advText, setAdvText] = useState("");
@@ -101,8 +102,8 @@ export default function MessagesPanel(props: {
     props.run(async () => {
       const res =
         kind === "request"
-          ? await api<{ deliveries?: Delivery[] }>(`/api/complaints/${props.complaintId}/status`, { method: "PATCH", json: { to: "info_requested", note: text } })
-          : await api<{ deliveries?: Delivery[] }>(`/api/complaints/${props.complaintId}/messages`, { method: "POST", json: { recipient: "complainant", body: text } });
+          ? await api<{ deliveries?: Delivery[] }>(`/api/complaints/${props.complaintId}/status`, { method: "PATCH", json: { to: "info_requested", note: text }, wait: "Sending" })
+          : await api<{ deliveries?: Delivery[] }>(`/api/complaints/${props.complaintId}/messages`, { method: "POST", json: { recipient: "complainant", body: text }, wait: "Sending" });
       setText("");
       report(res.deliveries);
     });
@@ -113,6 +114,7 @@ export default function MessagesPanel(props: {
       const res = await api<{ deliveries?: Delivery[] }>(`/api/complaints/${props.complaintId}/messages`, {
         method: "POST",
         json: { recipient: "advocate", body: advText, phone: phone || null, email: email || null, include_reply_link: withLink && props.canLink, ...(ready.reason ? { override_reason: ready.reason } : {}) },
+        wait: "Sending",
       });
       setAdvText("");
       report(res.deliveries);

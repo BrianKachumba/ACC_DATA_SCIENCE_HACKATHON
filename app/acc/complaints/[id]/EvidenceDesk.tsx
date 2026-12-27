@@ -2,7 +2,7 @@
 // The evidence desk: add a paper, see what both readings say, confirm it, and see which payments
 // have a paper and which do not.
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/use-router";
 import { Badge, Button, Card, ErrorBox, Input, Select } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 import { api } from "@/lib/fetcher";
@@ -99,7 +99,7 @@ function PaperForm({ complaintId, p, canWork }: { complaintId: string; p: PaperR
       {error && <ErrorBox message={error} />}
       {!done && canWork && (
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" disabled={busy || todo.length > 0} onClick={() => act(() => api(`/api/complaints/${complaintId}/documents`, { method: "PATCH", json: { doc_id: p.id, fields: v } }), "Paper confirmed")}>
+          <Button size="sm" disabled={busy || todo.length > 0} onClick={() => act(() => api(`/api/complaints/${complaintId}/documents`, { method: "PATCH", json: { doc_id: p.id, fields: v }, wait: "Saving" }), "Paper confirmed")}>
             I have looked at the paper and this is right
           </Button>
           <Button size="sm" variant="ghost" disabled={busy} onClick={() => act(() => api(`/api/complaints/${complaintId}/documents`, { method: "DELETE", json: { doc_id: p.id } }), "Paper removed")}>
@@ -133,7 +133,7 @@ export default function EvidenceDesk({ complaintId, papers, ledger, listed, canW
       const body = new FormData();
       body.set("file", f);
       body.set("ok_to_read", ok ? "yes" : "no");
-      await api(`/api/complaints/${complaintId}/documents`, { method: "POST", body });
+      await api(`/api/complaints/${complaintId}/documents`, { method: "POST", body, wait: "Reading the paper twice" });
       if (input.current) input.current.value = "";
       setOk(false);
       setIsImage(false);
@@ -197,7 +197,7 @@ export default function EvidenceDesk({ complaintId, papers, ledger, listed, canW
             </label>
           )}
           {error && <ErrorBox message={error} />}
-          <Button size="sm" disabled={busy} onClick={upload}>
+          <Button size="sm" disabled={busy} onClick={upload} busy={busy}>
             {busy ? "Reading twice…" : "Add and read"}
           </Button>
         </Card>

@@ -2,7 +2,7 @@
 // Writing to the advocate: draft a letter, see every value in it traced to the file, and send it,
 // or ask a supervisor when the check finds something.
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/use-router";
 import clsx from "clsx";
 import { Badge, Button, ErrorBox, Input, Label, Select, Textarea } from "@/components/ui";
 import MadeBy from "@/components/MadeBy";
@@ -74,7 +74,7 @@ export default function LetterDesk(props: {
     if (text.trim().length < 2) return;
     const t = setTimeout(async () => {
       try {
-        const r = await api<{ check: LetterCheck; by_rule: boolean }>(`/api/complaints/${complaintId}/letters`, { method: "POST", json: { action: "check", body: text } });
+        const r = await api<{ check: LetterCheck; by_rule: boolean }>(`/api/complaints/${complaintId}/letters`, { method: "POST", json: { action: "check", body: text }, wait: false });
         setCheck({ text, ...r });
       } catch (e) {
         setError((e as Error).message);
@@ -96,13 +96,13 @@ export default function LetterDesk(props: {
   }
   const draft = () =>
     act("draft", async () => {
-      const r = await api<{ body: string; made_by: "ai" | "rules"; model: string | null }>(`/api/complaints/${complaintId}/letters`, { method: "POST", json: { action: "draft", purpose, lang, note, reply_by: replyBy } });
+      const r = await api<{ body: string; made_by: "ai" | "rules"; model: string | null }>(`/api/complaints/${complaintId}/letters`, { method: "POST", json: { action: "draft", purpose, lang, note, reply_by: replyBy }, wait: "Writing the letter" });
       props.setText(r.body);
       setMade({ by: r.made_by, model: r.model });
     });
   const ask = () =>
     act("ask", async () => {
-      await api(`/api/complaints/${complaintId}/letters`, { method: "POST", json: { action: "ask", body: text, reason } });
+      await api(`/api/complaints/${complaintId}/letters`, { method: "POST", json: { action: "ask", body: text, reason }, wait: "Sending to a supervisor" });
       toast("Sent to a supervisor");
       setReason("");
       router.refresh();
@@ -143,7 +143,7 @@ export default function LetterDesk(props: {
             <Label htmlFor="lt-n" hint="Optional">Anything to ask about in particular</Label>
             <Input id="lt-n" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />
           </div>
-          <Button size="sm" variant="secondary" disabled={!!busy} onClick={draft}>
+          <Button size="sm" variant="secondary" disabled={!!busy} onClick={draft} busy={busy === "draft"}>
             {busy === "draft" ? "Drafting…" : "Draft it"}
           </Button>
         </div>

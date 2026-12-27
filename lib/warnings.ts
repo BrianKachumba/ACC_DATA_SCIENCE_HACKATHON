@@ -107,6 +107,7 @@ export function supervisorWarnings(
 export function warningText(w: SupervisorWarning): string {
   const who = w.advocateName ? `${w.advocateName} (${w.lsk})` : w.lsk;
   if (w.categories.length === 1) return `${w.count} complaints received in the last ${w.windowDays} days about ${w.categories[0].name.toLowerCase()} name ${who}.`;
+  if (!w.categories.length) return `${w.count} complaints received in the last ${w.windowDays} days name ${who}.`;
   const parts = w.categories.map((c) => `${c.count} about ${c.name.toLowerCase()}`);
   const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
   return `${w.count} complaints received in the last ${w.windowDays} days name ${who}: ${list}.`;

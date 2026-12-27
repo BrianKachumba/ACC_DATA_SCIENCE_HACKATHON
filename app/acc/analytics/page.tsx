@@ -51,7 +51,7 @@ export default async function AnalyticsPage() {
       <QueueSimulator />
       <Card>
         <h2 className="font-serif text-lg font-semibold">Repeat complaints received about the same advocate</h2>
-        <p className="text-xs text-muted">Matched by a well-formed LSK number, taken from the complainant\u2019s own words or the case record, never guessed by the AI. These are complaints received, not findings. Visible to supervisors only.</p>
+        <p className="text-xs text-muted">Matched by a well-formed LSK number, taken from the complainant&rsquo;s own words or the case record, never guessed by the AI. These are complaints received, not findings. Visible to supervisors only.</p>
         {a.repeatAdvocates.length === 0 ? (
           <p className="mt-3 text-sm text-muted">No advocate has more than one complaint received.</p>
         ) : (

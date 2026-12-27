@@ -5,7 +5,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { Badge, Breadcrumbs, Button, Card, ErrorBox, Input, Label, Select, Spinner, Textarea } from "@/components/ui";
+import { Badge, Breadcrumbs, Button, Card, ErrorBox, Input, Label, Select, Textarea } from "@/components/ui";
+import { Working } from "@/components/Waiting";
 import { api } from "@/lib/fetcher";
 import { DEMO_INTAKE_EMAIL, DEMO_RECEIVED } from "@/lib/intake/demo";
 import type { IntakeChannel, IntakeReview, ReviewedFact } from "@/lib/intake/review";
@@ -66,7 +67,7 @@ export default function IntakeWorkbench({ officerName, today, categories }: { of
     try {
       const fd = new FormData();
       fd.append("file", file);
-      const r = await api<{ text: string; pages: number; truncated: boolean; file_name: string }>("/api/intake/pdf", { method: "POST", body: fd });
+      const r = await api<{ text: string; pages: number; truncated: boolean; file_name: string }>("/api/intake/pdf", { method: "POST", body: fd, wait: false });
       setText(r.text);
       setFileName(r.file_name);
       if (channel === "email") setChannel("letter");
@@ -97,7 +98,7 @@ export default function IntakeWorkbench({ officerName, today, categories }: { of
     setBusy("Reading the message. This usually takes 10 to 30 seconds…");
     setError(null);
     try {
-      const r = await api<ExtractResponse>("/api/intake/extract", { method: "POST", json: { channel, received_on: receivedOn, text } });
+      const r = await api<ExtractResponse>("/api/intake/extract", { method: "POST", json: { channel, received_on: receivedOn, text }, wait: false });
       setAi(r);
       loadForm(r);
       setStep("review");
@@ -119,6 +120,7 @@ export default function IntakeWorkbench({ officerName, today, categories }: { of
     try {
       const r = await api<{ duplicates: DuplicateCandidate[] }>("/api/intake/duplicates", {
         method: "POST",
+        wait: false,
         json: {
           advocate_lsk: advocate.lsk_number || null,
           advocate_name: advocate.name || null,
@@ -143,6 +145,7 @@ export default function IntakeWorkbench({ officerName, today, categories }: { of
     try {
       const r = await api<DoneResponse>("/api/intake", {
         method: "POST",
+        wait: false,
         json: {
           channel,
           received_on: receivedOn,
@@ -215,7 +218,7 @@ export default function IntakeWorkbench({ officerName, today, categories }: { of
             </div>
           </div>
           {error && <ErrorBox message={error} />}
-          {busy ? <Spinner label={busy} /> : (
+          {busy ? <Working label={busy} /> : (
             <div className="flex flex-wrap gap-2">
               <Button disabled={text.trim().length < 40} onClick={extract}>Draft with AI</Button>
               <Button variant="secondary" disabled={text.trim().length < 20} onClick={byHand}>Fill in by hand</Button>
@@ -355,7 +358,7 @@ export default function IntakeWorkbench({ officerName, today, categories }: { of
             )}
             <p className="text-xs text-muted">Registering creates a complaint with a reference number. Triage and the similar-complaints check then run as for portal complaints. {officerName ? `Registered by ${officerName}.` : ""}</p>
             {error && <ErrorBox message={error} />}
-            {busy ? <Spinner label={busy} /> : (
+            {busy ? <Working label={busy} /> : (
               <Button disabled={!canConfirm} onClick={confirm}>Register complaint</Button>
             )}
             {!canConfirm && !busy && <p className="text-xs text-muted">Add at least one issue and a phone number or email address.</p>}

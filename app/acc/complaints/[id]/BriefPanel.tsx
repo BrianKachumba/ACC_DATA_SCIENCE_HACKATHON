@@ -16,7 +16,13 @@ function Refs({ refs, facts, open }: { refs: string[]; facts: Map<string, Fact>;
       {refs.map((r) => {
         const f = facts.get(r);
         return (
-          <button key={r} type="button" onClick={() => open(r)} className="rounded bg-paper px-1.5 py-0.5 font-mono text-[11px] text-brand ring-1 ring-line hover:ring-brand" title={f ? `${AUTHOR_LABEL[f.who]}: ${f.text}` : r}>
+          <button
+            key={r}
+            type="button"
+            onClick={() => open(r)}
+            className="min-h-6 rounded-md bg-brand-soft px-1.5 text-xs font-semibold text-brand hover:ring-1 hover:ring-brand"
+            title={f ? `${AUTHOR_LABEL[f.who]}: ${f.text}` : r}
+          >
             {r}
           </button>
         );
@@ -25,7 +31,19 @@ function Refs({ refs, facts, open }: { refs: string[]; facts: Map<string, Fact>;
   );
 }
 
-export default function BriefPanel({ complaintId, saved, ledger, factsHash }: { complaintId: string; saved: SavedBrief | null; ledger: Fact[]; factsHash: string }) {
+export default function BriefPanel({
+  complaintId,
+  saved,
+  ledger,
+  factsHash,
+  onAsk,
+}: {
+  complaintId: string;
+  saved: SavedBrief | null;
+  ledger: Fact[];
+  factsHash: string;
+  /** Opens the letter to the advocate. */ onAsk?: () => void;
+}) {
   const [b, setB] = useState(saved);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +56,7 @@ export default function BriefPanel({ complaintId, saved, ledger, factsHash }: { 
     setBusy(true);
     setError(null);
     try {
-      setB((await api<{ brief: SavedBrief }>(`/api/complaints/${complaintId}/brief`, { method: "POST" })).brief);
+      setB((await api<{ brief: SavedBrief }>(`/api/complaints/${complaintId}/brief`, { method: "POST", wait: "Reading the file" })).brief);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -51,10 +69,10 @@ export default function BriefPanel({ complaintId, saved, ledger, factsHash }: { 
       <Card className="space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 className="font-serif text-lg font-semibold">Case brief</h3>
-            <p className="text-sm text-muted">What each side says, point by point. Read it, then check the parts marked disputed or not answered.</p>
+            <h2 className="font-serif text-2xl font-semibold">Case brief</h2>
+            <p className="mt-0.5 text-muted">Both sides, point by point. Tap a fact number to see where it comes from.</p>
           </div>
-          <Button size="sm" variant={b && !stale ? "secondary" : "primary"} disabled={busy} onClick={write}>
+          <Button size="sm" variant={b && !stale ? "secondary" : "primary"} disabled={busy} onClick={write} busy={busy}>
             {busy ? "Reading the file…" : b ? "Write it again" : "Write the brief"}
           </Button>
         </div>
@@ -63,8 +81,12 @@ export default function BriefPanel({ complaintId, saved, ledger, factsHash }: { 
         {b && (
           <>
             <MadeBy by={b.made_by} model={b.model} />
-            {b.made_by === "rules" && <p className="text-xs text-muted">The matching of replies to allegations below is a rough guide: on test replies it was right about 2 times in 3. Read the reply itself before relying on it.</p>}
-            <ul className="list-disc space-y-1 pl-5 text-sm">
+            {b.made_by === "rules" && (
+              <p className="text-xs text-muted">
+                The matching of replies to allegations below is a rough guide: on test replies it was right about 2 times in 3. Read the reply itself before relying on it.
+              </p>
+            )}
+            <ul className="space-y-1.5">
               {b.brief.summary.map((p, i) => (
                 <li key={i}>
                   {p.text}
@@ -72,58 +94,57 @@ export default function BriefPanel({ complaintId, saved, ledger, factsHash }: { 
                 </li>
               ))}
             </ul>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[36rem] text-sm">
-                <thead className="text-left text-xs text-muted">
-                  <tr>
-                    <th className="py-1 pr-3">Complainant says</th>
-                    <th className="py-1 pr-3">Advocate says</th>
-                    <th className="py-1">Where it stands</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {b.brief.issues.map((x, i) => (
-                    <tr key={i} className="border-t border-line/60 align-top">
-                      <td className="w-[42%] py-2 pr-3">
-                        <span className="block text-xs text-muted">{x.issue}</span>
-                        {x.complainant.text}
-                        <Refs refs={x.complainant.refs} facts={facts} open={setFact} />
-                      </td>
-                      <td className="w-[38%] py-2 pr-3">
-                        {x.advocate ? (
-                          <>
-                            {x.advocate.text}
-                            <Refs refs={x.advocate.refs} facts={facts} open={setFact} />
-                          </>
-                        ) : (
-                          <span className="text-muted">Nothing yet</span>
-                        )}
-                      </td>
-                      <td className="py-2">
-                        <Badge tone={x.stance === "disputed" ? "warn" : x.stance === "agreed" ? "brand" : "neutral"}>{STANCE_LABEL[x.stance]}</Badge>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div role="table" aria-label="Both sides, point by point">
+              <div role="row" className="hidden gap-7 pb-2 text-sm font-semibold text-muted md:grid md:grid-cols-[1.15fr_1.1fr_9rem]">
+                <span role="columnheader">Complainant says</span>
+                <span role="columnheader">Advocate says</span>
+                <span role="columnheader">Where it stands</span>
+              </div>
+              {b.brief.issues.map((x, i) => (
+                <div role="row" key={i} className="grid gap-x-7 gap-y-2 border-t border-line py-4 md:grid-cols-[1.15fr_1.1fr_9rem]">
+                  <div role="cell">
+                    <span className="block text-[13px] text-muted">{x.issue}</span>
+                    {x.complainant.text}
+                    <Refs refs={x.complainant.refs} facts={facts} open={setFact} />
+                  </div>
+                  <div role="cell">
+                    <span className="block text-[13px] text-muted md:hidden">Advocate</span>
+                    {x.advocate ? (
+                      <>
+                        {x.advocate.text}
+                        <Refs refs={x.advocate.refs} facts={facts} open={setFact} />
+                      </>
+                    ) : (
+                      <span className="text-muted">Nothing yet</span>
+                    )}
+                  </div>
+                  <div role="cell">
+                    <Badge tone={x.stance === "disputed" ? "accent" : x.stance === "agreed" ? "brand" : "warn"}>{STANCE_LABEL[x.stance]}</Badge>
+                  </div>
+                </div>
+              ))}
             </div>
             {b.brief.still_needed.length > 0 && (
-              <div>
-                <p className="text-sm font-medium">Would settle an open point</p>
-                <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
-                  {b.brief.still_needed.map((p, i) => (
-                    <li key={i}>
-                      {p.text}
-                      <Refs refs={p.refs} facts={facts} open={setFact} />
-                    </li>
-                  ))}
-                </ul>
+              <div className="flex flex-wrap items-end justify-between gap-4 border-t border-line pt-4">
+                <div className="min-w-0 flex-[1_1_20rem]">
+                  <p className="font-semibold">Still needed</p>
+                  <ul className="mt-1 space-y-1">
+                    {b.brief.still_needed.map((p, i) => (
+                      <li key={i}>
+                        {p.text}
+                        <Refs refs={p.refs} facts={facts} open={setFact} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                {onAsk && <Button onClick={onAsk}>Draft a letter asking for it</Button>}
               </div>
             )}
             {b.dropped.length > 0 && (
               <details className="text-xs text-muted">
                 <summary className="cursor-pointer">
-                  {b.dropped.length} point{b.dropped.length > 1 ? "s" : ""} the AI wrote {b.dropped.length > 1 ? "were" : "was"} left out because the file does not support {b.dropped.length > 1 ? "them" : "it"}
+                  {b.dropped.length} point{b.dropped.length > 1 ? "s" : ""} the AI wrote {b.dropped.length > 1 ? "were" : "was"} left out because the file does not support{" "}
+                  {b.dropped.length > 1 ? "them" : "it"}
                 </summary>
                 <ul className="mt-1 list-disc pl-5">
                   {b.dropped.map((d, i) => (
@@ -137,7 +158,10 @@ export default function BriefPanel({ complaintId, saved, ledger, factsHash }: { 
           </>
         )}
         {shown && (
-          <div role="status" className="rounded-lg bg-paper p-3 text-sm ring-1 ring-line">
+          <div role="status" className="sticky bottom-4 rounded-xl bg-card p-4 shadow-xl ring-1 ring-line">
+            <button type="button" onClick={() => setFact(null)} className="float-right min-h-8 px-2 text-sm text-brand underline">
+              Close
+            </button>
             <p className="text-xs text-muted">
               {shown.id} · {AUTHOR_LABEL[shown.who]}
               {shown.date ? ` · ${shown.date}` : ""}

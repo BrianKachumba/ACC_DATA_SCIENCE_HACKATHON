@@ -12,12 +12,23 @@ import { RULE_TEXT, STRATEGY, checkPlan, solvePlan, type Plan, type StaffMember,
 import { OfficeRule, readBack, ruleApplies } from "./rules";
 import type { OfficeCase, OfficeState } from "./state";
 
+/** What the supervisor sees of a plan. Never read when it is approved: only `moves` and `away` are. */
+export type PlanView = {
+  late_with_plan: number;
+  late_if_nothing_moves: number | null;
+  days: number;
+  /** Cases of the officer who is away that stay with them. */
+  stays: number;
+  moves: { reference: string; about: string; from: string | null; to: string; why: string }[];
+  not_placed: { reference: string; why: string }[];
+};
+
 export type Proposal =
-  | { kind: "reassign"; title: string; detail: string[]; payload: { moves: { caseId: string; reference: string; from: string | null; to: string }[]; away?: { staffId: string; from: string; to: string } | null } }
+  | { kind: "reassign"; title: string; detail: string[]; payload: { moves: { caseId: string; reference: string; from: string | null; to: string }[]; away?: { staffId: string; from: string; to: string } | null; view?: PlanView } }
   | { kind: "rule"; title: string; detail: string[]; payload: { rule: OfficeRule; readback: string } }
   | { kind: "send_back"; title: string; detail: string[]; payload: { caseId: string; reference: string; reason: string } };
 
-export type ToolContext = { state: OfficeState; plans: Map<string, { plan: Plan; pool: string[]; away: { staffId: string; from: string; to: string } | null }>; proposals: Proposal[]; best?: string };
+export type ToolContext = { state: OfficeState; plans: Map<string, { plan: Plan; pool: string[]; away: { staffId: string; from: string; to: string } | null; late: number; lateNow: number | null }>; proposals: Proposal[]; best?: string };
 export const newContext = (state: OfficeState): ToolContext => ({ state, plans: new Map(), proposals: [] });
 
 const DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -163,6 +174,7 @@ export const TOOLS = {
       const P = new Set(pool);
       // What each plan does to deadlines, on the same draws, next to doing nothing.
       const late = (reassign?: Record<string, string>) => r1(forecast(staff, open, st.today, { days: 60, runs: 400, scenario: { reassign } }).late.mean);
+      const left = away ? late() : null;
       const seen = new Set<string>();
       const plans: Record<string, unknown>[] = [];
       for (const strategy of Object.keys(STRATEGY) as Strategy[]) {
@@ -173,19 +185,19 @@ export const TOOLS = {
         const broken = checkPlan(staff, open, P, plan.assignments, st.today);
         if (broken.length) continue; // never shown: the independent check disagrees with the solver
         const id = "ABC"[plans.length];
-        cx.plans.set(id, { plan, pool, away });
+        const expected = late(Object.fromEntries(plan.assignments.map((x) => [x.caseId, x.to])));
+        cx.plans.set(id, { plan, pool, away, late: expected, lateNow: left });
         plans.push({
           plan: id,
           aim: STRATEGY[strategy].label,
           cases_moved: plan.moves,
-          late_cases_expected: late(Object.fromEntries(plan.assignments.map((x) => [x.caseId, x.to]))),
+          late_cases_expected: expected,
           cases_not_placed: plan.unplaced.length,
           not_placed: plan.unplaced.slice(0, 5).map((u) => ({ reference: u.reference, why: summariseReasons(u.reasons) })),
           load_after: plan.load.map((l) => ({ officer: l.name, before: l.before, after: l.after, limit: l.limit })),
           moves: plan.assignments.filter((x) => x.from !== x.to).slice(0, 15).map((x) => ({ reference: x.reference, to: nameOf(st, x.to), why: x.why.join(", ") || "has room" })),
         });
       }
-      const left = away ? late() : null;
       const best = [...plans].sort((x, y) => Number(x.late_cases_expected) - Number(y.late_cases_expected) || Number(x.cases_moved) - Number(y.cases_moved))[0];
       cx.best = best?.plan as string | undefined;
       return { ...(best ? { best_plan: best.plan } : {}), ...(left !== null ? { days_ahead: 60, late_cases_expected_if_nothing_moves: left, moving_helps: !!best && Number(best.late_cases_expected) < left } : {}), ...(away ? { away: { officer: nameOf(st, away.staffId), from: away.from, to: away.to } } : {}), cases_to_place: pool.length, rules_broken: 0, plans };
@@ -206,7 +218,18 @@ export const TOOLS = {
         kind: "reassign",
         title: p.away ? `Cover for ${nameOf(cx.state, p.away.staffId)}, ${p.away.from} to ${p.away.to}: move ${n} case${n > 1 ? "s" : ""}` : `Assign ${n} case${n > 1 ? "s" : ""}`,
         detail: [...moves.map((m) => `${m.reference}: ${nameOf(cx.state, m.from)} → ${nameOf(cx.state, m.to)}`), ...p.plan.unplaced.map((u) => `${u.reference}: no officer fits (${summariseReasons(u.reasons)})`)],
-        payload: { moves, away: p.away },
+        payload: {
+          moves,
+          away: p.away,
+          view: {
+            late_with_plan: p.late,
+            late_if_nothing_moves: p.lateNow,
+            days: 60,
+            stays: p.pool.length - n - p.plan.unplaced.length,
+            moves: p.plan.assignments.filter((x) => x.from !== x.to).map((x) => ({ reference: x.reference, about: cx.state.cases.find((c) => c.id === x.caseId)?.category ?? "Not yet categorised", from: x.from ? nameOf(cx.state, x.from) : null, to: nameOf(cx.state, x.to), why: x.why.join(", ") || "has room" })),
+            not_placed: p.plan.unplaced.map((u) => ({ reference: u.reference, why: summariseReasons(u.reasons) })),
+          },
+        },
       });
       return { waiting_for_approval: true, cases: n };
     },

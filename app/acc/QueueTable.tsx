@@ -1,11 +1,13 @@
 "use client";
-// Queue table: whole rows are clickable, the header stays visible while scrolling, numbers
-// line up, urgency pills carry an icon as well as a colour, and staff can move with the
+// Queue table: whole rows are clickable, the header stays visible while scrolling, late cases are
+// the only red on the page, and on phones each row becomes a card. Staff can move with the
 // keyboard (j / k or arrow keys, Enter to open, / to search, ? for help).
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useRouter } from "@/lib/use-router";
 import clsx from "clsx";
-import { AlertTriangle, ArrowDown, Clock, Keyboard, Minus } from "lucide-react";
+import { Keyboard } from "lucide-react";
+import { Person } from "@/components/ui";
 
 export type QueueRow = {
   id: string;
@@ -18,17 +20,26 @@ export type QueueRow = {
   status: string;
   officer: string | null;
   due: string | null;
+  /** Days to the due date; negative when it has passed. */
+  dueIn: number | null;
   overdue: boolean;
   /** The 30-day clock is paused while the ACC waits for the complainant. */
   paused?: boolean;
   channel: string;
 };
 
-const URGENCY = {
-  high: { icon: AlertTriangle, cls: "bg-danger-soft text-danger", label: "High" },
-  medium: { icon: Minus, cls: "bg-warn-soft text-warn", label: "Medium" },
-  low: { icon: ArrowDown, cls: "bg-paper text-muted ring-1 ring-line", label: "Low" },
-} as const;
+const days = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
+
+function Due({ r }: { r: QueueRow }) {
+  if (!r.due || r.dueIn === null) return <span className="text-muted">Not set</span>;
+  if (r.overdue) return <span className="font-bold text-danger" title={r.due}>{days(-r.dueIn)} late</span>;
+  if (r.paused) return <span className="text-muted" title={`Due ${r.due}. The clock is paused while the ACC waits for the complainant.`}>Paused</span>;
+  if (r.dueIn < 0) return <span className="text-muted" title={r.due}>Finished</span>;
+  return <span title={r.due}>{r.dueIn === 0 ? "Today" : `in ${days(r.dueIn)}`}</span>;
+}
+const Status = ({ children }: { children: string }) => <span className="whitespace-nowrap rounded-full bg-paper px-2.5 py-0.5 text-[13px] font-semibold ring-1 ring-line">{children}</span>;
+const Suggested = () => <span className="ml-1.5 rounded bg-accent-soft px-1.5 text-[11px] font-semibold text-accent" title="Suggested by the AI; no officer has confirmed it yet">AI</span>;
+const urgency = (u: QueueRow["urgency"]) => (u ? <span className={u === "high" ? "font-semibold" : ""}>{u[0].toUpperCase() + u.slice(1)}</span> : <span className="text-muted">Pending</span>);
 
 export default function QueueTable({ rows }: { rows: QueueRow[] }) {
   const router = useRouter();
@@ -62,91 +73,86 @@ export default function QueueTable({ rows }: { rows: QueueRow[] }) {
   }, [rows, active, router]);
 
   useEffect(() => {
-    bodyRef.current?.children[active]?.scrollIntoView({ block: "nearest" });
+    if (active >= 0) bodyRef.current?.children[active]?.scrollIntoView({ block: "nearest" });
   }, [active]);
 
   return (
     <div>
-      <div className="max-h-[70vh] overflow-auto rounded-xl ring-1 ring-line/80">
-        <table className="w-full min-w-[880px] text-left text-sm">
-          <thead className="sticky top-0 z-10 bg-card text-xs uppercase tracking-wide text-muted shadow-[0_1px_0_var(--color-line)]">
-            <tr>
-              <th scope="col" className="px-4 py-3 font-medium">Reference</th>
-              <th scope="col" className="px-3 py-3 font-medium">Category</th>
-              <th scope="col" className="px-3 py-3 font-medium">Received</th>
-              <th scope="col" className="px-3 py-3 font-medium">Via</th>
-              <th scope="col" className="px-3 py-3 font-medium">Urgency</th>
-              <th scope="col" className="px-3 py-3 text-right font-medium">Complete</th>
-              <th scope="col" className="px-3 py-3 font-medium">Status</th>
-              <th scope="col" className="px-3 py-3 font-medium">Officer</th>
-              <th scope="col" className="px-4 py-3 font-medium">Due</th>
-            </tr>
-          </thead>
-          <tbody ref={bodyRef} className="bg-card">
-            {rows.length === 0 && (
+      {rows.length === 0 && <p className="rounded-xl bg-paper px-4 py-10 text-center text-muted">No complaints match these filters.</p>}
+
+      {/* Phones: one card for each complaint. */}
+      <ul className="-mx-4 divide-y divide-line border-y border-line md:hidden">
+        {rows.map((r) => (
+          <li key={r.id}>
+            <Link href={`/acc/complaints/${r.id}`} className="block px-4 py-3.5 hover:bg-paper">
+              <span className="flex items-baseline justify-between gap-3">
+                <span className="font-semibold text-brand">{r.reference}</span>
+                <span className="text-sm"><Due r={r} /></span>
+              </span>
+              <span className="mt-0.5 block">{r.category}{r.categoryIsAi && <Suggested />}</span>
+              <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
+                <Status>{r.status}</Status>
+                <span>{urgency(r.urgency)}{r.urgency && " urgency"}</span>
+                <span className="text-muted">{r.officer?.replace(/^Officer /, "") ?? "No officer yet"}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      {rows.length > 0 && (
+        <div className="hidden max-h-[75vh] overflow-auto rounded-xl ring-1 ring-line md:block">
+          <table className="w-full min-w-[56rem] text-left text-[15px]">
+            <thead className="sticky top-0 z-10 bg-paper text-[13px] text-muted shadow-[0_1px_0_var(--color-line)]">
               <tr>
-                <td colSpan={9} className="py-12 text-center text-muted">
-                  No complaints match these filters.
-                </td>
+                <th scope="col" className="px-4 py-2.5 font-semibold">Reference</th>
+                <th scope="col" className="px-3 py-2.5 font-semibold">What it is about</th>
+                <th scope="col" className="px-3 py-2.5 font-semibold">Came by</th>
+                <th scope="col" className="px-3 py-2.5 font-semibold">Urgency</th>
+                <th scope="col" className="px-3 py-2.5 font-semibold">Status</th>
+                <th scope="col" className="px-3 py-2.5 font-semibold">Officer</th>
+                <th scope="col" className="px-4 py-2.5 text-right font-semibold">Due</th>
               </tr>
-            )}
-            {rows.map((r, i) => {
-              const u = r.urgency ? URGENCY[r.urgency] : null;
-              const href = `/acc/complaints/${r.id}`;
-              return (
-                <tr
-                  key={r.id}
-                  onClick={() => router.push(href)}
-                  aria-selected={i === active}
-                  className={clsx(
-                    "cursor-pointer border-t border-line/60 transition-colors hover:bg-paper",
-                    i === active && "bg-brand-soft/60 outline outline-2 -outline-offset-2 outline-brand",
-                  )}
-                >
-                  <td className="whitespace-nowrap px-4 py-3 font-mono text-[13px]">
-                    {/* A real link keeps the row reachable by Tab and opens in a new tab with Ctrl/Cmd-click. */}
-                    <a href={href} onClick={(e) => e.stopPropagation()} className="font-medium text-brand hover:underline">
-                      {r.reference}
-                    </a>
-                  </td>
-                  <td className="px-3 py-3">
-                    {r.category}
-                    {r.categoryIsAi && <span className="ml-1 rounded bg-accent-soft px-1 text-[11px] text-accent">AI</span>}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-3 text-muted tabular">{r.submitted}</td>
-                  <td className="whitespace-nowrap px-3 py-3 text-muted">{r.channel}</td>
-                  <td className="px-3 py-3">
-                    {u ? (
-                      <span className={clsx("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium", u.cls)}>
-                        <u.icon className="h-3 w-3" aria-hidden /> {u.label}
-                      </span>
-                    ) : (
-                      <span className="text-xs text-muted">Pending</span>
-                    )}
-                  </td>
-                  <td className="px-3 py-3 text-right tabular">{r.completeness == null ? "—" : `${r.completeness}%`}</td>
-                  <td className="whitespace-nowrap px-3 py-3">{r.status}</td>
-                  <td className="px-3 py-3">{r.officer ?? <span className="text-muted">Unassigned</span>}</td>
-                  <td className="whitespace-nowrap px-4 py-3 tabular">
-                    {r.overdue ? (
-                      <span className="inline-flex items-center gap-1 font-medium text-danger">
-                        <Clock className="h-3.5 w-3.5" aria-hidden /> {r.due} · Overdue
-                      </span>
-                    ) : r.paused ? (
-                      <span className="text-muted" title="The clock is paused while the ACC waits for the complainant">{r.due} · Paused</span>
-                    ) : (
-                      r.due ?? "—"
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody ref={bodyRef} className="bg-card">
+              {rows.map((r, i) => {
+                const href = `/acc/complaints/${r.id}`;
+                return (
+                  <tr
+                    key={r.id}
+                    onClick={() => router.push(href)}
+                    aria-selected={i === active}
+                    className={clsx("cursor-pointer border-t border-line transition-colors hover:bg-paper", i === active && "bg-brand-soft/60 outline outline-2 -outline-offset-2 outline-brand")}
+                  >
+                    <td className="whitespace-nowrap px-4 py-3">
+                      {/* A real link keeps the row reachable by Tab and opens in a new tab with Ctrl/Cmd-click. */}
+                      <Link href={href} onClick={(e) => e.stopPropagation()} className="font-semibold text-brand underline underline-offset-2">
+                        {r.reference}
+                      </Link>
+                    </td>
+                    <td className="px-3 py-3">
+                      {r.category}
+                      {r.categoryIsAi && <Suggested />}
+                      {r.completeness !== null && <span className="block text-[13px] text-muted tabular">{r.completeness}% complete</span>}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-3">
+                      {r.channel}
+                      <span className="block text-[13px] text-muted">{r.submitted}</span>
+                    </td>
+                    <td className="px-3 py-3">{urgency(r.urgency)}</td>
+                    <td className="px-3 py-3"><Status>{r.status}</Status></td>
+                    <td className="px-3 py-3">{r.officer ? <Person name={r.officer} /> : <span className="text-muted">No officer yet</span>}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-right tabular"><Due r={r} /></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
       <div className="mt-2 flex items-center justify-between text-xs text-muted">
         <span className="tabular">{rows.length} complaint{rows.length === 1 ? "" : "s"}</span>
-        <button onClick={() => setHelp(!help)} className="inline-flex items-center gap-1 hover:text-ink">
+        <button onClick={() => setHelp(!help)} className="hidden items-center gap-1 hover:text-ink md:inline-flex">
           <Keyboard className="h-3.5 w-3.5" aria-hidden /> Keyboard shortcuts <kbd className="rounded bg-paper px-1 ring-1 ring-line">?</kbd>
         </button>
       </div>

@@ -14,8 +14,9 @@ export default async function AssistantPage() {
   const { supabase } = await requirePageRole(["supervisor"]);
   const office = await loadOffice();
   const today = runTool("office_today", {}, newContext(office));
+  const n = (k: string) => Number((today.result as Record<string, unknown>)[k] ?? 0);
   const [{ data: proposals }, { data: letters }, { data: runs }] = await Promise.all([
-    supabase.from("agent_proposals").select("id, kind, title, detail, status, outcome, created_at").order("created_at", { ascending: false }).limit(20),
+    supabase.from("agent_proposals").select("id, kind, title, detail, payload, status, outcome, created_at").order("created_at", { ascending: false }).limit(20),
     supabase.from("staff_letters").select("id, complaint_id, body, verdict, findings, reason, created_by, created_at").eq("status", "waiting").order("created_at"),
     supabase.from("agent_runs").select("id, question, answer, made_by, model, steps, problems, created_at").order("created_at", { ascending: false }).limit(5),
   ]);
@@ -23,10 +24,18 @@ export default async function AssistantPage() {
   const name = new Map(office.staff.map((s) => [s.id, s.name]));
   return (
     <>
-      <PageHeader title="Assistant" subtitle="Ask about the caseload in plain words. It looks things up and prepares plans; nothing changes until you approve it." />
+      <PageHeader title="Ask about the caseload" />
       {!office.ready && <p className="mb-4 rounded-lg bg-warn-soft p-3 text-sm ring-1 ring-warn/30">The assistant&apos;s tables are not in the database yet. Apply migration 0015_staff_tools.sql in Supabase.</p>}
       <Assistant
-        briefing={describe(today)}
+        briefing={describe(today).split("Look at these first:\n")[1] ?? "Nothing is urgent today."}
+        today={[
+          { label: "overdue", n: n("overdue"), late: true },
+          { label: "due in the next 7 days", n: n("due_in_7_days") },
+          { label: "with no officer", n: n("no_officer") },
+          { label: "with no action for over 14 days", n: n("no_action_for_over_14_days") },
+          { label: "waiting for you to close", n: n("waiting_for_you_to_close") },
+          { label: "flagged by your rules", n: n("flagged_by_your_rules") },
+        ]}
         proposals={(proposals ?? []) as unknown as ProposalRow[]}
         letters={((letters ?? []) as unknown as Omit<LetterWaiting, "reference" | "officer">[]).map((l) => ({ ...l, reference: ref.get(l.complaint_id) ?? "", officer: name.get(l.created_by ?? "") ?? "An officer" }))}
         runs={(runs ?? []) as unknown as RunRow[]}

@@ -1,19 +1,20 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/use-router";
 import clsx from "clsx";
 import { voteLevel, type VoteLevel } from "@/lib/triage-vote";
 import { Badge, Breadcrumbs, Button, Card, ErrorBox, Label, Select, Spinner, Textarea } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 import { Citations, type CitationView } from "@/components/ai";
-import { COMPLAINT_CATEGORIES, effectiveDueDate, isOverdue, isPaused } from "@/lib/config/acc";
+import { COMPLAINT_CATEGORIES, isOverdue } from "@/lib/config/acc";
 import { STATUS_LABELS, allowedNextStatuses, canWorkCase, isReturn, type ComplaintStatus } from "@/lib/workflow/status";
 import type { ComplaintPack } from "@/lib/ai/schemas";
 import { SOURCE_LABELS, intakeAttribution } from "@/lib/intake/review";
 import { CHANNEL_LABELS } from "@/lib/analytics";
 import { api } from "@/lib/fetcher";
 import SimilarPanel from "./SimilarPanel";
+import { CaseSteps, ShieldTick } from "./CaseSteps";
 import AdvocateReplyPanel, { type AdvocateReply, type ReplyLinkRow } from "./AdvocateReplyPanel";
 import BriefPanel, { type SavedBrief } from "./BriefPanel";
 import EvidenceDesk, { type PaperRow } from "./EvidenceDesk";
@@ -59,7 +60,7 @@ type Event = { id: string; actor_id: string | null; event_type: string; payload_
 
 type TriageCalibration = Partial<Record<VoteLevel, { k: number; n: number }>>;
 
-const TABS = ["Overview", "Brief", "Original", "Timeline", "Evidence", "AI triage", "Similar", "Advocate reply", "Notes", "Activity", "Messages"] as const;
+const TABS = ["Brief", "Overview", "Original", "Timeline", "Evidence", "AI triage", "Similar", "Advocate reply", "Notes", "Activity", "Messages"] as const;
 
 const INFO_TEMPLATES = [
   "Please send copies of any receipts or proof of payment to the advocate.",
@@ -90,7 +91,9 @@ export default function ComplaintDetail(props: {
 }) {
   const router = useRouter();
   const { complaint: c, triage, me } = props;
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Overview");
+  const [tab, setTab] = useState<(typeof TABS)[number]>(props.brief ? "Brief" : "Overview");
+  const [moving, setMoving] = useState(false);
+  const [writing, setWriting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
@@ -122,60 +125,51 @@ export default function ComplaintDetail(props: {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <Breadcrumbs items={[{ label: "Queue", href: "/acc" }, { label: c.reference_number }]} />
-        <Link href={`/acc/complaints/${c.id}/print`} className="mb-3 text-sm text-brand underline">Print complaint pack</Link>
-      </div>
-      {/* Stays at the top while scrolling, so the reference and main actions are always in reach. */}
-      <Card className="sticky top-16 z-20 flex flex-wrap items-center gap-x-6 gap-y-2 shadow-sm">
-        <div>
-          <p className="text-xs text-muted">Reference</p>
-          <p className="font-mono text-xl font-semibold">{c.reference_number}</p>
-          {props.integrity && (
-            <p
-              className={`text-xs ${props.integrity.ok ? "text-brand" : "font-semibold text-danger"}`}
-              title="Checked by recomputing the filing receipt and every event's fingerprint in the database (migration 0012)."
-            >
-              {props.integrity.ok
-                ? `✓ Unchanged since filing · ${props.integrity.events} events chained`
-                : `⚠ ${props.integrity.unchanged ? "" : "Complaint changed since filing. "}${props.integrity.chainOk ? "" : "Event record altered."}`}
-            </p>
-          )}
-        </div>
-        <div><p className="text-xs text-muted">Status</p><Badge tone="brand">{STATUS_LABELS[c.status]}</Badge></div>
-        <div><p className="text-xs text-muted">Category</p><p className="text-sm">{c.category ?? "—"}</p></div>
-        <div><p className="text-xs text-muted">Received</p><p className="text-sm">{CHANNEL_LABELS[c.intake_channel ?? "portal"] ?? "Portal"}{c.received_at ? `, ${new Date(c.received_at).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}` : ""}</p></div>
-        <div><p className="text-xs text-muted">Officer</p><p className="text-sm">{c.assigned_officer_id ? name(c.assigned_officer_id) : "Unassigned"}</p></div>
-        <div>
-          <p className="text-xs text-muted">Due</p>
-          <p className="text-sm">
-            {effectiveDueDate(c) ?? "—"} {overdue && <Badge tone="danger">Overdue</Badge>}
-            {isPaused(c) && <Badge tone="neutral">Clock paused</Badge>}
+      <Breadcrumbs items={[{ label: "Queue", href: "/acc" }, { label: c.reference_number }]} />
+      <div className="!mt-0 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+        <div className="min-w-0 flex-[1_1_24rem]">
+          <h1 className="font-serif text-3xl font-semibold leading-tight tracking-tight">{c.category ?? "Not yet categorised"}</h1>
+          <p className="mt-1.5 text-muted">
+            <strong className="font-semibold text-ink">{c.reference_number}</strong>
+            {pack.complainant_details?.name && `, from ${pack.complainant_details.name}`}
+            {pack.complainant_details?.county && `, ${pack.complainant_details.county}`}. Came by {(CHANNEL_LABELS[c.intake_channel ?? "portal"] ?? "Portal").toLowerCase()}.{" "}
+            {c.assigned_officer_id ? `With ${name(c.assigned_officer_id)}.` : "No officer yet."}
           </p>
-          {(isPaused(c) || (c.paused_days ?? 0) > 0) && (
-            <p className="text-xs text-muted">
-              {isPaused(c) ? "Paused while waiting for the complainant; it restarts when they reply." : ""}
-              {(c.paused_days ?? 0) > 0 ? ` Moved on ${c.paused_days} day${c.paused_days === 1 ? "" : "s"} for earlier waits.` : ""}
-            </p>
-          )}
         </div>
-        <div className="ml-auto flex flex-wrap gap-2">
-          {!c.assigned_officer_id && (
-            <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(() => api(`/api/complaints/${c.id}/assign`, { method: "POST", json: { officer_id: me.id } }))}>Assign to me</Button>
-          )}
+        <div className="flex flex-wrap gap-2.5">
           {me.role === "supervisor" && (
             <Select
-              aria-label="Assign officer"
-              className="w-auto py-1.5"
+              aria-label="Give this complaint to an officer"
+              className="min-h-11 !w-auto font-semibold sm:min-h-10"
               value=""
               onChange={(e) => e.target.value && run(() => api(`/api/complaints/${c.id}/assign`, { method: "POST", json: { officer_id: e.target.value } }))}
             >
-              <option value="">{c.assigned_officer_id ? "Reassign…" : "Assign…"}</option>
+              <option value="">{c.assigned_officer_id ? "Give to another officer" : "Give to an officer"}</option>
               {props.staff.map((s) => <option key={s.id} value={s.id}>{s.full_name} ({s.role})</option>)}
             </Select>
           )}
+          <Link href={`/acc/complaints/${c.id}/print`} className="inline-flex min-h-11 items-center rounded-lg border border-line bg-card px-4 text-sm font-semibold hover:bg-paper sm:min-h-10">Print the pack</Link>
+          {!c.assigned_officer_id && (
+            <Button variant={next.length ? "secondary" : "primary"} disabled={busy} onClick={() => run(() => api(`/api/complaints/${c.id}/assign`, { method: "POST", json: { officer_id: me.id } }))}>Assign to me</Button>
+          )}
+          {next.length > 0 && <Button aria-expanded={moving} disabled={busy} onClick={() => setMoving(!moving)}>Move the case</Button>}
         </div>
-      </Card>
+      </div>
+
+      {moving && next.length > 0 && <StatusActions complaintId={c.id} from={c.status} transitions={next} busy={busy} run={(fn) => run(async () => { await fn(); setMoving(false); })} />}
+
+      <CaseSteps c={c} events={props.events} links={props.replyLinks} replies={props.replies} overdue={overdue} />
+      {props.integrity && (
+        <p
+          className={clsx("flex items-center gap-2 text-sm font-semibold", props.integrity.ok ? "text-brand" : "text-danger")}
+          title="Checked by recomputing the filing receipt and every event's fingerprint in the database (migration 0012)."
+        >
+          <ShieldTick ok={props.integrity.ok} />
+          {props.integrity.ok
+            ? `Record unchanged since it was filed. ${props.integrity.events} event${props.integrity.events === 1 ? "" : "s"} checked.`
+            : `${props.integrity.unchanged ? "" : "The complaint has changed since it was filed. "}${props.integrity.chainOk ? "" : "The record of events has been altered."}`}
+        </p>
+      )}
 
       {!mine && !canTake && (
         <p className="rounded-lg bg-paper px-4 py-3 text-sm ring-1 ring-line">
@@ -185,12 +179,11 @@ export default function ComplaintDetail(props: {
       {props.ruleNotes.length > 0 && (
         <p className="rounded-lg bg-warn-soft px-4 py-3 text-sm ring-1 ring-warn/30">Office rules on this complaint: {props.ruleNotes.join("; ")}.</p>
       )}
-      <StatusActions complaintId={c.id} from={c.status} transitions={next} busy={busy} run={run} />
       {error && <ErrorBox message={error} />}
 
-      <div className="flex gap-1 overflow-x-auto border-b border-line">
+      <div role="tablist" aria-label="Complaint" className="flex gap-3 overflow-x-auto border-b border-line sm:gap-4">
         {tabs.map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={clsx("-mb-px whitespace-nowrap border-b-2 px-3 py-2.5 text-sm", tab === t ? "border-brand font-semibold text-ink" : "border-transparent text-muted hover:text-ink")}>
+          <button key={t} role="tab" aria-selected={tab === t} onClick={() => { setWriting(false); setTab(t); }} className={clsx("whitespace-nowrap border-b-[3px] px-1 py-2.5 text-[15px]", tab === t ? "border-brand font-semibold text-ink" : "border-transparent text-muted hover:text-ink")}>
             {t}
             {t === "AI triage" && triage && !triage.officer_overrode && <span className="ml-1 inline-block h-2 w-2 rounded-full bg-accent" />}
           </button>
@@ -241,7 +234,7 @@ export default function ComplaintDetail(props: {
         </div>
       )}
 
-      {tab === "Brief" && <BriefPanel complaintId={c.id} saved={props.brief} ledger={props.ledger} factsHash={props.factsHash} />}
+      {tab === "Brief" && <BriefPanel complaintId={c.id} saved={props.brief} ledger={props.ledger} factsHash={props.factsHash} onAsk={mine ? () => { setWriting(true); setTab("Messages"); } : undefined} />}
 
       {tab === "Original" && (
         <Card className="space-y-3">
@@ -309,6 +302,7 @@ export default function ComplaintDetail(props: {
 
       {tab === "Messages" && (
         <MessagesPanel
+          startWith={writing ? "advocate" : "complainant"}
           complaintId={c.id}
           isSupervisor={me.role === "supervisor"}
           letters={props.letters}
@@ -350,9 +344,9 @@ function StatusActions({ complaintId, from, transitions, busy, run }: { complain
   if (transitions.length === 0) return null;
   const t = transitions.find((x) => x.to === target);
   return (
-    <Card className="p-4">
+    <Card className="p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm text-muted">Move to:</span>
+        <span className="mr-1 font-medium">Move the case to</span>
         {transitions.map((x) => (
           <Button key={x.to} size="sm" variant={target === x.to ? "primary" : "secondary"} onClick={() => (x.requiresNote ? setTarget(x.to) : run(() => api(`/api/complaints/${complaintId}/status`, { method: "PATCH", json: { to: x.to } })))} disabled={busy}>
             {isReturn(from, x.to) ? "Send back to the officer" : STATUS_LABELS[x.to]}
@@ -403,7 +397,7 @@ function TriagePanel({ complaintId, triage, calibration, busy, run }: { complain
     return (
       <Card className="space-y-3">
         <Spinner label="Triage is being prepared, or did not complete." />
-        <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(() => api(`/api/complaints/${complaintId}/triage`, { method: "POST" }))}>Run triage now</Button>
+        <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(() => api(`/api/complaints/${complaintId}/triage`, { method: "POST", wait: "Reading the complaint" }))}>Run triage now</Button>
       </Card>
     );
   }
@@ -417,7 +411,7 @@ function TriagePanel({ complaintId, triage, calibration, busy, run }: { complain
       {triage.model_used?.startsWith("fallback") && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-warn-soft p-3 text-sm ring-1 ring-warn/30">
           <span>The AI was unavailable, so this is the word-model fallback (category only; no legal provisions). Its accuracy is on the scorecard.</span>
-          <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(() => api(`/api/complaints/${complaintId}/triage`, { method: "POST" }))}>Re-run AI triage</Button>
+          <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(() => api(`/api/complaints/${complaintId}/triage`, { method: "POST", wait: "Reading the complaint" }))}>Re-run AI triage</Button>
         </div>
       )}
       <div className="grid gap-3 sm:grid-cols-3">
