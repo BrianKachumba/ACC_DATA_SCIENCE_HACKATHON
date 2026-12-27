@@ -1,4 +1,7 @@
+import { readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
+import { answerWithRules } from "@/lib/office/agent";
+import type { RuleQuestion } from "@/lib/evals/supervisor";
 import { FIXTURE, routeFixture } from "@/lib/evals/supervisor";
 import { TOOLS, newContext, runTool } from "@/lib/office/tools";
 import { checkAnswer, describeAll } from "@/lib/office/answer";
@@ -57,6 +60,19 @@ describe("what the agent may say", () => {
       const cx = newContext(FIXTURE());
       const s = routeFixture(q).map((c) => runTool(c.tool, c.args, cx));
       expect(checkAnswer(describeAll(s), q, s, st.staff, T)).toEqual([]);
+    }
+  });
+});
+
+describe("office rules asked for in the box, without AI", () => {
+  const load = (f: string) => JSON.parse(readFileSync(`tests/ai-evals/office-rules-${f}.json`, "utf8")) as RuleQuestion[];
+  it("become a proposal, or a plain refusal that says what cannot be enforced", () => {
+    // "Show me ..." in the question box is a question, so it gets a list. In the rules box it is a rule.
+    const asksForAList = /^(?:show|bring) me\b|^I need to see\b/i;
+    for (const x of [...load("dev"), ...load("holdout")].filter((r) => !asksForAList.test(r.text))) {
+      const r = answerWithRules(x.text, FIXTURE());
+      expect([x.text, r.proposals.filter((p) => p.kind === "rule").length]).toEqual([x.text, x.rules.length]);
+      if (!x.rules.length) expect([x.text, r.answer]).toEqual([x.text, expect.stringContaining("I can't set a rule for")]);
     }
   });
 });

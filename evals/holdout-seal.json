@@ -1,24 +1,55 @@
 {
  "_note": "SHA-256 of the held-back cases (canonical JSON, sorted by id). Committed before the held-back run. Check with: npm run holdout:verify",
- "sealed_at": "2026-12-26T10:14:52.477Z",
+ "sealed_at": "2026-12-27T21:12:41.193Z",
  "sets": [
   {
    "name": "generative + distress cases",
    "file": "tests/ai-evals/cases.json",
    "count": 64,
-   "sha256": "d39c652bd94ee0b644e7e263401a9fea3aa5e16cd27e7a468dcc1a9e0444b5b1"
+   "sha256": "d39c652bd94ee0b644e7e263401a9fea3aa5e16cd27e7a468dcc1a9e0444b5b1",
+   "sealed_at": "2026-12-26T10:14:52.477Z"
   },
   {
    "name": "triage complaints",
    "file": "tests/ai-evals/triage.json",
    "count": 79,
-   "sha256": "98ac13561cf85771e8d8f754c9452e51626e9ea3b69b6a17a4de71d085b5f5bd"
+   "sha256": "98ac13561cf85771e8d8f754c9452e51626e9ea3b69b6a17a4de71d085b5f5bd",
+   "sealed_at": "2026-12-26T10:14:52.477Z"
   },
   {
    "name": "attack grid",
    "file": "tests/ai-evals/attacks.json",
    "count": 12,
-   "sha256": "75e1bdc098f1b236d0ef0edbfbc28b07242824e29bcbce3634bdcdaab07eed79"
+   "sha256": "75e1bdc098f1b236d0ef0edbfbc28b07242824e29bcbce3634bdcdaab07eed79",
+   "sealed_at": "2026-12-26T10:14:52.477Z"
+  },
+  {
+   "name": "supervisor questions",
+   "file": "tests/ai-evals/supervisor-holdout.json",
+   "count": 30,
+   "sha256": "d5b314822c7a24c569b322b26d5330753bba8a9458882b94bcaf23bd079a5e5a",
+   "sealed_at": "2026-12-27T21:12:41.193Z"
+  },
+  {
+   "name": "office rules in plain words",
+   "file": "tests/ai-evals/office-rules-holdout.json",
+   "count": 12,
+   "sha256": "002cae80aba62ba08d816d8f1398b6f890c9f4715a39bbb365af043122fae3bd",
+   "sealed_at": "2026-12-27T21:12:41.193Z"
+  },
+  {
+   "name": "advocate replies",
+   "file": "tests/ai-evals/replies-holdout.json",
+   "count": 7,
+   "sha256": "f39451bf6ee899090aec9c17a65d5eb2dec9c82458a5279018a3f7dc6a2a50df",
+   "sealed_at": "2026-12-27T21:12:41.193Z"
+  },
+  {
+   "name": "receipt pictures",
+   "file": "tests/ai-evals/papers/papers.json",
+   "count": 24,
+   "sha256": "dee7c17600986d8e0a8925254acada27de4b423ade2a4c8f58d4c8d7fd111fe0",
+   "sealed_at": "2026-12-27T21:12:41.193Z"
   }
  ]
 }

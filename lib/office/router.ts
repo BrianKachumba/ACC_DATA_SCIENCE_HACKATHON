@@ -142,7 +142,8 @@ export function route(q: string, ctx: { staff: StaffMember[]; counties: string[]
 
   // A standing instruction: "whenever …", "always …", "from now on …", "any complaint over … should …"
   const standing = /\b(whenever|always|from now on|new rule|make (?:it )?a rule|every time|as a rule)\b/i.test(q) || /^(?:please )?(?:send|show|flag|give|bring|let me (?:see|approve|check)|i want to (?:see|approve|check))\b[^?]*\b(any|all|every|each)\b[^?]*$/i.test(q) || /\b(?:any|every|all) (?:complaints?|cases?)\b[^?]*\b(?:must|should|need to|has to|have to|goes? to|go to)\b/i.test(q) || /\b(?:all|every|any|no) letters?\b[^?]*\b(?:must|through me|approv\w+|without my)\b/i.test(q);
-  if (standing && !/\?\s*$/.test(q)) {
+  const supervisorMust = /^(?:please )?flag\b|\bgive priority to\b|\b(?:a |the )?supervisors? (?:must|should|has to|needs? to)\b|\bsenior officers?\b[^?]*\b(?:should|must|take|handle|only)\b|\bto (?:a )?senior officers?\b|\b(?:tell|alert|notify) me when\b|\blet me (?:check|see|approve)\b|\bwithout my approval\b|\bto me\b/i.test(q);
+  if ((standing || supervisorMust) && !/\?\s*$/.test(q)) {
     const d = parseRuleText(q);
     if (d.rules.length || d.cannot.length) return d.rules.map((r, i) => ({ tool: "make_rule" as const, args: { ...r, ...(i === 0 && d.cannot.length ? { cannot: d.cannot } : {}) } }));
   }
