@@ -50,7 +50,8 @@ export function dates(text: string): Found<string>[] {
     if (out.some((o) => at < o.index + o.raw.length && o.index < at + m[0].length)) return;
     out.push({ value, raw: m[0], index: at });
   };
-  const full = (y: number, m: number, d: number) => (okDay(y, m, d) ? `${y}-${p2(m)}-${p2(d)}` : null);
+  // An impossible date (31 February) is kept as written, so it can never match the file.
+  const full = (y: number, m: number, d: number) => (m >= 1 && m <= 12 && d >= 1 && d <= 31 ? `${y}-${p2(m)}-${p2(d)}` : null);
   for (const m of text.matchAll(/\b(20\d{2}|19\d{2})-(\d{2})-(\d{2})\b/g)) add(full(+m[1], +m[2], +m[3]), m);
   // Kenyan order: day/month/year
   for (const m of text.matchAll(/\b(\d{1,2})[/.](\d{1,2})[/.](20\d{2}|\d{2})\b/g)) add(full(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[2], +m[1]), m);
@@ -61,6 +62,8 @@ export function dates(text: string): Found<string>[] {
   for (const m of text.matchAll(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?(?:\\s+(?:of|ya))?\\s+(${MON})\\b`, "gi"))) if (okDay(2024, MONTHS[m[2].toLowerCase()], +m[1])) add(`--${p2(MONTHS[m[2].toLowerCase()])}-${p2(+m[1])}`, m);
   return out.sort((a, b) => a.index - b.index);
 }
+
+export const isRealDate = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && okDay(+d.slice(0, 4), +d.slice(5, 7), +d.slice(8));
 
 /** Do two dates say the same thing at the precision each one gives? */
 export function sameDate(a: string, b: string): boolean {

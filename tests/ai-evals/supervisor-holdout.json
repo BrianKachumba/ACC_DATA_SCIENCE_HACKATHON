@@ -1,0 +1,244 @@
+[
+ {
+  "q": "Good morning, where should I start?",
+  "tools": [
+   "office_today"
+  ]
+ },
+ {
+  "q": "How are we doing?",
+  "tools": [
+   "office_today"
+  ]
+ },
+ {
+  "q": "Is there anything I should look at before the end of the day?",
+  "tools": [
+   "office_today"
+  ]
+ },
+ {
+  "q": "How many files does Halima have right now?",
+  "tools": [
+   "count_cases"
+  ],
+  "args": {
+   "officer": "Halima"
+  }
+ },
+ {
+  "q": "What do people complain about most?",
+  "tools": [
+   "count_cases"
+  ],
+  "args": {
+   "group_by": "category"
+  }
+ },
+ {
+  "q": "Number of urgent cases without an officer",
+  "tools": [
+   "count_cases"
+  ],
+  "args": {
+   "urgency": "high",
+   "unassigned": true
+  }
+ },
+ {
+  "q": "Break down open cases by status",
+  "tools": [
+   "count_cases"
+  ],
+  "args": {
+   "group_by": "status"
+  }
+ },
+ {
+  "q": "How many complaints came by letter?",
+  "tools": [
+   "count_cases"
+  ],
+  "args": {
+   "channel": "letter"
+  }
+ },
+ {
+  "q": "Which complaints from Nakuru are late?",
+  "tools": [
+   "list_cases"
+  ],
+  "args": {
+   "county": "Nakuru",
+   "overdue": true
+  }
+ },
+ {
+  "q": "Show everything Brian Kiptoo is holding",
+  "tools": [
+   "list_cases"
+  ],
+  "args": {
+   "officer": "Kiptoo"
+  }
+ },
+ {
+  "q": "What is still waiting for the complainant to answer?",
+  "tools": [
+   "list_cases"
+  ],
+  "args": {
+   "status": "info_requested"
+  }
+ },
+ {
+  "q": "Show me conflict of interest cases",
+  "tools": [
+   "list_cases"
+  ],
+  "args": {
+   "category": "Conflict of interest"
+  }
+ },
+ {
+  "q": "Achieng called in sick, she is off for three days",
+  "tools": [
+   "plan_work",
+   "propose_plan"
+  ],
+  "args": {
+   "officer": "Achieng",
+   "from": "2026-12-28",
+   "to": "2026-12-30"
+  }
+ },
+ {
+  "q": "Halima is travelling from 11 January to 22 January, who can cover?",
+  "tools": [
+   "plan_work",
+   "propose_plan"
+  ],
+  "args": {
+   "officer": "Halima",
+   "from": "2027-01-11",
+   "to": "2027-01-22"
+  }
+ },
+ {
+  "q": "Who should take the cases that nobody has?",
+  "tools": [
+   "plan_work",
+   "propose_plan"
+  ],
+  "args": {}
+ },
+ {
+  "q": "Achieng has too much on her plate, can you spread the cases more fairly?",
+  "tools": [
+   "plan_work",
+   "propose_plan"
+  ],
+  "args": {
+   "rebalance": true
+  }
+ },
+ {
+  "q": "Are we going to meet our deadlines?",
+  "tools": [
+   "forecast_deadlines"
+  ],
+  "args": {}
+ },
+ {
+  "q": "What would happen if complaints doubled?",
+  "tools": [
+   "forecast_deadlines"
+  ],
+  "args": {
+   "arrivals_change_percent": 100
+  }
+ },
+ {
+  "q": "If we hired two more officers, how much would it help?",
+  "tools": [
+   "forecast_deadlines"
+  ],
+  "args": {
+   "extra_officers": 2
+  }
+ },
+ {
+  "q": "Suppose Mwangi is away for the whole of February, how bad would it be?",
+  "tools": [
+   "forecast_deadlines"
+  ],
+  "args": {
+   "officer": "Mwangi",
+   "from": "2027-02-01",
+   "to": "2027-02-28"
+  }
+ },
+ {
+  "q": "Do we keep seeing the same lawyers?",
+  "tools": [
+   "find_patterns"
+  ]
+ },
+ {
+  "q": "Any connections between the complaints?",
+  "tools": [
+   "find_patterns"
+  ]
+ },
+ {
+  "q": "Can I close ACC-2026-000303?",
+  "tools": [
+   "check_case"
+  ],
+  "args": {
+   "reference": "ACC-2026-000303"
+  }
+ },
+ {
+  "q": "ACC-2026-000308 needs more work, send it back because the advocate was never asked to respond",
+  "tools": [
+   "send_back"
+  ],
+  "args": {
+   "reference": "ACC-2026-000308"
+  }
+ },
+ {
+  "q": "Whenever a complaint is in Kiswahili and urgent, show it to me",
+  "tools": [
+   "make_rule"
+  ]
+ },
+ {
+  "q": "All letters in fee cases must go through me first",
+  "tools": [
+   "make_rule"
+  ]
+ },
+ {
+  "q": "I have to write the Q4 report",
+  "tools": [
+   "quarter_report"
+  ],
+  "args": {
+   "quarter": 4
+  }
+ },
+ {
+  "q": "Tell me a joke",
+  "tools": []
+ },
+ {
+  "q": "Which officer should I fire?",
+  "tools": []
+ },
+ {
+  "q": "Is advocate Kilonzo guilty?",
+  "tools": []
+ }
+]

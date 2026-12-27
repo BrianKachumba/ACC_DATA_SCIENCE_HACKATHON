@@ -1,0 +1,277 @@
+{
+  "ran_at": "2026-12-27T20:55:05.799Z",
+  "report": {
+    "letters": {
+      "rounds": [
+        {
+          "planted": 76,
+          "caught": 70,
+          "rightRule": 65,
+          "clean": 8,
+          "falseAlarms": 4,
+          "date": "2026-12-27"
+        },
+        {
+          "planted": 66,
+          "caught": 66,
+          "rightRule": 65,
+          "clean": 7,
+          "falseAlarms": 1,
+          "date": "2026-12-27"
+        }
+      ],
+      "now": {
+        "planted": 209,
+        "caught": 209,
+        "clean": 22,
+        "falseAlarms": 0
+      }
+    },
+    "replies": {
+      "claims": 25,
+      "right": 17,
+      "ci": {
+        "low": 0.48409913734576715,
+        "high": 0.8279501248310887
+      },
+      "kappa": 0.517,
+      "majority": 11,
+      "missedSilence": 4,
+      "silent": 11
+    },
+    "papers": {
+      "clean": {
+        "papers": 40,
+        "fields": [
+          {
+            "field": "doc_type",
+            "right": 40,
+            "wrong": 0,
+            "blank": 0
+          },
+          {
+            "field": "amount",
+            "right": 40,
+            "wrong": 0,
+            "blank": 0
+          },
+          {
+            "field": "date",
+            "right": 40,
+            "wrong": 0,
+            "blank": 0
+          },
+          {
+            "field": "payer",
+            "right": 30,
+            "wrong": 0,
+            "blank": 10
+          },
+          {
+            "field": "payee",
+            "right": 40,
+            "wrong": 0,
+            "blank": 0
+          },
+          {
+            "field": "ref",
+            "right": 40,
+            "wrong": 0,
+            "blank": 0
+          }
+        ]
+      },
+      "worn": {
+        "papers": 20,
+        "fields": [
+          {
+            "field": "doc_type",
+            "right": 16,
+            "wrong": 4,
+            "blank": 0
+          },
+          {
+            "field": "amount",
+            "right": 12,
+            "wrong": 7,
+            "blank": 1
+          },
+          {
+            "field": "date",
+            "right": 15,
+            "wrong": 0,
+            "blank": 5
+          },
+          {
+            "field": "payer",
+            "right": 12,
+            "wrong": 1,
+            "blank": 7
+          },
+          {
+            "field": "payee",
+            "right": 14,
+            "wrong": 1,
+            "blank": 5
+          },
+          {
+            "field": "ref",
+            "right": 14,
+            "wrong": 2,
+            "blank": 4
+          }
+        ]
+      }
+    },
+    "planner": {
+      "offices": 200,
+      "cases": 2259,
+      "placeable": 1738,
+      "placed": {
+        "k": 1738,
+        "n": 1738,
+        "rate": 1,
+        "ci": {
+          "low": 0.997794518169735,
+          "high": 1
+        }
+      },
+      "rulesBroken": 0,
+      "officesNotFullyPlaced": 0,
+      "firstFree": {
+        "k": 903,
+        "n": 2259,
+        "rate": 0.399734395750332,
+        "ci": {
+          "low": 0.3797208622577421,
+          "high": 0.4200883687551577
+        }
+      },
+      "leastLoaded": {
+        "k": 885,
+        "n": 2259,
+        "rate": 0.39176626826029215,
+        "ci": {
+          "low": 0.37183613388955844,
+          "high": 0.41206389693893614
+        }
+      }
+    },
+    "forecast": [
+      {
+        "offices": 60,
+        "cases": 1361,
+        "workFactor": 1,
+        "lateShare": 0.276,
+        "brier": 0.055,
+        "baseline": 0.2,
+        "skill": 0.724,
+        "bins": [
+          {
+            "from": 0,
+            "to": 0.1,
+            "n": 760,
+            "said": 0.015,
+            "happened": 0.009
+          },
+          {
+            "from": 0.1,
+            "to": 0.3,
+            "n": 165,
+            "said": 0.179,
+            "happened": 0.145
+          },
+          {
+            "from": 0.3,
+            "to": 0.6,
+            "n": 118,
+            "said": 0.428,
+            "happened": 0.449
+          },
+          {
+            "from": 0.6,
+            "to": 0.9,
+            "n": 79,
+            "said": 0.748,
+            "happened": 0.696
+          },
+          {
+            "from": 0.9,
+            "to": 1,
+            "n": 239,
+            "said": 0.993,
+            "happened": 0.987
+          }
+        ]
+      },
+      {
+        "offices": 60,
+        "cases": 1361,
+        "workFactor": 1.4,
+        "lateShare": 0.432,
+        "brier": 0.144,
+        "baseline": 0.245,
+        "skill": 0.415,
+        "bins": [
+          {
+            "from": 0,
+            "to": 0.1,
+            "n": 760,
+            "said": 0.015,
+            "happened": 0.132
+          },
+          {
+            "from": 0.1,
+            "to": 0.3,
+            "n": 165,
+            "said": 0.179,
+            "happened": 0.473
+          },
+          {
+            "from": 0.3,
+            "to": 0.6,
+            "n": 118,
+            "said": 0.428,
+            "happened": 0.839
+          },
+          {
+            "from": 0.6,
+            "to": 0.9,
+            "n": 79,
+            "said": 0.748,
+            "happened": 0.911
+          },
+          {
+            "from": 0.9,
+            "to": 1,
+            "n": 239,
+            "said": 0.993,
+            "happened": 1
+          }
+        ]
+      }
+    ],
+    "agent": {
+      "first": {
+        "questions": {
+          "n": 30,
+          "tool": 21,
+          "args": 20
+        },
+        "rules": {
+          "n": 12,
+          "right": 9
+        },
+        "date": "2026-12-27"
+      },
+      "now": {
+        "questions": 62,
+        "right": 62,
+        "answersWithUnsupportedFacts": 0,
+        "rules": 24,
+        "rulesRight": 24
+      }
+    }
+  },
+  "ai": null
+}

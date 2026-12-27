@@ -24,6 +24,8 @@ jobs:
       - run: npm test
       - name: Checks that need no API key (distress screen, checker tests, obedient-model test)
         run: npm run evals:offline
+      - name: Officer tools and supervisor agent give the published numbers
+        run: npm run evals:staff -- --check
       - name: The held-back test sets match their sealed fingerprints
         run: npm run holdout:verify
 

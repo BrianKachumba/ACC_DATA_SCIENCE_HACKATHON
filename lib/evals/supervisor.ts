@@ -34,3 +34,6 @@ export type RuleQuestion = { text: string; rules: OfficeRule[]; cannot?: boolean
 export function scoreRule(x: RuleQuestion, got: RuleDraft = parseRuleText(x.text)): boolean {
   return got.rules.length === x.rules.length && x.rules.every((r) => got.rules.some((g) => sameRule(r, g))) && (!x.cannot || got.cannot.length > 0);
 }
+
+/** First and only scoring on the held-back wordings, before any of them was used to improve the rules. */
+export const FIRST_SCORES = { questions: { n: 30, tool: 21, args: 20 }, rules: { n: 12, right: 9 }, date: "2026-12-27" };

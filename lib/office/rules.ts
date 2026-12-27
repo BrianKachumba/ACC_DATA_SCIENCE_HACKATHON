@@ -100,14 +100,14 @@ export function parseRuleText(text: string): RuleDraft {
   for (const [re, what] of CANNOT) if (re.test(text) && !cannot.includes(what)) cannot.push(what);
   const banned = /automatically$|advocate$|officers$|they are$|status$/;
   // "…, and give repeat advocates to senior officers": each clause with its own action is a rule.
-  const clauses = text.split(/[.;]\s*|,?\s+(?:and|also)\s+(?=(?:give|send|show|flag|tell|have|let|make|get|a supervisor|i want|i must)\b)/i).filter((x) => x.trim().length > 5);
+  const clauses = text.replace(/^when\b([^,]*), (?=a senior|give|send|show|tell|flag)/i, "$1 ").split(/[.;]\s*|,?\s+(?:and|also)\s+(?=(?:give|send|show|flag|tell|have|let|make|get|a supervisor|i want|i must)\b)/i).filter((x) => x.trim().length > 5);
   for (const c of clauses) {
     if (CANNOT.some(([re, what]) => re.test(c) && (banned.test(what) || what === "a rule by day or time"))) continue;
     const then: RuleThen[] = [];
     if (/\bsenior\b/i.test(c)) then.push("senior_only");
-    if (/\b(letters?|notices?)\b/i.test(c) && /\b(approve|check|see|sign|review|through me|my approval)\b/i.test(c)) then.push("check_letters");
+    if (/\b(letters?|notices?)\b/i.test(c) && /\b(approve|check|see|sign|review|through me|my approval|without my)\b/i.test(c)) then.push("check_letters");
     if (/\b(before (?:closing|it is closed|they are closed|resolving|resolved|marking|it is resolved|they are resolved)|closing|closed|resolved)\b/i.test(c) && /\b(check|approve|see|review|me|supervisor)\b/i.test(c) && !then.includes("check_letters")) then.push("check_before_closing");
-    if (!then.length && /\b(send|sent|show|shown|flag|flagged|tell|told|alert|notify|bring|brought|let me|i want to|i must|refer|escalate)\b/i.test(c)) then.push("flag_supervisor");
+    if (!then.length && /\b(send|sent|show|shown|flag|flagged|tell|told|alert|notify|bring|brought|need to see|want to see|let me|i want to|i must|refer|escalate)\b/i.test(c)) then.push("flag_supervisor");
     if (!then.length) continue;
     const when: OfficeRule["when"] = {};
     const cats = CATEGORY_WORDS.filter(([re]) => re.test(c)).map(([, k]) => k);
@@ -121,10 +121,10 @@ export function parseRuleText(text: string): RuleDraft {
     if (/\b(kiswahili|swahili)\b/i.test(c)) when.language = "sw";
     if (/\bwalk[- ]?ins?\b/i.test(c)) when.channel = "walk_in";
     else if (/\b(?:by|from|received by) (?:email|letter|phone)\b/i.test(c)) when.channel = c.match(/\b(?:by|from) (email|letter|phone)\b/i)![1].toLowerCase() as "email";
-    const same = c.match(/\b(\d+|two|three|four|five)\s*(?:or more|\+)?\s*(?:or more )?complaints?\b/i);
+    const same = c.match(/\b(\d+|two|three|four|five)\s*(?:or more|\+)?\s*(?:or more )?(?:complaints?|people complain|clients complain)\b/i);
     if (same && /\badvocates?\b/i.test(c)) when.same_advocate_at_least = Math.max(2, num(same[1]));
     else if (/\brepeat(?:ed)?\b[^.]{0,20}\badvocates?\b|\badvocates?\b[^.]{0,40}\b(?:repeat|several|many)\b/i.test(c)) when.same_advocate_at_least = 3;
-    const due = c.match(/\b(?:due|deadline)\b[^.]{0,25}?\b(\d+|two|three|five|seven|ten|fourteen|a) (days?|weeks?)\b/i) ?? c.match(/\b(\d+|two|three|five|seven|ten) (days?|weeks?)\b[^.]{0,20}\b(?:due|deadline|left)\b/i);
+    const due = c.match(/\b(?:due|deadline)\b[^.]{0,25}?\b(\d+|two|three|five|seven|ten|fourteen|a) (days?|weeks?)\b/i) ?? c.match(/\b(\d+|two|three|five|seven|ten|a) (days?|weeks?)\b[^.]{0,20}\b(?:due|deadline|left)\b/i);
     if (due) when.due_within_days = (due[1].toLowerCase() === "a" ? 1 : num(due[1])) * (/week/i.test(due[2]) ? 7 : 1);
     if (/\b(unassigned|no officer|not assigned)\b/i.test(c)) when.unassigned = true;
     if (!present(when).length && !/\b(every|all|any)\b/i.test(c)) continue;

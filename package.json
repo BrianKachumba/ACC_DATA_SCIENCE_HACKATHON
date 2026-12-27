@@ -25,7 +25,9 @@
     "holdout:seal": "tsx scripts/seal-holdout.ts",
     "holdout:verify": "tsx scripts/seal-holdout.ts --verify",
     "test:mutation": "stryker run && tsx scripts/mutation-summary.ts",
-    "ci": "npm run typecheck && npm test && npm run evals:offline && npm run holdout:verify"
+    "ci": "npm run typecheck && npm test && npm run evals:offline && npm run evals:staff -- --check && npm run holdout:verify",
+    "evals:staff": "tsx scripts/evals-staff.ts",
+    "evals:staff-ai": "tsx scripts/evals-staff-ai.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -7,7 +7,7 @@
 // reader below, which uses no AI at all; for a photo, two different models with different
 // instructions. Pure functions here; the AI calls are in lib/staff/evidence-ai.ts.
 import { z } from "zod";
-import { amounts, dates, ksh, sameDate, sameName } from "./values";
+import { amounts, dates, isRealDate, ksh, sameDate, sameName } from "./values";
 import type { Fact } from "./ledger";
 
 export const DOC_TYPES = ["receipt", "mobile_money", "bank_slip", "fee_note", "agreement", "letter", "other"] as const;
@@ -19,7 +19,7 @@ export const PROVES_PAYMENT: DocType[] = ["receipt", "mobile_money", "bank_slip"
 export const Reading = z.object({
   doc_type: z.enum(DOC_TYPES).catch("other"),
   amount: z.number().positive().nullable().catch(null),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().catch(null),
+  date: z.string().refine(isRealDate).nullable().catch(null),
   payer: z.string().max(120).nullable().catch(null),
   payee: z.string().max(120).nullable().catch(null),
   ref: z.string().max(60).nullable().catch(null),
@@ -64,12 +64,14 @@ export function agree(a: Reading, b: Reading): Agreement {
 const line = (t: string, re: RegExp) => t.match(re)?.[1]?.replace(/\s+/g, " ").replace(/[.\s:_-]+$/, "").trim() || null;
 const NAME = "([A-Za-z][A-Za-z'’.& ]{2,60}?)";
 
+const full = (xs: string[]) => xs.find(isRealDate) ?? null;
+
 export function ruleRead(text: string): Reading {
   const t = text.replace(/\r/g, "").replace(/[ \t]+/g, " ");
   const low = t.toLowerCase();
   // M-Pesa: "SJK3ABC123 Confirmed. Ksh80,000.00 sent to JOHN KILONZO 0712345678 on 14/8/26 at 3:15 PM."
   const mp = t.match(/\b([A-Z0-9]{8,12})\s+Confirmed\.?\s*(?:on [\d/]+ at [\d: APM]+)?\s*(?:Ksh|KES)\s?([\d,]+(?:\.\d{2})?)\s+(?:sent|paid) to\s+(.+?)(?:\s+(?:for account|0\d{9}|\+?254\d+)|\.?\s+on\s)[^]*?(?:on )?(\d{1,2}\/\d{1,2}\/\d{2,4})/i);
-  if (mp) return { doc_type: "mobile_money", ref: mp[1].toUpperCase(), amount: Number(mp[2].replace(/,/g, "")) || null, payee: mp[3].trim().replace(/\.$/, ""), payer: null, date: dates(mp[4])[0]?.value ?? null };
+  if (mp) return { doc_type: "mobile_money", ref: mp[1].toUpperCase(), amount: Number(mp[2].replace(/,/g, "")) || null, payee: mp[3].trim().replace(/\.$/, ""), payer: null, date: full(dates(mp[4]).map((d) => d.value)) };
 
   const doc_type: DocType = /\b(official receipt|receipt no|cash receipt|receipt)\b/.test(low) && !/fee note|invoice/.test(low.slice(0, 120))
     ? "receipt"
@@ -91,7 +93,6 @@ export function ruleRead(text: string): Reading {
   const amount = labelled.length ? labelled[labelled.length - 1] : all.length ? Math.max(...all) : null;
 
   const dated = line(t, /\b(?:date|dated|tarehe)\b\s*[:.]?\s*([^\n]{6,30})/i);
-  const full = (xs: string[]) => xs.find((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)) ?? null;
   const date = (dated && full(dates(dated).map((d) => d.value))) || full(dates(t).map((d) => d.value));
 
   const payer = line(t, new RegExp(`\\b(?:received (?:with thanks )?from|paid by|deposited by|depositor|payer|client|from|sender)(?: name)?\\s*[:.]?\\s*${NAME}(?=\\s*(?:\\n|$|the sum|a sum|kes|ksh|on |of |,|\\d))`, "i"));

@@ -1,0 +1,156 @@
+[
+ {
+  "text": "I need to see all complaints above 2 million shillings.",
+  "rules": [
+   {
+    "when": {
+     "amount_over": 2000000
+    },
+    "then": [
+     "flag_supervisor"
+    ]
+   }
+  ]
+ },
+ {
+  "text": "Cases from Garissa and Wajir go to senior officers.",
+  "rules": [
+   {
+    "when": {
+     "counties": [
+      "Garissa",
+      "Wajir"
+     ]
+    },
+    "then": [
+     "senior_only"
+    ]
+   }
+  ]
+ },
+ {
+  "text": "No letter goes out on a client money case without my approval.",
+  "rules": [
+   {
+    "when": {
+     "categories": [
+      "Handling of client money"
+     ]
+    },
+    "then": [
+     "check_letters"
+    ]
+   }
+  ]
+ },
+ {
+  "text": "Alert me when a file is a week from its deadline.",
+  "rules": [
+   {
+    "when": {
+     "due_within_days": 7
+    },
+    "then": [
+     "flag_supervisor"
+    ]
+   }
+  ]
+ },
+ {
+  "text": "Let me check every urgent case before it is resolved.",
+  "rules": [
+   {
+    "when": {
+     "urgency": "high"
+    },
+    "then": [
+     "check_before_closing"
+    ]
+   }
+  ]
+ },
+ {
+  "text": "When three or more people complain about one advocate, a senior officer should handle it.",
+  "rules": [
+   {
+    "when": {
+     "same_advocate_at_least": 3
+    },
+    "then": [
+     "senior_only"
+    ]
+   }
+  ]
+ },
+ {
+  "text": "Bring me complaints received by phone in Kiswahili.",
+  "rules": [
+   {
+    "when": {
+     "channel": "phone",
+     "language": "sw"
+    },
+    "then": [
+     "flag_supervisor"
+    ]
+   }
+  ]
+ },
+ {
+  "text": "Give priority to complaints from politicians.",
+  "rules": [],
+  "cannot": true
+ },
+ {
+  "text": "Close any case that is older than 90 days.",
+  "rules": [],
+  "cannot": true
+ },
+ {
+  "text": "Show me delay complaints from Kiambu over 100,000 shillings.",
+  "rules": [
+   {
+    "when": {
+     "categories": [
+      "Delay or failure to act"
+     ],
+     "counties": [
+      "Kiambu"
+     ],
+     "amount_over": 100000
+    },
+    "then": [
+     "flag_supervisor"
+    ]
+   }
+  ]
+ },
+ {
+  "text": "Send cases with no officer to me, and have senior officers take conflict of interest cases.",
+  "rules": [
+   {
+    "when": {
+     "unassigned": true
+    },
+    "then": [
+     "flag_supervisor"
+    ]
+   },
+   {
+    "when": {
+     "categories": [
+      "Conflict of interest"
+     ]
+    },
+    "then": [
+     "senior_only"
+    ]
+   }
+  ]
+ },
+ {
+  "text": "Do not work on complaints at the weekend.",
+  "rules": [],
+  "cannot": true
+ }
+]

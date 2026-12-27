@@ -47,7 +47,7 @@ export function parsePeriod(text: string, today: string): { from: string; to: st
   if (/\btomorrow\b/.test(t)) return { from: iso(t0 + DAY), to: iso(t0 + DAY) };
   if (/\btoday\b/.test(t) && !/\bfrom today\b/.test(t)) return { from: today, to: today };
   const nm = /\bnext month\b/.test(t);
-  const mon = t.match(new RegExp(`\\b(?:in|during|all of|throughout|for) (${M})(?:\\s+(\\d{4}))?\\b`));
+  const mon = t.match(new RegExp(`\\b(?:in|during|all of|the whole of|throughout|for) (${M})(?:\\s+(\\d{4}))?\\b`));
   if (nm || mon) {
     let m = nm ? Number(today.slice(5, 7)) : MONTHS.indexOf(mon![1]);
     let yr = mon?.[2] ? Number(mon[2]) : y;
@@ -114,7 +114,7 @@ export function officerIn(q: string, staff: StaffMember[]): StaffMember | null {
 
 const GROUPS: [RegExp, string][] = [
   [/\b(?:which|what|by|per|each|every) count(?:y|ies)\b/i, "county"],
-  [/\b(?:which|what|by|per|each|every) (?:kind|type|categor\w+|sort)\b|\bbroken down by (?:type|category)\b|\bmost common (?:complaint|problem|issue|type)/i, "category"],
+  [/\b(?:which|what|by|per|each|every) (?:kind|type|categor\w+|sort)\b|\bbroken down by (?:type|category)\b|\bcomplain about most\b|\bmostly complain\b|\bmost common (?:complaint|problem|issue|type)/i, "category"],
   [/\b(?:which|what|by|per|each|every) (?:officer|person|staff)\b|\bhow (?:is|are) (?:the )?(?:work|cases|load) (?:shared|spread|split)|\bwho (?:has|holds|is holding)\b/i, "officer"],
   [/\b(?:by|per|each|every) status\b|\bwhat stage\b/i, "status"],
   [/\b(?:by|per|each|every|which) month\b|\bmonthly\b|\bover time\b/i, "month"],
@@ -126,6 +126,8 @@ const GROUPS: [RegExp, string][] = [
 /** The tool calls that answer the question. Empty when the question is not about the office. */
 export function route(q: string, ctx: { staff: StaffMember[]; counties: string[]; today: string }): Call[] {
   const { staff, counties, today } = ctx;
+  // Judging people is not something this agent does.
+  if (/\b(fire|sack|dismiss|demote|punish)\b|\b(best|worst|slowest|fastest|laziest|weakest|strongest) (officer|staff|person)\b|\brank\b[^?]*\bofficers?\b/i.test(q) && !/\bACC-\d/i.test(q)) return [];
   const ref = q.match(/\bACC-\d{4}-\d{3,6}\b/i)?.[0].toUpperCase();
   const who = officerIn(q, staff);
   const period = parsePeriod(q, today);
@@ -137,19 +139,19 @@ export function route(q: string, ctx: { staff: StaffMember[]; counties: string[]
   if (ref) return [{ tool: "check_case", args: { reference: ref } }];
 
   // A standing instruction: "whenever …", "always …", "from now on …", "any complaint over … should …"
-  const standing = /\b(whenever|always|from now on|new rule|make (?:it )?a rule|every time|as a rule)\b/i.test(q) || /^(?:please )?(?:send|show|flag|give|bring|let me (?:see|approve|check)|i want to (?:see|approve|check))\b[^?]*\b(any|all|every|each)\b[^?]*$/i.test(q) || /\b(?:any|every|all) (?:complaints?|cases?)\b[^?]*\b(?:must|should|need to|has to|have to|goes? to|go to)\b/i.test(q);
+  const standing = /\b(whenever|always|from now on|new rule|make (?:it )?a rule|every time|as a rule)\b/i.test(q) || /^(?:please )?(?:send|show|flag|give|bring|let me (?:see|approve|check)|i want to (?:see|approve|check))\b[^?]*\b(any|all|every|each)\b[^?]*$/i.test(q) || /\b(?:any|every|all) (?:complaints?|cases?)\b[^?]*\b(?:must|should|need to|has to|have to|goes? to|go to)\b/i.test(q) || /\b(?:all|every|any|no) letters?\b[^?]*\b(?:must|through me|approv\w+|without my)\b/i.test(q);
   if (standing && !/\?\s*$/.test(q)) {
     const d = parseRuleText(q);
     if (d.rules.length || d.cannot.length) return d.rules.map((r, i) => ({ tool: "make_rule" as const, args: { ...r, ...(i === 0 && d.cannot.length ? { cannot: d.cannot } : {}) } }));
   }
 
   const leave = /\b(away|leave|off sick|sick|absent|holiday|travelling|out of (?:the )?office|unavailable|off)\b/i.test(q);
-  const what = /\b(what (?:if|happens|would happen)|how likely|chance|risk|likely|forecast|predict|will we (?:miss|be late|cope|manage|keep up)|can we (?:cope|manage|keep up)|miss (?:any |our |the )?deadlines?|fall behind|keep up|cope)\b/i.test(q);
+  const what = /\b(what (?:if|happens|would happen)|how likely|chance|risk|likely|forecast|predict|will we (?:miss|be late|cope|manage|keep up)|can we (?:cope|manage|keep up)|miss (?:any |our |the )?deadlines?|(?:meet|make|keep) (?:our |the |all )*deadlines?|how (?:bad|much worse|much would)|fall behind|keep up|cope)\b/i.test(q);
   const extra = q.match(/\b(\d+|one|two|three|a|an) (?:more|extra|additional|new)? ?(?:officers?|staff|people)\b/i);
   const lose = /\b(lose|losing|fewer|less|without|leave us|resign\w*)\b/i.test(q);
-  const surge = q.match(/\b(\d+) ?(?:%|percent|per cent) (more|fewer|less)\b/i) ?? (/\b(doubles?|twice as many)\b/i.test(q) ? ["", "100", "more"] : null) ?? (/\b(halves?|half as many)\b/i.test(q) ? ["", "50", "fewer"] : null);
-  const ifOnly = /\b(what if|what happens|what would happen|how likely|would we)\b/i.test(q);
-  if (what && (surge || ifOnly || (extra && (/\b(more|extra|additional|new|hire|add|get|had)\b/i.test(q) || lose)) || !leave || !who)) {
+  const surge = q.match(/\b(\d+) ?(?:%|percent|per cent) (more|fewer|less)\b/i) ?? (/\b(doubled?s?|twice as many)\b/i.test(q) ? ["", "100", "more"] : null) ?? (/\b(halves?|half as many)\b/i.test(q) ? ["", "50", "fewer"] : null);
+  const ifOnly = /\b(what if|what happens|what would happen|how likely|would we|suppose|imagine|if we)\b/i.test(q);
+  if (what && (surge || ifOnly || (extra && (/\b(more|extra|additional|new|hired?|add(?:ed)?|get|had)\b/i.test(q) || lose)) || !leave || !who)) {
     const args: Record<string, unknown> = {};
     if (surge) args.arrivals_change_percent = (surge[2] === "more" ? 1 : -1) * Number(surge[1]);
     else if (extra) args.extra_officers = (lose ? -1 : 1) * n(extra[1].toLowerCase() === "an" ? "a" : extra[1]);
@@ -164,7 +166,7 @@ export function route(q: string, ctx: { staff: StaffMember[]; counties: string[]
   }
   if (/\b(assign|allocate|share out|distribute|hand out|place|give out)\b[^?]*\b(unassigned|new|waiting|cases|complaints|work)\b|\bwho should (?:take|get|handle)\b/i.test(q)) return [{ tool: "plan_work", args: {} }, { tool: "propose_plan", args: { plan: "A" } }];
   if (/\b(rebalance|even out|balance|spread)\b[^?]*\b(work|load|cases|officers)\b|\bredistribute\b/i.test(q)) return [{ tool: "plan_work", args: { rebalance: true } }, { tool: "propose_plan", args: { plan: "A" } }];
-  if (/\b(patterns?|repeat(?:ed)? (?:advocates?|complaints?|names?)|same advocate|similar (?:complaints?|stor\w+)|linked|connected|named (?:more than once|repeatedly|again)|keeps? coming up)\b/i.test(q)) return [{ tool: "find_patterns", args: {} }];
+  if (/\b(patterns?|repeat(?:ed)? (?:advocates?|complaints?|names?)|same advocate|similar (?:complaints?|stor\w+)|linked|connected|named (?:more than once|repeatedly|again)|keeps? coming up|connections?|same (?:lawyers?|names?|people))\b/i.test(q)) return [{ tool: "find_patterns", args: {} }];
   if (/\b(report|quarterly)\b/i.test(q) && !/\breported\b/i.test(q)) {
     const y = q.match(/\b(20\d{2})\b/);
     const qn = q.match(/\bq([1-4])\b/i) ?? q.match(/\b(first|second|third|fourth|last|previous) quarter\b/i);
@@ -186,7 +188,7 @@ export function route(q: string, ctx: { staff: StaffMember[]; counties: string[]
   }
   if (/\bhow many\b|\bnumber of\b|\bcount\b/i.test(q)) return [{ tool: "count_cases", args: f }];
   if (/\b(which|show|list|what) (?:\w+ ){0,3}(?:cases?|complaints?)\b|\bshow me\b|\blist\b/i.test(q) && Object.keys(f).length) return [{ tool: "list_cases", args: f }];
-  if (/\b(attention|brief(?:ing)?|today|this morning|morning|start with|look at first|going on|how are we doing|overview|summary|status of the office|where do we stand|priorit\w+|urgent)\b/i.test(q)) return [{ tool: "office_today", args: {} }];
+  if (/\b(attention|anything (?:i|we) should|end of the day|brief(?:ing)?|today|this morning|morning|start with|look at first|going on|how are we doing|overview|summary|status of the office|where do we stand|priorit\w+|urgent)\b/i.test(q)) return [{ tool: "office_today", args: {} }];
   if (Object.keys(f).length) return [{ tool: "list_cases", args: f }];
   return [];
 }
