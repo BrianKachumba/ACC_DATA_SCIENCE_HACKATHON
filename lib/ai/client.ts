@@ -58,6 +58,8 @@ type CallOptions<T extends z.ZodTypeAny> = {
   temperature?: number;
   /** Keeps repeated runs of the same request apart in the response cache and ai_logs, e.g. "vote2". */
   cacheTag?: string;
+  /** Pictures for the model to read, as data URLs (the evidence desk). They cannot be redacted. */
+  images?: string[];
 };
 
 export type CallResult<T> = { data: T; model: string; flagged: boolean };
@@ -69,7 +71,8 @@ export async function callJSON<T extends z.ZodTypeAny>(opts: CallOptions<T>): Pr
   const system = opts.system + schemaInstruction(z.toJSONSchema(opts.schema));
   const userText = redact(opts.user);
   // What the response cache matches on: the request, plus the run number for repeated runs.
-  const hashText = opts.cacheTag ? `${userText}\n#${opts.cacheTag}` : userText;
+  const pictures = (opts.images ?? []).map((i) => createHash("sha256").update(i).digest("hex")).join(",");
+  const hashText = [userText, opts.cacheTag && `#${opts.cacheTag}`, pictures && `#images:${pictures}`].filter(Boolean).join("\n");
   const started = Date.now();
   const budget = aiBudget();
 
@@ -79,7 +82,7 @@ export async function callJSON<T extends z.ZodTypeAny>(opts: CallOptions<T>): Pr
   if (hit) return { data: hit.data, model: `${hit.model} (cached)`, flagged: false };
   const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
     { role: "system", content: system },
-    { role: "user", content: userText },
+    { role: "user", content: opts.images?.length ? [{ type: "text", text: userText }, ...opts.images.map((url) => ({ type: "image_url" as const, image_url: { url } }))] : userText },
   ];
 
   let flagged = false;

@@ -14,10 +14,12 @@ type Similar = {
   submitted_at: string;
   similarity: number | null;
   same_advocate: boolean;
+  percentile?: number;
+  shared?: string[];
 };
 
 export default function SimilarPanel({ complaintId }: { complaintId: string }) {
-  const [data, setData] = useState<{ computed: boolean; similar: Similar[] } | null>(null);
+  const [data, setData] = useState<{ computed: boolean; similar: Similar[]; words?: Similar[] } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -76,7 +78,28 @@ export default function SimilarPanel({ complaintId }: { complaintId: string }) {
             )}
           </div>
           <div>
-            <p className="text-sm font-medium">Closest in wording</p>
+            <p className="text-sm font-medium">Tells a similar story (by shared words, no AI)</p>
+            {!data.words?.length ? (
+              <p className="text-sm text-muted">Nothing on file uses similar words.</p>
+            ) : (
+              <ul className="mt-2 divide-y divide-line rounded-lg border border-line">
+                {data.words.map((s) => (
+                  <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-sm">
+                    <Link href={`/acc/complaints/${s.id}`} className="font-mono text-brand underline">{s.reference_number}</Link>
+                    <span>{s.category ?? "Uncategorised"}</span>
+                    <Badge>{STATUS_LABELS[s.status]}</Badge>
+                    {s.same_advocate && <Badge tone="accent">Same advocate</Badge>}
+                    {(s.percentile ?? 0) >= 0.98 && <Badge tone="warn">Unusually alike</Badge>}
+                    <span className="w-full text-xs text-muted">
+                      More alike than {Math.floor((s.percentile ?? 0) * 100)}% of all pairs on file{s.shared?.length ? `. Shared words: ${s.shared.join(", ")}` : ""}.
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div>
+            <p className="text-sm font-medium">Closest in meaning (AI)</p>
             {byMeaning.length === 0 ? (
               <p className="text-sm text-muted">{data.computed ? "No other complaints to compare yet." : "Compute similarity to see matches."}</p>
             ) : (

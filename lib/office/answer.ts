@@ -87,7 +87,7 @@ export function numbersIn(t: string): string[] {
 const DONE = /\b(?:i|we)(?:'ve| have)? (?:now |already |just )?(?:reassigned|moved|assigned|sent|closed|approved|applied|updated|changed|switched on|activated|created|informed|notified|emailed)\b|\b(?:has|have) (?:now |already )?been (?:reassigned|moved|sent back|closed|approved|applied|switched on|activated|notified)\b/i;
 const SCORING = /\b(?:best|worst|slowest|fastest|laziest|weakest|strongest|top|poor|under-?perform\w*|most productive|least productive) (?:officer|performer|staff)|\bofficer (?:performance|ranking|score)|\b(?:is|are) (?:under-?performing|too slow|lazy)\b/i;
 
-export type AnswerProblem = { kind: "number" | "reference" | "name" | "done" | "scoring" | "empty"; text: string };
+export type AnswerProblem = { kind: "number" | "reference" | "name" | "done" | "scoring" | "finding" | "empty"; text: string };
 
 export function checkAnswer(answer: string, question: string, steps: Step[], staff: Pick<StaffMember, "name">[], today: string): AnswerProblem[] {
   const out: AnswerProblem[] = [];

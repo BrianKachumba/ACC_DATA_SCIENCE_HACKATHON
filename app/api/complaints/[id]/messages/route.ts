@@ -11,6 +11,8 @@ import { hashReplyToken, newReplyToken, replyDates } from "@/lib/reply/token";
 import { publicBaseUrl } from "@/lib/site-url";
 import { messageAdvocate, messageComplainant } from "@/lib/notify/outbound";
 import { NOT_TAKEN, NOT_YOURS, canWorkCase } from "@/lib/workflow/status";
+import { bodyHash, loadCaseFile } from "@/lib/staff/case-file";
+import { checkLetter } from "@/lib/staff/letter-check";
 import type { ComplaintPack } from "@/lib/ai/schemas";
 
 const OPEN = new Set(["submitted", "under_review", "info_requested"]);
@@ -23,6 +25,8 @@ const Body = z.discriminatedUnion("recipient", [
     phone: z.string().trim().max(30).optional().nullable(),
     email: z.string().trim().max(200).optional().nullable(),
     include_reply_link: z.boolean().optional(),
+    /** A supervisor sending a letter the checker would stop: why it is right to send it. */
+    override_reason: z.string().trim().min(5).max(500).optional(),
   }),
 ]);
 
@@ -44,6 +48,20 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     if (!body.phone && !body.email) throw new ApiError(400, "Enter the advocate's mobile number or email address.");
     const db = createAdminClient();
+
+    // The letter check, run here whatever the page did. ok: sent. Anything else needs a supervisor:
+    // either one approved this exact wording, or the sender is one and gives a reason.
+    const file = await loadCaseFile(c.id);
+    const check = file ? checkLetter(body.body, { file: file.file, ledger: file.ledger, lawOnFile: file.lawOnFile }) : null;
+    let approvedLetter: string | null = null;
+    if (check && file && (check.verdict !== "ok" || (file.actions.includes("check_letters") && profile.role !== "supervisor"))) {
+      const { data: ok } = await db.from("staff_letters").select("id").eq("complaint_id", c.id).eq("body_hash", bodyHash(body.body)).eq("status", "approved").limit(1).maybeSingle();
+      approvedLetter = (ok as { id: string } | null)?.id ?? null;
+      if (!approvedLetter && !(profile.role === "supervisor" && body.override_reason)) {
+        throw new ApiError(409, check.verdict === "ok" ? "An office rule says a supervisor approves letters on this complaint." : "The letter check found something. Fix it, or ask a supervisor to approve this wording.", { check, needs_approval: true });
+      }
+      if (!approvedLetter) await db.from("staff_letters").insert({ complaint_id: c.id, created_by: user.id, body: body.body, body_hash: bodyHash(body.body), verdict: check.verdict, findings: check.findings.filter((f) => f.level !== "ok"), reason: body.override_reason, status: "sent", reviewed_by: user.id, reviewed_at: new Date().toISOString() } as never);
+    }
     await db.from("complaints").update({ advocate_contact: { phone: body.phone || null, email: body.email || null } } as never).eq("id", c.id);
 
     const pack = c.structured_json as ComplaintPack;
@@ -81,6 +99,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       respondBy,
       actorId: user.id,
     });
+    // An approval is used once.
+    if (approvedLetter) await db.from("staff_letters").update({ status: "sent" } as never).eq("id", approvedLetter);
     await writeAudit(req, user.id, "message_advocate", "complaint", c.id);
     return NextResponse.json({ deliveries, replyUrl });
   } catch (e) {

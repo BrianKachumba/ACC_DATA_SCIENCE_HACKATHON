@@ -3,6 +3,7 @@
 import { NextResponse, after } from "next/server";
 import { notifyStatusBySms } from "@/lib/sms/notify";
 import { messageComplainant, type Delivery } from "@/lib/notify/outbound";
+import { loadCaseFile } from "@/lib/staff/case-file";
 import { z } from "zod";
 import { ApiError, handleError, parseBody, requireApiRole, writeAudit } from "@/lib/api";
 import { COMPLAINT_STATUSES, NOT_TAKEN, NOT_YOURS, canWorkCase, findTransition, isReturn } from "@/lib/workflow/status";
@@ -28,6 +29,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     // complaint takes it, below.
     const taking = c.status === "submitted" && body.to === "under_review" && !c.assigned_officer_id;
     if (!taking && !canWorkCase({ id: user.id, role: profile.role }, c)) throw new ApiError(403, c.assigned_officer_id ? NOT_YOURS : NOT_TAKEN);
+    if ((body.to === "resolved" || body.to === "referred") && profile.role === "officer" && (await loadCaseFile(c.id))?.actions.includes("check_before_closing")) {
+      throw new ApiError(403, "An office rule says a supervisor checks this complaint before it is marked resolved or referred. Add a note with your recommendation; the supervisor can finish it.");
+    }
     const returned = isReturn(c.status, body.to);
 
     const patch: Record<string, unknown> = { status: body.to };

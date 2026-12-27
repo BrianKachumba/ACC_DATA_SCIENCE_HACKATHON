@@ -6,6 +6,8 @@ import { createHash } from "crypto";
 import { requirePageRole } from "@/lib/auth/roles";
 import { createAdminClient } from "@/lib/db/admin";
 import ComplaintDetail, { type OutboundRow } from "./ComplaintDetail";
+import { loadCaseFile } from "@/lib/staff/case-file";
+import { THEN_TEXT } from "@/lib/office/rules";
 import evalsRaw from "@/evals/results.json";
 import { voteCalibration, type TriageRow } from "@/lib/evals/triage";
 
@@ -52,6 +54,14 @@ export default async function ComplaintDetailPage({ params }: { params: Promise<
     supabase.from("outbound_messages").select("id, batch_id, recipient, channel, to_address, subject, body, status, provider_status, created_by, created_at").eq("complaint_id", id).order("created_at", { ascending: false }),
   ]);
 
+  // Officer tools (migration 0015). A table that is not there yet simply reads as empty.
+  const [caseFile, { data: papers }, { data: letters }, { data: brief }] = await Promise.all([
+    loadCaseFile(id),
+    supabase.from("complaint_documents").select("id, file_name, file_type, reading_a, reading_b, readers, agreed, check_fields, fields, corrected_fields, confirmed_at, created_at").eq("complaint_id", id).order("created_at"),
+    supabase.from("staff_letters").select("id, body, verdict, reason, status, review_note, created_by, created_at").eq("complaint_id", id).neq("status", "sent").order("created_at", { ascending: false }),
+    supabase.from("case_briefs").select("facts_hash, brief, dropped, made_by, model, created_at").eq("complaint_id", id).maybeSingle(),
+  ]);
+
   // Audit: staff viewed this complaint.
   const h = await headers();
   const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
@@ -85,6 +95,12 @@ export default async function ComplaintDetailPage({ params }: { params: Promise<
       replyLinks={replyLinks ?? []}
       replies={replies ?? []}
       outbound={(outbound ?? []) as OutboundRow[]}
+      papers={(papers ?? []) as never}
+      letters={(letters ?? []) as never}
+      brief={(brief ?? null) as never}
+      ledger={caseFile?.ledger ?? []}
+      factsHash={caseFile?.factsHash ?? ""}
+      ruleNotes={(caseFile?.actions ?? []).map((a) => THEN_TEXT[a])}
     />
   );
 }

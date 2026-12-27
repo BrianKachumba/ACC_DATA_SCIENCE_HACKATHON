@@ -5,6 +5,10 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ApiError, handleError, requireApiRole, writeAudit } from "@/lib/api";
 import { enforceRateLimit } from "@/lib/ai/client";
+import { nearest } from "@/lib/staff/linked";
+import { packText } from "@/lib/triage-fallback";
+import { normaliseLsk } from "@/lib/lsk";
+import type { ComplaintPack } from "@/lib/ai/schemas";
 import { embedWithBackfill } from "@/lib/similar";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -18,7 +22,14 @@ async function load(supabase: Awaited<ReturnType<typeof requireApiRole>>["supaba
   ]);
   if (!me) throw new ApiError(404, "Complaint not found.");
   if (error) throw error;
-  return { computed: !!withVector, similar: data ?? [] };
+  // By shared words, with no AI: always available, and it can say which words the two share.
+  const { data: all } = await supabase.from("complaints").select("id, reference_number, category, status, submitted_at, structured_json").neq("status", "draft").limit(1000);
+  const rows = (all ?? []) as { id: string; reference_number: string; category: string | null; status: string; submitted_at: string; structured_json: ComplaintPack }[];
+  const words = nearest(rows.map((r) => ({ id: r.id, text: packText(r.structured_json), lsk: normaliseLsk(r.structured_json?.advocate_details?.lsk_number) })), id, 4).map((n) => {
+    const r = rows.find((x) => x.id === n.other)!;
+    return { id: r.id, reference_number: r.reference_number, category: r.category, status: r.status, submitted_at: r.submitted_at, similarity: n.similarity, same_advocate: n.sameAdvocate, percentile: n.percentile, shared: n.shared };
+  });
+  return { computed: !!withVector, similar: data ?? [], words };
 }
 
 export async function GET(_req: Request, { params }: Ctx) {

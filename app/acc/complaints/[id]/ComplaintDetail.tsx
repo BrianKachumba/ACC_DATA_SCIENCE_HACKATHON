@@ -15,6 +15,10 @@ import { CHANNEL_LABELS } from "@/lib/analytics";
 import { api } from "@/lib/fetcher";
 import SimilarPanel from "./SimilarPanel";
 import AdvocateReplyPanel, { type AdvocateReply, type ReplyLinkRow } from "./AdvocateReplyPanel";
+import BriefPanel, { type SavedBrief } from "./BriefPanel";
+import EvidenceDesk, { type PaperRow } from "./EvidenceDesk";
+import type { LetterRow } from "./LetterDesk";
+import type { Fact } from "@/lib/staff/ledger";
 import MessagesPanel, { type OutboundRow } from "./MessagesPanel";
 export type { OutboundRow };
 
@@ -55,7 +59,7 @@ type Event = { id: string; actor_id: string | null; event_type: string; payload_
 
 type TriageCalibration = Partial<Record<VoteLevel, { k: number; n: number }>>;
 
-const TABS = ["Overview", "Original", "Timeline", "Evidence", "AI triage", "Similar", "Advocate reply", "Notes", "Activity", "Messages"] as const;
+const TABS = ["Overview", "Brief", "Original", "Timeline", "Evidence", "AI triage", "Similar", "Advocate reply", "Notes", "Activity", "Messages"] as const;
 
 const INFO_TEMPLATES = [
   "Please send copies of any receipts or proof of payment to the advocate.",
@@ -76,6 +80,12 @@ export default function ComplaintDetail(props: {
   replyLinks: ReplyLinkRow[];
   replies: AdvocateReply[];
   outbound: OutboundRow[];
+  papers: PaperRow[];
+  letters: LetterRow[];
+  brief: SavedBrief | null;
+  ledger: Fact[];
+  factsHash: string;
+  ruleNotes: string[];
   integrity?: { ok: boolean; events: number; unchanged: boolean; chainOk: boolean } | null;
 }) {
   const router = useRouter();
@@ -172,6 +182,9 @@ export default function ComplaintDetail(props: {
           {c.assigned_officer_id ? `This complaint is with ${name(c.assigned_officer_id)}. You can read it and add notes; a supervisor can reassign it.` : "Assign this complaint to yourself to work on it."}
         </p>
       )}
+      {props.ruleNotes.length > 0 && (
+        <p className="rounded-lg bg-warn-soft px-4 py-3 text-sm ring-1 ring-warn/30">Office rules on this complaint: {props.ruleNotes.join("; ")}.</p>
+      )}
       <StatusActions complaintId={c.id} from={c.status} transitions={next} busy={busy} run={run} />
       {error && <ErrorBox message={error} />}
 
@@ -228,6 +241,8 @@ export default function ComplaintDetail(props: {
         </div>
       )}
 
+      {tab === "Brief" && <BriefPanel complaintId={c.id} saved={props.brief} ledger={props.ledger} factsHash={props.factsHash} />}
+
       {tab === "Original" && (
         <Card className="space-y-3">
           <p className="text-xs text-muted">The email, letter or notes exactly as received. Staff only; never shown to anyone else. Kept until the retention date shown, to agree with the ACC.</p>
@@ -258,11 +273,7 @@ export default function ComplaintDetail(props: {
       )}
 
       {tab === "Evidence" && (
-        <Card className="text-sm">
-          <p>Documents the complainant says they can provide:</p>
-          <ul className="mt-2 list-disc pl-5">{pack.documents_list.map((x, i) => <li key={i}>{x}</li>)}</ul>
-          <p className="mt-3 text-xs text-muted">Secure file uploads (signed, expiring links) are planned. Use Messages to request copies.</p>
-        </Card>
+        <EvidenceDesk complaintId={c.id} papers={props.papers} ledger={props.ledger} listed={pack.documents_list} canWork={mine} />
       )}
 
       {tab === "AI triage" && <TriagePanel complaintId={c.id} triage={triage} calibration={props.triageCalibration ?? null} busy={busy} run={run} />}
@@ -299,6 +310,10 @@ export default function ComplaintDetail(props: {
       {tab === "Messages" && (
         <MessagesPanel
           complaintId={c.id}
+          isSupervisor={me.role === "supervisor"}
+          letters={props.letters}
+          ledger={props.ledger}
+          hasReply={props.replies.length > 0}
           canSend={mine}
           canRequest={mine && allowedNextStatuses(c.status, me.role).some((t) => t.to === "info_requested")}
           canLink={["submitted", "under_review", "info_requested"].includes(c.status)}

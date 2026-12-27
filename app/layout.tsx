@@ -58,6 +58,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <>
                   <Link className="rounded-md px-2.5 py-2 hover:bg-paper" href="/acc">Queue</Link>
                   {role === "supervisor" && <Link className="rounded-md px-2.5 py-2 hover:bg-paper" href="/acc/analytics">Analytics</Link>}
+                  {role === "supervisor" && <Link className="rounded-md px-2.5 py-2 hover:bg-paper" href="/acc/assistant">Assistant</Link>}
+                  {role === "supervisor" && <Link className="rounded-md px-2.5 py-2 hover:bg-paper" href="/acc/team">Team</Link>}
                 </>
               )}
               {role === "admin" && <Link className="rounded-md px-2.5 py-2 hover:bg-paper" href="/admin">Admin</Link>}

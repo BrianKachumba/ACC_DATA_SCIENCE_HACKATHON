@@ -71,7 +71,7 @@ export function ruleApplies(r: OfficeRule, f: RuleFacts): boolean {
 }
 
 // ---------- reading plain words without the AI ----------
-const COUNTIES = "Mombasa Kwale Kilifi Lamu Garissa Wajir Mandera Marsabit Isiolo Meru Embu Kitui Machakos Makueni Nyandarua Nyeri Kirinyaga Kiambu Turkana Samburu Nandi Baringo Laikipia Nakuru Narok Kajiado Kericho Bomet Kakamega Vihiga Bungoma Busia Siaya Kisumu Migori Kisii Nyamira Nairobi".split(" ").concat(["Uasin Gishu", "Trans Nzoia", "West Pokot", "Homa Bay", "Tana River", "Taita Taveta", "Tharaka Nithi", "Elgeyo Marakwet", "Murang'a"]);
+export const COUNTY_NAMES = "Mombasa Kwale Kilifi Lamu Garissa Wajir Mandera Marsabit Isiolo Meru Embu Kitui Machakos Makueni Nyandarua Nyeri Kirinyaga Kiambu Turkana Samburu Nandi Baringo Laikipia Nakuru Narok Kajiado Kericho Bomet Kakamega Vihiga Bungoma Busia Siaya Kisumu Migori Kisii Nyamira Nairobi".split(" ").concat(["Uasin Gishu", "Trans Nzoia", "West Pokot", "Homa Bay", "Tana River", "Taita Taveta", "Tharaka Nithi", "Elgeyo Marakwet", "Murang'a"]);
 const CATEGORY_WORDS: [RegExp, string][] = [
   [/\b(client[- ]money|money|funds|deposit)\b/i, "Handling of client money"],
   [/\b(fees?|overcharg\w+|billing)\b/i, "Fees or overcharging"],
@@ -115,7 +115,7 @@ export function parseRuleText(text: string): RuleDraft {
     const over = c.match(/\b(?:over|above|more than|exceeding|at least|from)\s+([^;?]{2,30})/i);
     const amt = over ? (amounts(over[1])[0]?.value ?? null) : null;
     if (amt) when.amount_over = amt;
-    const counties = COUNTIES.filter((k) => new RegExp(`\\b${k}\\b`, "i").test(c));
+    const counties = COUNTY_NAMES.filter((k) => new RegExp(`\\b${k}\\b`, "i").test(c));
     if (counties.length) when.counties = counties;
     if (/\b(urgent|high[- ]urgency|high priority)\b/i.test(c)) when.urgency = "high";
     if (/\b(kiswahili|swahili)\b/i.test(c)) when.language = "sw";

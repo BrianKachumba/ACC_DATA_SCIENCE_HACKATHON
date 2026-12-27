@@ -10,6 +10,8 @@ import { Mail, MessageSquare, MonitorSmartphone } from "lucide-react";
 import { Button, Card, Input, Label, Textarea } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 import { api } from "@/lib/fetcher";
+import LetterDesk, { type LetterRow } from "./LetterDesk";
+import type { Fact } from "@/lib/staff/ledger";
 import { advocateSms, complainantSms, smsSegments } from "@/lib/notify/compose";
 
 export type OutboundRow = {
@@ -62,6 +64,10 @@ function SmsMeter({ text }: { text: string }) {
 
 export default function MessagesPanel(props: {
   complaintId: string;
+  isSupervisor: boolean;
+  letters: LetterRow[];
+  ledger: Fact[];
+  hasReply: boolean;
   canSend: boolean;
   canRequest: boolean;
   canLink: boolean;
@@ -82,6 +88,7 @@ export default function MessagesPanel(props: {
   const [phone, setPhone] = useState(props.advocateContact?.phone ?? "");
   const [email, setEmail] = useState(props.advocateContact?.email ?? "");
   const [withLink, setWithLink] = useState(props.canLink);
+  const [ready, setReady] = useState<{ ok: boolean; reason: string | null }>({ ok: false, reason: null });
   const [last, setLast] = useState<Delivery[] | null>(null);
 
   function report(d: Delivery[] | undefined) {
@@ -105,7 +112,7 @@ export default function MessagesPanel(props: {
     props.run(async () => {
       const res = await api<{ deliveries?: Delivery[] }>(`/api/complaints/${props.complaintId}/messages`, {
         method: "POST",
-        json: { recipient: "advocate", body: advText, phone: phone || null, email: email || null, include_reply_link: withLink && props.canLink },
+        json: { recipient: "advocate", body: advText, phone: phone || null, email: email || null, include_reply_link: withLink && props.canLink, ...(ready.reason ? { override_reason: ready.reason } : {}) },
       });
       setAdvText("");
       report(res.deliveries);
@@ -194,10 +201,16 @@ export default function MessagesPanel(props: {
                 <Input id="adv-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
             </div>
-            <div>
-              <Label htmlFor="msg-a">Message</Label>
-              <Textarea id="msg-a" rows={5} maxLength={2000} value={advText} onChange={(e) => setAdvText(e.target.value)} />
-            </div>
+            <LetterDesk
+              complaintId={props.complaintId}
+              text={advText}
+              setText={setAdvText}
+              isSupervisor={props.isSupervisor}
+              letters={props.letters}
+              ledger={props.ledger}
+              hasReply={props.hasReply}
+              onReady={(ok, reason) => setReady((r) => (r.ok === ok && r.reason === reason ? r : { ok, reason }))}
+            />
             <label className={clsx("flex items-start gap-2 text-sm", !props.canLink && "opacity-50")}>
               <input type="checkbox" className="mt-0.5 h-4 w-4 accent-brand" checked={withLink && props.canLink} disabled={!props.canLink} onChange={(e) => setWithLink(e.target.checked)} />
               <span>
@@ -213,7 +226,7 @@ export default function MessagesPanel(props: {
               </div>
             )}
             <div className="flex justify-end">
-              <Button disabled={props.busy || advText.trim().length < 2 || (!phone.trim() && !email.trim())} onClick={sendAdvocate}>
+              <Button disabled={props.busy || !ready.ok || advText.trim().length < 2 || (!phone.trim() && !email.trim())} onClick={sendAdvocate}>
                 Send to advocate
               </Button>
             </div>
