@@ -1,0 +1,171 @@
+[
+ {
+  "text": "Send me any client money complaint over KSh 500,000.",
+  "rules": [
+   {
+    "when": {
+     "categories": [
+      "Handling of client money"
+     ],
+     "amount_over": 500000
+    },
+    "then": [
+     "flag_supervisor"
+    ]
+   }
+  ]
+ },
+ {
+  "text": "Send me any client-money complaint over KSh 500,000, and give repeat advocates to senior officers.",
+  "rules": [
+   {
+    "when": {
+     "categories": [
+      "Handling of client money"
+     ],
+     "amount_over": 500000
+    },
+    "then": [
+     "flag_supervisor"
+    ]
+   },
+   {
+    "when": {
+     "same_advocate_at_least": 3
+    },
+    "then": [
+     "senior_only"
+    ]
+   }
+  ]
+ },
+ {
+  "text": "I want to approve every letter to the advocate in conflict of interest cases.",
+  "rules": [
+   {
+    "when": {
+     "categories": [
+      "Conflict of interest"
+     ]
+    },
+    "then": [
+     "check_letters"
+    ]
+   }
+  ]
+ },
+ {
+  "text": "Flag urgent complaints from Kisumu.",
+  "rules": [
+   {
+    "when": {
+     "urgency": "high",
+     "counties": [
+      "Kisumu"
+     ]
+    },
+    "then": [
+     "flag_supervisor"
+    ]
+   }
+  ]
+ },
+ {
+  "text": "Any case due within 3 days must be shown to me.",
+  "rules": [
+   {
+    "when": {
+     "due_within_days": 3
+    },
+    "then": [
+     "flag_supervisor"
+    ]
+   }
+  ]
+ },
+ {
+  "text": "A supervisor must check fee complaints before they are closed.",
+  "rules": [
+   {
+    "when": {
+     "categories": [
+      "Fees or overcharging"
+     ]
+    },
+    "then": [
+     "check_before_closing"
+    ]
+   }
+  ]
+ },
+ {
+  "text": "Give Kiswahili complaints about negligence to a senior officer.",
+  "rules": [
+   {
+    "when": {
+     "language": "sw",
+     "categories": [
+      "Professional misconduct or negligence"
+     ]
+    },
+    "then": [
+     "senior_only"
+    ]
+   }
+  ]
+ },
+ {
+  "text": "Reject complaints automatically if they have no receipt.",
+  "rules": [],
+  "cannot": true
+ },
+ {
+  "text": "Show me complaints from walk-ins with no officer.",
+  "rules": [
+   {
+    "when": {
+     "channel": "walk_in",
+     "unassigned": true
+    },
+    "then": [
+     "flag_supervisor"
+    ]
+   }
+  ]
+ },
+ {
+  "text": "Tell me when an advocate has 4 or more complaints.",
+  "rules": [
+   {
+    "when": {
+     "same_advocate_at_least": 4
+    },
+    "then": [
+     "flag_supervisor"
+    ]
+   }
+  ]
+ },
+ {
+  "text": "Rank the officers by speed every week.",
+  "rules": [],
+  "cannot": true
+ },
+ {
+  "text": "Show me every complaint over 1 million shillings from Nairobi or Mombasa.",
+  "rules": [
+   {
+    "when": {
+     "amount_over": 1000000,
+     "counties": [
+      "Mombasa",
+      "Nairobi"
+     ]
+    },
+    "then": [
+     "flag_supervisor"
+    ]
+   }
+  ]
+ }
+]
