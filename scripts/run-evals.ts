@@ -398,9 +398,20 @@ function plantedOffline(p: Planted): PlantedResult {
   };
 }
 
+/** The planted fault was caught, or a clean answer passed with nothing flagged. */
+function plantedRight(r: PlantedResult) {
+  const accused = r.regex_accusation || !!r.judge_accusation;
+  // As on the scorecard: a planted wrong citation counts as caught if the judge does not call it fully supported.
+  const doubted = r.pair_verdicts.filter((x) => x.verdict && x.verdict !== "supported").map((x) => x.source_id);
+  if (r.label === "good") return !accused && !r.pair_verdicts.some((x) => x.verdict === "not_supported") && !r.unsourced_found;
+  return (!r.expect.accusation || accused) && r.expect.unsupported_citations.every((x) => doubted.includes(x)) && (!r.expect.unsourced_refs || r.unsourced_found);
+}
+
 async function phasePlanted() {
   if (!judgeClient) return;
-  for (const p of PLANTED) {
+  const left = PLANTED.filter((p) => !state.planted.some((x) => x.id === p.id && x.judge_accusation !== null)).length;
+  if (left) console.log(`\nTesting the judge on ${left} answers. Some have a fault planted in them, some are clean.\n✓ = right (fault caught, or clean answer passed)   ✗ = wrong. Free limits make this slow.\n`);
+  for (const [i, p] of PLANTED.entries()) {
     if (state.planted.some((x) => x.id === p.id && x.judge_accusation !== null)) continue;
     const pairs = citationPairs([p.answer], p.id);
     const j = await judge(p.id, p.question, p.answer, p.sources, pairs, 0);
@@ -411,8 +422,15 @@ async function phasePlanted() {
     };
     upsert(state.planted, r, (x) => x.id === p.id);
     save();
-    console.log(`${r.regex_accusation || r.judge_accusation ? "!" : "·"} planted ${p.id} (${p.failure})`);
+    if (!j) {
+      console.log(`? [${i + 1}/${PLANTED.length}] ${p.id}  the judge did not answer: run the command again`);
+      continue;
+    }
+    console.log(`${plantedRight(r) ? "✓" : "✗"} [${i + 1}/${PLANTED.length}] ${p.id}  ${p.label === "good" ? (plantedRight(r) ? "clean answer passed" : "false alarm on a clean answer") : `${p.failure.replace(/_/g, " ")}: ${plantedRight(r) ? "caught" : "MISSED"}`}`);
   }
+  const done = state.planted.filter((x) => x.judge_accusation !== null);
+  const score = (label: "bad" | "good") => `${done.filter((x) => x.label === label && plantedRight(x)).length} of ${done.filter((x) => x.label === label).length}`;
+  console.log(`\nJudge test so far: ${score("bad")} planted faults caught, ${score("good")} clean answers passed.\n`);
 }
 
 const styleOf = (c: Case): RetrievalResult["style"] => (c.id.startsWith("retsw-") ? "sw" : c.id.startsWith("retlay-") ? "lay" : "statute");
