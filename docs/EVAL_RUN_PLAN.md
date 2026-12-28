@@ -7,15 +7,14 @@ it carries on. Nothing is lost, and cached answers cost nothing to re-score.
 
 ## 0. Before you start (once)
 
-1. **Find your real free limits.** Open Google AI Studio → *Rate limits* and note the requests per
-   day (RPD) for each Gemini model. The main model can allow as little as about 20 answers a day,
-   while the Flash-Lite model usually allows far more. **Use the same model in the app and in the
-   evaluation**, so the scorecard measures what judges will use. Set `OPENAI_MODEL_MAIN` in
-   `.env.local` **and** in Vercel to the model with enough daily requests.
+1. **Measure the model the app uses.** On a free key `gemini-3.5-flash` may allow only about 20 answers a day, so
+   about 1,200 answers could not finish in time. Flash-Lite allows far more and answers faster. Set these
+   in `.env.local` **and** in Vercel (then redeploy), so the scorecard measures what judges will use:
+   `OPENAI_MODEL_MAIN=gemini-3.5-flash-lite` and `AI_FALLBACK_MODEL=gemini-3.5-flash`. Check your own
+   limits in Google AI Studio → *Rate limits*. Do not change the model after the held-back run.
 2. **Use a judge from another model family** (Groq's free tier):
-   `JUDGE_BASE_URL=https://api.groq.com/openai/v1`, `JUDGE_API_KEY=<groq key>`, `JUDGE_MODEL=<current
-   Llama model on Groq>`. A model marking its own answers can be lenient; the planted answers
-   measure how lenient the judge is.
+   `JUDGE_BASE_URL=https://api.groq.com/openai/v1`, `JUDGE_API_KEY=<groq key>`, `JUDGE_MODEL=openai/gpt-oss-120b`.
+   A model marking its own answers can be lenient; the planted answers measure how lenient the judge is.
 3. In `.env.local`: `EVAL_RPM=8` (keep under the per-minute limit) and `EVAL_MAX_CALLS` set to your
    daily allowance (for example 200).
 4. Apply any missing migrations in Supabase, in order, up to `0015` (`supabase/setup.sql` is only for a fresh project).
