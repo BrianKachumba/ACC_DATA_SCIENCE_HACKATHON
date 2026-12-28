@@ -5,29 +5,36 @@ import { z } from "zod";
 import { handleError, parseBody, requireApiRole, writeAudit, ApiError } from "@/lib/api";
 import { createAdminClient } from "@/lib/db/admin";
 import { enforceRateLimit, logAi, openai } from "@/lib/ai/client";
-import { aiSettings, isFallbackError } from "@/lib/ai/provider";
+import { aiBudget, aiSettings, firstAnswer } from "@/lib/ai/provider";
 import { env } from "@/lib/env";
 import { answerWithRules, runAgent, type AgentResult, type Complete } from "@/lib/office/agent";
 import { loadOffice } from "@/lib/office/load";
 
 const Body = z.object({ question: z.string().trim().min(2).max(600) });
 
-const complete: Complete = async (messages, tools, timeoutMs) => {
-  const fallback = process.env.AI_FALLBACK_MODEL || "";
-  const ask = async (model: string, timeout: number) => {
-    const effort = aiSettings().reasoningEffort;
-    const r = await openai().chat.completions.create({ model, temperature: 0.1, messages, tools, tool_choice: "auto", ...(effort ? { reasoning_effort: effort as "low" } : {}) }, { timeout, maxRetries: 0 });
-    const message = r.choices[0]?.message;
-    if (!message) throw new Error("The AI returned nothing.");
-    return { message, model };
+/** One question takes two or three AI calls. Once the main model has been slow, the rest go to the backup. */
+function completer(): Complete {
+  let main = env.modelMain();
+  let backup: string | undefined = process.env.AI_FALLBACK_MODEL || undefined;
+  const effort = aiSettings().reasoningEffort;
+  return async (messages, tools, timeoutMs) => {
+    const { value, model } = await firstAnswer(
+      { main, backup },
+      async (m, timeout, signal) => {
+        const r = await openai().chat.completions.create({ model: m, temperature: 0.1, messages, tools, tool_choice: "auto", ...(effort ? { reasoning_effort: effort as "low" } : {}) }, { timeout, signal, maxRetries: 0 });
+        const message = r.choices[0]?.message;
+        if (!message) throw new Error("The AI returned nothing.");
+        return message;
+      },
+      { totalMs: timeoutMs, headStartMs: aiBudget().headStartMs },
+    );
+    if (model !== main) {
+      main = model;
+      backup = undefined;
+    }
+    return { message: value, model };
   };
-  try {
-    return await ask(env.modelMain(), Math.min(timeoutMs, fallback ? 20_000 : timeoutMs));
-  } catch (e) {
-    if (!fallback || !isFallbackError(e)) throw e;
-    return ask(fallback, Math.max(4000, timeoutMs - 20_000));
-  }
-};
+}
 
 export async function POST(req: Request) {
   try {
@@ -39,7 +46,7 @@ export async function POST(req: Request) {
     let r: AgentResult;
     try {
       await enforceRateLimit(user.id);
-      r = await runAgent(question, state, complete);
+      r = await runAgent(question, state, completer());
     } catch (e) {
       // Out of quota, over the hourly limit or the provider is down: the rules still answer.
       console.error("agent: using the rules", (e as Error).message);

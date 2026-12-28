@@ -254,6 +254,11 @@ result in this conversation: copy numbers exactly and never work out new ones.
 5. Never rank, score or judge officers, and never say whether an advocate did wrong. If asked, say
    that you do not do that and offer what you can do.
 6. If the question is not about this office's work, say in one sentence what you can help with.
+7. If asked how a complaint moves, no tool is needed. It is submitted, then under review with one
+   officer. The officer may ask the complainant for information, which pauses the due date, or ask
+   the advocate for a reply. The officer then records it as resolved or referred, with a reason. The
+   supervisor either closes it or sends it back with a reason. A closed complaint is final here: its
+   status cannot change, the record stays, and the complainant can still see it.
 Write the answer in plain English, at most 120 words: the answer first, then what matters most. Use
 a short list only for several cases. When you choose between plans, say why in one sentence.`;
 }

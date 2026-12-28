@@ -40,12 +40,12 @@ export function aiSettings() {
 
 /**
  * Time budget for one AI request, so a slow free-tier model never runs past Vercel's 60 second
- * limit. The first try on the main model gets AI_PRIMARY_TIMEOUT_MS; if it times out or the
- * provider is busy, the backup model gets what is left of AI_TOTAL_BUDGET_MS.
+ * limit. The main model gets a head start of AI_HEAD_START_MS; if it has not answered by then the
+ * backup model is asked too and the first answer is used (see firstAnswer).
  */
 export function aiBudget() {
   return {
-    primaryTimeoutMs: Number(process.env.AI_PRIMARY_TIMEOUT_MS || 25_000),
+    headStartMs: Number(process.env.AI_HEAD_START_MS || 6_000),
     totalBudgetMs: Number(process.env.AI_TOTAL_BUDGET_MS || 50_000),
     /** Re-use the answer to an identical request made in the last N hours (0 = off). For rehearsed demos. */
     responseCacheHours: Number(process.env.AI_RESPONSE_CACHE_HOURS || 0),
@@ -59,4 +59,57 @@ export function isFallbackError(e: unknown): boolean {
   if (status === 503 || status === 429 || status === 500 || status === 502 || status === 504 || status === 404) return true;
   const name = `${err?.name ?? ""} ${err?.constructor?.name ?? ""}`;
   return /Timeout|Connection|Abort/i.test(name) || /timed? ?out|ETIMEDOUT|ECONNRESET|socket hang up/i.test(String(err?.message ?? ""));
+}
+
+/**
+ * Ask the main model; if it has not answered after its head start, ask the backup as well and take
+ * whichever answers first. Free-tier models are either quick or stuck for half a minute, so waiting
+ * for a timeout before trying the backup made people wait for nothing. If the main model is busy or
+ * missing, the backup is asked at once. A bad request is not hidden: it fails as before.
+ */
+export async function firstAnswer<T>(
+  models: { main: string; backup?: string },
+  ask: (model: string, timeoutMs: number, signal: AbortSignal) => Promise<T>,
+  time: { totalMs: number; headStartMs: number },
+): Promise<{ value: T; model: string }> {
+  const { main } = models;
+  const backup = models.backup && models.backup !== main ? models.backup : null;
+  const started = Date.now();
+  const stop = new AbortController();
+  const run = (model: string) => ask(model, Math.max(1_000, time.totalMs - (Date.now() - started)), stop.signal).then((value) => ({ value, model }));
+  if (!backup) return run(main);
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    let asked = false;
+    let mainError: unknown = null;
+    let backupFailed = false;
+    const end = (fn: () => void) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      fn();
+      stop.abort(); // the slower one is no longer needed
+    };
+    const askBackup = () => {
+      if (asked || settled) return;
+      asked = true;
+      run(backup).then(
+        (r) => end(() => resolve(r)),
+        (e) => {
+          backupFailed = true;
+          // Keep waiting for the main model unless it has failed too.
+          if (mainError) end(() => reject(e));
+        },
+      );
+    };
+    const timer = setTimeout(askBackup, time.headStartMs);
+    run(main).then(
+      (r) => end(() => resolve(r)),
+      (e) => {
+        mainError = e;
+        if (!isFallbackError(e) || backupFailed) return end(() => reject(e));
+        askBackup();
+      },
+    );
+  });
 }

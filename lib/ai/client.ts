@@ -9,7 +9,7 @@ import { env } from "@/lib/env";
 import { createAdminClient } from "@/lib/db/admin";
 import { PROMPT_VERSION, REGENERATE_NEUTRAL, schemaInstruction } from "./prompts";
 import { allStrings, findBannedPhrases, lastResortGuard, redact } from "./safety";
-import { aiBudget, aiSettings, fitEmbedding, isFallbackError, stripJsonFences } from "./provider";
+import { aiBudget, aiSettings, firstAnswer, fitEmbedding, stripJsonFences } from "./provider";
 import { ApiError } from "@/lib/api";
 
 let client: OpenAI | null = null;
@@ -66,8 +66,7 @@ export type CallResult<T> = { data: T; model: string; flagged: boolean };
 
 export async function callJSON<T extends z.ZodTypeAny>(opts: CallOptions<T>): Promise<CallResult<z.infer<T>>> {
   let model = opts.model === "fast" ? env.modelFast() : env.modelMain();
-  const fallback = process.env.AI_FALLBACK_MODEL || "";
-  let usedFallback = false;
+  let backup: string | undefined = process.env.AI_FALLBACK_MODEL || undefined;
   const system = opts.system + schemaInstruction(z.toJSONSchema(opts.schema));
   const userText = redact(opts.user);
   // What the response cache matches on: the request, plus the run number for repeated runs.
@@ -92,34 +91,35 @@ export async function callJSON<T extends z.ZodTypeAny>(opts: CallOptions<T>): Pr
   // Up to 3 attempts: first try, one retry on schema failure, one neutral regeneration.
   for (let attempt = 0; attempt < 3 && result === null; attempt++) {
     let raw: string;
-    // Stay inside the time budget: the main model's first try is capped so the backup still has time.
     const left = budget.totalBudgetMs - (Date.now() - started);
     if (left < 3_000) {
       lastError = lastError || "The AI took too long to answer.";
       break;
     }
-    const timeout = !usedFallback && attempt === 0 && fallback ? Math.min(budget.primaryTimeoutMs, left) : left;
     try {
-      const res = await openai().chat.completions.create(
-        {
-          model,
-          temperature: opts.temperature ?? 0.2,
-          response_format: { type: "json_object" },
-          messages,
-          ...(aiSettings().reasoningEffort ? { reasoning_effort: aiSettings().reasoningEffort as "low" } : {}),
-        },
-        { timeout, maxRetries: 0 },
+      const got = await firstAnswer(
+        { main: model, backup },
+        (m, timeout, signal) =>
+          openai().chat.completions.create(
+            {
+              model: m,
+              temperature: opts.temperature ?? 0.2,
+              response_format: { type: "json_object" },
+              messages,
+              ...(aiSettings().reasoningEffort ? { reasoning_effort: aiSettings().reasoningEffort as "low" } : {}),
+            },
+            { timeout, signal, maxRetries: 0 },
+          ),
+        { totalMs: left, headStartMs: budget.headStartMs },
       );
-      raw = res.choices[0]?.message?.content ?? "";
+      // Once the backup has answered, any correction goes to it as well.
+      if (got.model !== model) {
+        model = got.model;
+        backup = undefined;
+      }
+      raw = got.value.choices[0]?.message?.content ?? "";
     } catch (e) {
       lastError = e instanceof Error ? e.message : String(e);
-      // Slow, overloaded, rate limited or unavailable: move to the backup model once.
-      if (fallback && !usedFallback && fallback !== model && isFallbackError(e)) {
-        usedFallback = true;
-        model = fallback;
-        attempt--; // this attempt did not produce an answer, so do not count it
-        continue;
-      }
       break;
     }
 
