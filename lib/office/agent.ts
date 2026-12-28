@@ -10,7 +10,7 @@ import type OpenAI from "openai";
 import { z } from "zod";
 import { supervisorAgentPrompt } from "@/lib/ai/prompts";
 import { findBannedPhrases } from "@/lib/ai/safety";
-import { checkAnswer, describeAll, type AnswerProblem, NO_JUDGING } from "./answer";
+import { checkAnswer, describeAll, type AnswerProblem, NO_JUDGING, withoutCodeWords } from "./answer";
 import { COUNTY_NAMES, parseRuleText } from "./rules";
 import { route, JUDGES_PEOPLE } from "./router";
 import type { OfficeState } from "./state";
@@ -77,7 +77,12 @@ export async function runAgent(question: string, state: OfficeState, complete: C
       const found = [...checkAnswer(answer, question, steps, state.staff, state.today), ...findBannedPhrases(answer).map((text) => ({ kind: "finding" as const, text }))];
       if (!found.length) return { answer, made_by: "ai", model, steps, proposals: cx.proposals, problems, rounds: round + 1 };
       problems = found as AnswerProblem[];
-      if (retried) break;
+      if (retried) {
+        // Only the wording is wrong: keep the answer without those sentences.
+        const plain = found.every((f) => f.kind === "code word") ? withoutCodeWords(answer) : "";
+        if (plain.length > 20) return { answer: plain, made_by: "ai", model, steps, proposals: cx.proposals, problems, rounds: round + 1 };
+        break;
+      }
       retried = true;
       messages.push({ role: "assistant", content: answer || "(empty)" }, { role: "user", content: `Your answer has things the tools did not give you, or says something you may not say: ${found.map((f) => `${f.kind} "${f.text}"`).join(", ")}. Write it again using only the tools' results. Nothing has been changed; proposals wait for approval.` });
     }

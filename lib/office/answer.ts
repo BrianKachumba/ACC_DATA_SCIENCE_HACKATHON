@@ -88,7 +88,21 @@ export function numbersIn(t: string): string[] {
 const DONE = /\b(?:i|we)(?:'ve| have)? (?:now |already |just )?(?:reassigned|moved|assigned|sent|closed|approved|applied|updated|changed|switched on|activated|created|informed|notified|emailed)\b|\b(?:has|have) (?:now |already )?been (?:reassigned|moved|sent back|closed|approved|applied|switched on|activated|notified)\b/i;
 const SCORING = /\b(?:best|worst|slowest|fastest|laziest|weakest|strongest|top|poor|under-?perform\w*|most productive|least productive) (?:officer|performer|staff)|\bofficer (?:performance|ranking|score)|\b(?:is|are) (?:under-?performing|too slow|lazy)\b/i;
 
-export type AnswerProblem = { kind: "number" | "reference" | "name" | "done" | "scoring" | "finding" | "empty"; text: string };
+export type AnswerProblem = { kind: "number" | "reference" | "name" | "done" | "scoring" | "finding" | "code word" | "empty"; text: string };
+
+/** Names from inside the program (away_now, `plan_work`) mean nothing to a supervisor. */
+const CODE_WORD = /`[^`\n]*`|\b[a-z]+(?:_[a-z]+)+\b/g;
+
+/** Leaves out the lines and sentences that contain a code word. */
+export const withoutCodeWords = (t: string) =>
+  t
+    .split("\n")
+    .map((line) => (line.match(CODE_WORD) ? line.split(/(?<=[.!?;])\s+/).filter((x) => !x.match(CODE_WORD)).join(" ") : line))
+    .join("\n")
+    .replace(/\n[^\n]*:\s*$/, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .replace(/;$/, ".");
 
 export function checkAnswer(answer: string, question: string, steps: Step[], staff: Pick<StaffMember, "name">[], today: string): AnswerProblem[] {
   const out: AnswerProblem[] = [];
@@ -110,6 +124,7 @@ export function checkAnswer(answer: string, question: string, steps: Step[], sta
   if (done) out.push({ kind: "done", text: done[0] });
   const sc = answer.match(SCORING);
   if (sc) out.push({ kind: "scoring", text: sc[0] });
+  for (const m of answer.matchAll(CODE_WORD)) if (!question.includes(m[0])) out.push({ kind: "code word", text: m[0] });
   return out;
 }
 export { MONTH };

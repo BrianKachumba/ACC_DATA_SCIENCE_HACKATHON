@@ -68,4 +68,13 @@ describe("agent loop", () => {
     await runAgent("?", FIXTURE(), complete);
     expect(seen.length).toBeLessThanOrEqual(6);
   });
+  it("never shows the supervisor a name from inside the program", async () => {
+    const fixed = script([{ call: ["count_cases", {}] }, { say: `There are ${open} open cases, status \`away_now: true\`.` }, { say: `There are ${open} open cases.` }]);
+    expect((await runAgent("How many?", FIXTURE(), fixed.complete)).answer).toBe(`There are ${open} open cases.`);
+    // It keeps doing it: the sentence is left out, the rest of the answer stays.
+    const bad = "Cases do not come back by themselves when she returns. Use plan_work to move them.";
+    const twice = await runAgent("Will her cases come back?", FIXTURE(), script([{ say: bad }, { say: bad }]).complete);
+    expect(twice.answer).toBe("Cases do not come back by themselves when she returns.");
+    expect(twice.made_by).toBe("ai");
+  });
 });

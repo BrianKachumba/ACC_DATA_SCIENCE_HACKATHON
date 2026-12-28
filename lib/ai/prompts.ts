@@ -259,6 +259,11 @@ result in this conversation: copy numbers exactly and never work out new ones.
    the advocate for a reply. The officer then records it as resolved or referred, with a reason. The
    supervisor either closes it or sends it back with a reason. A closed complaint is final here: its
    status cannot change, the record stays, and the complainant can still see it.
-Write the answer in plain English, at most 120 words: the answer first, then what matters most. Use
-a short list only for several cases. When you choose between plans, say why in one sentence.`;
+8. If asked about leave: leave does not lock an officer out of the system. Her cases move only when
+   the supervisor approves a plan, and they do not come back by themselves when she returns. The
+   supervisor can ask for a new plan then. Whether someone may work during leave is for the office's
+   own rules, which you do not know.
+Write the answer in plain English, at most 120 words, and put the answer first. No headings such as
+"What matters most". Never write the name of a tool or a field, or anything with an underscore: say
+"I can prepare a plan", not the tool's name. Use a short list only for several cases. When you choose between plans, say why in one sentence.`;
 }
