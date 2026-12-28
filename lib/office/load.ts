@@ -3,7 +3,7 @@
 // still work before migration 0015 is applied.
 import "server-only";
 import { createAdminClient } from "@/lib/db/admin";
-import { effectiveDueDate } from "@/lib/config/acc";
+import { effectiveDueDate, nairobiDay } from "@/lib/config/acc";
 import { normaliseLsk } from "@/lib/lsk";
 import { claimedAmount } from "@/lib/staff/ledger";
 import { looksKiswahili } from "@/lib/staff/case-file";
@@ -16,8 +16,8 @@ import { COUNTY_NAMES } from "./rules";
 
 type Row = Record<string, unknown>;
 const DAY = 86_400_000;
-export const nairobiToday = () => new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10);
-const day = (x: unknown) => new Date(Date.parse(String(x)) + 3 * 3600_000).toISOString().slice(0, 10);
+export const nairobiToday = () => nairobiDay();
+const day = (x: unknown) => nairobiDay(String(x));
 
 export async function loadOffice(): Promise<OfficeState & { ready: boolean }> {
   const db = createAdminClient();

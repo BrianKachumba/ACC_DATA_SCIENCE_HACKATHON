@@ -6,8 +6,22 @@ export const ACC_CONFIG = acc as Omit<typeof acc, "accLogo"> & { accLogo: string
 export const COMPLAINT_CATEGORIES = acc.categories as [string, ...string[]];
 export type ComplaintCategory = (typeof COMPLAINT_CATEGORIES)[number];
 
+/**
+ * The calendar day in Kenya (YYYY-MM-DD). Databases and servers keep UTC, which is three hours
+ * behind, so cutting the date out of a timestamp gives yesterday for anything before 3 a.m. A plain
+ * date is returned as it is.
+ */
+export function nairobiDay(x: Date | string = new Date()): string {
+  if (typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x)) return x;
+  return new Date(new Date(x).getTime() + 3 * 3600_000).toISOString().slice(0, 10);
+}
+
+/** 2026-11-03 inside a sentence becomes 3 Nov 2026. For showing text only: stored text keeps its form. */
+export const readableDates = (t: string) =>
+  t.replace(/\b\d{4}-\d{2}-\d{2}\b/g, (d) => (Number.isNaN(Date.parse(d)) ? d : new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })));
+
 export function dueDateFrom(submitted: Date, days = acc.complaintDueDays): string {
-  const d = new Date(submitted);
+  const d = new Date(`${nairobiDay(submitted)}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
@@ -16,7 +30,6 @@ const CLOSED_STATES = new Set(["resolved", "referred", "closed"]);
 
 type DueFields = { due_date: string | null; status: string; clock_paused_at?: string | null };
 
-const nairobiDay = (d: Date) => new Date(d.getTime() + 3 * 3600_000).toISOString().slice(0, 10);
 const dayDiff = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / 86_400_000);
 
 /** Whole days the clock has been paused so far (0 when it is running). Same rule as migration 0007. */

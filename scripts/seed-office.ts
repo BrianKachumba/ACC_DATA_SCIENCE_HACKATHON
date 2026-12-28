@@ -2,6 +2,7 @@
 // email, letter, phone and walk-in, and one advocate's reply, so the supervisor's assistant and
 // the officer tools have something to work on. All people and advocates are fictional.
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { dueDateFrom } from "../lib/config/acc";
 import { OFFICERS, STORIES } from "../lib/evals/office-fixture";
 import { rng } from "../lib/sim/queue";
 
@@ -54,7 +55,7 @@ export async function seedOffice(sb: SupabaseClient, staff: Record<string, strin
     };
     const ins = await sb
       .from("complaints")
-      .insert({ intake_channel: any(["email", "letter", "walk_in", "phone"]), intake_by: by, received_at: ago(age), submitted_at: ago(age), structured_json: pack, category, status, assigned_officer_id: assigned, due_date: ago(age - 30).slice(0, 10), clock_paused_at: status === "info_requested" ? ago(Math.min(age, 4)) : null, complainant_contact: { name, phone: null, email: null, county: null } })
+      .insert({ intake_channel: any(["email", "letter", "walk_in", "phone"]), intake_by: by, received_at: ago(age), submitted_at: ago(age), structured_json: pack, category, status, assigned_officer_id: assigned, due_date: dueDateFrom(new Date(ago(age))), clock_paused_at: status === "info_requested" ? ago(Math.min(age, 4)) : null, complainant_contact: { name, phone: null, email: null, county: null } })
       .select("id")
       .single();
     must(ins, `office complaint ${i + 1}`);

@@ -6,6 +6,7 @@
 // it only touches demo accounts, but check first.
 import { config } from "dotenv";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { dueDateFrom } from "../lib/config/acc";
 import { seedOffice } from "./seed-office";
 import { CASES, DEMO_EMAIL_SUFFIX, STAFF, email, type SeedCase } from "./seed-data";
 
@@ -131,7 +132,7 @@ async function seedCase(sb: SupabaseClient, c: SeedCase, ownerId: string, staffI
   if (!c.complaint) return { caseId: caseRow.id, reference: null };
   const k = c.complaint;
   const submitted = new Date(Date.now() - k.submittedDaysAgo * DAY);
-  const due = new Date(submitted.getTime() + (k.dueDays ?? 30) * DAY).toISOString().slice(0, 10);
+  const due = dueDateFrom(submitted, k.dueDays ?? 30);
   const finalCategory = k.triage?.overridden?.to ?? k.category;
 
   const pack = {

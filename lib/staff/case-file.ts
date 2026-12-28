@@ -3,7 +3,7 @@
 import "server-only";
 import { createHash } from "crypto";
 import { createAdminClient } from "@/lib/db/admin";
-import { effectiveDueDate } from "@/lib/config/acc";
+import { daysUntil, effectiveDueDate, nairobiDay } from "@/lib/config/acc";
 import { normaliseLsk } from "@/lib/lsk";
 import type { ComplaintPack } from "@/lib/ai/schemas";
 import { coveredNumbers } from "@/lib/ai/legal-refs";
@@ -36,7 +36,7 @@ export async function loadCaseFile(complaintId: string): Promise<LoadedCase | nu
     reference: String(c.reference_number ?? ""),
     category: (c.category as string | null) ?? null,
     status: c.status,
-    received: ((c.received_at ?? c.submitted_at) as string | null)?.slice(0, 10) ?? null,
+    received: c.received_at || c.submitted_at ? nairobiDay(String(c.received_at ?? c.submitted_at)) : null,
     due: effectiveDueDate(c),
     respondBy: (rows(links)[0]?.respond_by as string | undefined) ?? null,
     pack: c.structured_json,
@@ -59,7 +59,7 @@ export async function loadCaseFile(complaintId: string): Promise<LoadedCase | nu
     const same = lsk && active.some((r) => r.when?.same_advocate_at_least) ? rows(await db.from("complaints").select("structured_json").neq("status", "draft")).filter((x) => normaliseLsk((x.structured_json as ComplaintPack)?.advocate_details?.lsk_number) === lsk).length : lsk ? 1 : 0;
     const facts = {
       category: file.category, amount: claimedAmount(file.pack), county: file.pack.complainant_details?.county ?? null, urgency: t?.urgency ?? "medium", language: await complaintLanguage(complaintId, c.complainant_id as string | null),
-      channel: String(c.intake_channel ?? "portal"), sameAdvocate: same, daysToDue: file.due ? Math.round((Date.parse(file.due) - Date.parse(new Date().toISOString().slice(0, 10))) / 86_400_000) : null, assigned: !!c.assigned_officer_id,
+      channel: String(c.intake_channel ?? "portal"), sameAdvocate: same, daysToDue: daysUntil(file.due), assigned: !!c.assigned_officer_id,
     };
     actions = [...new Set(active.filter((r) => ruleApplies(r, facts)).flatMap((r) => r.then))];
   }

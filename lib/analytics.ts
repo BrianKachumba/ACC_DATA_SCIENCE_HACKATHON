@@ -1,5 +1,5 @@
 // Supervisor analytics (Spec 11.7): pure aggregation over complaints + triage rows.
-import { isOverdue } from "@/lib/config/acc";
+import { isOverdue, nairobiDay } from "@/lib/config/acc";
 import { normaliseLsk } from "@/lib/lsk";
 import { supervisorWarnings } from "@/lib/warnings";
 
@@ -74,7 +74,7 @@ export function computeAnalytics(
     byCategory: count(filed, (c) => c.category ?? "Uncategorised"),
     byStatus: count(filed, (c) => c.status),
     byCounty: count(filed, (c) => c.structured_json?.complainant_details?.county || "Not given"),
-    perMonth: count(filed, (c) => c.submitted_at!.slice(0, 7)).sort((a, b) => a.name.localeCompare(b.name)),
+    perMonth: count(filed, (c) => nairobiDay(c.submitted_at!).slice(0, 7)).sort((a, b) => a.name.localeCompare(b.name)),
     ageing: [
       { name: "0-30 days", value: open.filter((c) => days(c) <= 30).length },
       { name: "31-60 days", value: open.filter((c) => days(c) > 30 && days(c) <= 60).length },

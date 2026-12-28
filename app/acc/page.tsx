@@ -6,7 +6,7 @@ import { SupervisorWarnings } from "./SupervisorWarnings";
 import { requirePageRole } from "@/lib/auth/roles";
 import { Card, PageHeader } from "@/components/ui";
 import QueueTable, { type QueueRow } from "./QueueTable";
-import { COMPLAINT_CATEGORIES, daysUntil, effectiveDueDate, isOverdue, isPaused } from "@/lib/config/acc";
+import { COMPLAINT_CATEGORIES, daysUntil, effectiveDueDate, isOverdue, isPaused, nairobiDay } from "@/lib/config/acc";
 import { COMPLAINT_STATUSES, STATUS_LABELS, type ComplaintStatus } from "@/lib/workflow/status";
 import { KENYA_COUNTIES } from "@/lib/config/stages";
 import { CHANNEL_LABELS } from "@/lib/analytics";
@@ -69,8 +69,8 @@ export default async function AccDashboard({ searchParams }: { searchParams: Pro
     if (sp.urgency && latestTriage.get(r.id)?.urgency !== sp.urgency) return false;
     if (sp.county && r.structured_json?.complainant_details?.county !== sp.county) return false;
     if (sp.channel && (r.intake_channel ?? "portal") !== sp.channel) return false;
-    if (sp.from && r.submitted_at.slice(0, 10) < sp.from) return false;
-    if (sp.to && r.submitted_at.slice(0, 10) > sp.to) return false;
+    if (sp.from && nairobiDay(r.submitted_at) < sp.from) return false;
+    if (sp.to && nairobiDay(r.submitted_at) > sp.to) return false;
     if (q) {
       const hay = `${r.reference_number} ${r.structured_json?.complainant_details?.name ?? ""} ${r.structured_json?.advocate_details?.name ?? ""} ${r.structured_json?.advocate_details?.lsk_number ?? ""}`.toLowerCase();
       if (!hay.includes(q)) return false;

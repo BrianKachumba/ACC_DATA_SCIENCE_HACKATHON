@@ -8,6 +8,7 @@ import { StagedProgress } from "@/components/Progress";
 import type { PlanView } from "@/lib/office/tools";
 import MadeBy from "@/components/MadeBy";
 import { useToast } from "@/components/Toast";
+import { readableDates } from "@/lib/config/acc";
 import { api } from "@/lib/fetcher";
 
 export type ProposalRow = {
@@ -49,13 +50,10 @@ const TOOL_LABEL: Record<string, string> = {
   quarter_report: "Added up the quarter",
 };
 
-const niceDates = (t: string) =>
-  t.replace(/\b\d{4}-\d{2}-\d{2}\b/g, (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }));
-
 /** Plain text with "- " lists; case references become links. */
 function Answer({ text, refs }: { text: string; refs: Map<string, string> }) {
   const link = (t: string) =>
-    niceDates(t.replace(/\*\*/g, ""))
+    readableDates(t.replace(/\*\*/g, ""))
       .split(/(ACC-\d{4}-\d+)/g)
       .map((p, i) =>
         refs.has(p) ? (
@@ -174,7 +172,7 @@ function Proposal({ p, refs, titled = true }: { p: ProposalRow; refs: Map<string
   return (
     <li className="border-t border-line pt-4 first:border-0 first:pt-0">
       <p className="flex flex-wrap items-center gap-2 font-serif text-xl font-semibold leading-snug">
-        {titled && niceDates(p.title)}
+        {titled && readableDates(p.title)}
         {state.status !== "waiting" && (
           <Badge tone={state.status === "approved" ? "brand" : state.status === "out_of_date" ? "warn" : "neutral"}>
             {state.status === "approved" ? "Approved" : state.status === "rejected" ? "Rejected" : "Out of date"}
@@ -412,7 +410,7 @@ export default function Assistant(props: {
                 {waiting.map((p) => (
                   <li key={p.id} className="border-t border-line pt-3 first:border-0 first:pt-0">
                     <details>
-                      <summary className="cursor-pointer font-medium">{niceDates(p.title)}</summary>
+                      <summary className="cursor-pointer font-medium">{readableDates(p.title)}</summary>
                       <ul className="mt-3 pl-4">
                         <Proposal p={p} refs={refs} titled={false} />
                       </ul>

@@ -7,6 +7,7 @@ import clsx from "clsx";
 import { Badge, Button, ErrorBox, Input, Label, Select, Textarea } from "@/components/ui";
 import MadeBy from "@/components/MadeBy";
 import { useToast } from "@/components/Toast";
+import { nairobiDay } from "@/lib/config/acc";
 import { api } from "@/lib/fetcher";
 import { RULES, type LetterCheck } from "@/lib/staff/letter-check";
 import { AUTHOR_LABEL, type Fact } from "@/lib/staff/ledger";
@@ -32,7 +33,7 @@ function Marked({ text, check }: { text: string; check: LetterCheck }) {
   return <p className="whitespace-pre-wrap text-sm leading-relaxed">{out}</p>;
 }
 
-const inDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+const inDays = (n: number) => nairobiDay(new Date(Date.now() + n * 86_400_000));
 
 export default function LetterDesk(props: {
   complaintId: string;

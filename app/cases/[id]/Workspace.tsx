@@ -12,6 +12,7 @@ import { Markdown } from "@/components/Markdown";
 import { StagedProgress } from "@/components/Progress";
 import { useToast } from "@/components/Toast";
 import { AdviceCard, type AnalysisRow } from "@/components/AdviceCard";
+import { nairobiDay } from "@/lib/config/acc";
 import { type StageCode } from "@/lib/config/stages";
 import { useT } from "@/components/LangProvider";
 import type { MessageKey } from "@/lib/i18n";
@@ -603,7 +604,7 @@ function Chat({ caseId, initial, prefill, onPrefillUsed, onSafety, safetyAck = f
 }
 
 function AddMilestone({ caseId, onSaved, onSafety, onCancel, initialKind = "event", safetyAck = false }: { caseId: string; onSaved: (m: Milestone, analyseNow: boolean) => void; onSafety: () => void; onCancel: () => void; initialKind?: string; safetyAck?: boolean }) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = nairobiDay();
   const t = useT();
   const [f, setF] = useState({ occurred_on: today, kind: initialKind, raw_text: "", advocate_advice_text: "" });
   const [source, setSource] = useState<"text" | "audio">("text");

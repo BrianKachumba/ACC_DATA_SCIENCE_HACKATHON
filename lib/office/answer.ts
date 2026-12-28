@@ -8,7 +8,7 @@ import type { Step } from "./tools";
 type R = Record<string, unknown>;
 const arr = (x: unknown) => (Array.isArray(x) ? (x as R[]) : []);
 const plural = (n: unknown, w: string, many = `${w}s`) => `${n} ${Number(n) === 1 ? w : many}`;
-const caseLine = (c: R) => `- ${c.reference}: ${String(c.category)}, ${c.due}, ${c.officer}`;
+const caseLine = (c: R) => `- ${c.reference}: ${String(c.category)}, ${c.urgency === "high" ? "urgent, " : ""}${c.due}, ${c.officer}`;
 
 export function describe(s: Step): string {
   const r = s.result as R;

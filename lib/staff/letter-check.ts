@@ -6,6 +6,7 @@
 // The AI plays no part here, so a persuasive draft (or a prompt injection) cannot talk it round.
 import { findBannedPhrases } from "@/lib/ai/safety";
 import { legalRefs } from "@/lib/ai/legal-refs";
+import { nairobiDay } from "@/lib/config/acc";
 import { AUTHOR_LABEL, factAmounts, factDates, type Author, type CaseFile, type Fact } from "./ledger";
 import { amounts, contacts, dates, ksh, nameTokens, people, sameDate, sentences } from "./values";
 
@@ -87,7 +88,7 @@ const NEUTRAL: Author[] = ["document", "acc", "officer"];
 export function checkLetter(text: string, ctx: LetterContext): LetterCheck {
   const { file, ledger } = ctx;
   const audience = ctx.audience ?? "advocate";
-  const today = (ctx.today ?? new Date()).toISOString().slice(0, 10);
+  const today = nairobiDay(ctx.today);
   const findings: Finding[] = [];
   const sents = sentences(text);
   const add = (f: Finding) => findings.push(f);

@@ -2,6 +2,7 @@
 // it. The case brief may only cite these, and the letter checker looks every value up here.
 // Built by code from the record; no AI.
 import type { ComplaintPack } from "@/lib/ai/schemas";
+import { nairobiDay } from "@/lib/config/acc";
 import { amounts, dates } from "./values";
 
 /** document = read from a paper and confirmed by an officer (the evidence desk). acc = the ACC's own record. */
@@ -33,7 +34,7 @@ export type CaseFile = {
   staff: string[];
 };
 
-const day = (iso: string | null | undefined) => (iso ? iso.slice(0, 10) : null);
+const day = (iso: string | null | undefined) => (iso ? nairobiDay(iso) : null);
 /** Split long free text into sentences so each fact is small enough to check. */
 export function splitText(t: string): string[] {
   return t.replace(/\r/g, "").split(/\n+|(?<!\b(?:Mr|Mrs|Ms|Dr|No|Adv|Hon|Ksh|KSh|Kshs|Sh|[A-Z]))(?<=[.!?])\s+(?=[A-Z(\d])/).map((s) => s.trim()).filter((s) => s.length > 2);

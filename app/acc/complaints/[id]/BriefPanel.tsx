@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { Badge, Button, Card, ErrorBox } from "@/components/ui";
 import MadeBy from "@/components/MadeBy";
+import { readableDates } from "@/lib/config/acc";
 import { api } from "@/lib/fetcher";
 import { STANCE_LABEL, type Brief } from "@/lib/staff/brief";
 import { AUTHOR_LABEL, type Fact } from "@/lib/staff/ledger";
@@ -89,7 +90,7 @@ export default function BriefPanel({
             <ul className="space-y-1.5">
               {b.brief.summary.map((p, i) => (
                 <li key={i}>
-                  {p.text}
+                  {readableDates(p.text)}
                   <Refs refs={p.refs} facts={facts} open={setFact} />
                 </li>
               ))}
@@ -104,14 +105,14 @@ export default function BriefPanel({
                 <div role="row" key={i} className="grid gap-x-7 gap-y-2 border-t border-line py-4 md:grid-cols-[1.15fr_1.1fr_9rem]">
                   <div role="cell">
                     <span className="block text-[13px] text-muted">{x.issue}</span>
-                    {x.complainant.text}
+                    {readableDates(x.complainant.text)}
                     <Refs refs={x.complainant.refs} facts={facts} open={setFact} />
                   </div>
                   <div role="cell">
                     <span className="block text-[13px] text-muted md:hidden">Advocate</span>
                     {x.advocate ? (
                       <>
-                        {x.advocate.text}
+                        {readableDates(x.advocate.text)}
                         <Refs refs={x.advocate.refs} facts={facts} open={setFact} />
                       </>
                     ) : (
@@ -131,7 +132,7 @@ export default function BriefPanel({
                   <ul className="mt-1 space-y-1">
                     {b.brief.still_needed.map((p, i) => (
                       <li key={i}>
-                        {p.text}
+                        {readableDates(p.text)}
                         <Refs refs={p.refs} facts={facts} open={setFact} />
                       </li>
                     ))}

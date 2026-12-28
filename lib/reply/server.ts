@@ -2,6 +2,7 @@
 // part of the complaint the advocate may read. SERVER ONLY.
 import "server-only";
 import { createAdminClient } from "@/lib/db/admin";
+import { nairobiDay } from "@/lib/config/acc";
 import type { ComplaintPack } from "@/lib/ai/schemas";
 import { hashReplyToken, looksLikeReplyToken } from "./token";
 import { linkState, type LinkState } from "./state";
@@ -55,7 +56,7 @@ export async function complaintForAdvocate(complaintId: string): Promise<Complai
   const p = c.structured_json;
   return {
     reference: c.reference_number,
-    received: (c.received_at ?? c.submitted_at)?.slice(0, 10) ?? null,
+    received: c.received_at || c.submitted_at ? nairobiDay((c.received_at ?? c.submitted_at)!) : null,
     category: c.category ?? p.suggested_category,
     complainantName: p.complainant_details?.name ?? null,
     complainantCounty: p.complainant_details?.county ?? null,

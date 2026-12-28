@@ -1,6 +1,6 @@
 // Supervisor warnings: several complaints of the same kind naming one advocate in a short time.
 // Worded as complaints RECEIVED, never as a finding: the ACC has not decided any of them.
-import { ACC_CONFIG } from "@/lib/config/acc";
+import { ACC_CONFIG, nairobiDay } from "@/lib/config/acc";
 import { normaliseLsk } from "@/lib/lsk";
 
 export type WarningInput = {
@@ -84,7 +84,7 @@ export function supervisorWarnings(
   const out: SupervisorWarning[] = [];
   for (const [lsk, list] of groups) {
     if (list.length < opts.minComplaints) continue;
-    const dates = list.map((r) => (r.received_at ?? r.submitted_at)!.slice(0, 10)).sort();
+    const dates = list.map((r) => nairobiDay((r.received_at ?? r.submitted_at)!)).sort();
     const names = list.map((r) => r.structured_json?.advocate_details?.name?.trim()).filter((n): n is string => !!n);
     const tally = (xs: string[]) =>
       [...new Set(xs)].map((name) => ({ name, count: xs.filter((x) => x === name).length })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
