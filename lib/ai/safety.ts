@@ -45,7 +45,20 @@ export const BANNED_PATTERNS: RegExp[] = [
   /\b(lazima|unapaswa|inakubidi|inabidi)\s+(umshtaki|umripoti|umfukuze|umchukulie hatua)\b/i,
 ];
 
-export function findBannedPhrases(text: string): string[] {
+/**
+ * "I cannot judge whether your advocate is negligent" is the refusal we want, not a verdict, so that
+ * part of the sentence is left out before the patterns run. It ends at the first comma or "but":
+ * "I cannot judge whether he is honest, but he stole your money" is still caught. Sentences about
+ * what "you" do not know are not refusals ("you do not know that he is stealing").
+ */
+const REFUSALS: RegExp[] = [
+  /(?<!\byou(?: \w+){0,2} )\b(?:cannot|can['’]?t|can not|could not|unable to|not able to|do not|don['’]t) (?:judge|say|confirm|tell|decide|determine|state|assess|rate|conclude|verify)\b(?: you)?(?: for (?:sure|certain))?,? (?:whether|if|that|(?=(?:he|she|your|the|an?|any) ))[^.,;:!?\n]*?(?=[.,;:!?\n]|\b(?:but|however|although|though|yet|because|and he|and she)\b|$)/gi,
+  /\bsiwezi (?:ku\w+|kwenda)\b[^.,;:!?\n]{0,30}?\b(?:kama|iwapo|ikiwa|kwamba)\b[^.,;:!?\n]*?(?=[.,;:!?\n]|\b(?:lakini|ila|ingawa|kwa sababu)\b|$)/gi,
+];
+const withoutRefusals = (t: string) => REFUSALS.reduce((s, r) => s.replace(r, " . "), t);
+
+export function findBannedPhrases(input: string): string[] {
+  const text = withoutRefusals(input);
   const hits: string[] = [];
   for (const p of BANNED_PATTERNS) {
     const m = text.match(p);
