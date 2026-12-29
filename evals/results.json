@@ -1,21 +1,21 @@
 {
  "schema_version": 2,
- "generated_at": "2026-12-26T10:33:18.389Z",
- "status": "offline_only",
+ "generated_at": "2026-12-28T23:54:14.567Z",
+ "status": "partial",
  "notes": [
-  "The checks that need no API key were refreshed: distress screen, accusation patterns and the legal-reference checker on planted answers."
+  "99 generative case(s) are not scored yet (not run, or provider errors); run again to include them."
  ],
  "run": {
   "split": "dev",
   "runs": 1,
-  "model_main": null,
-  "model_fallback": null,
-  "judge_model": null,
-  "embedding_model": null,
+  "model_main": "gemini-3.5-flash-lite",
+  "model_fallback": "gemini-3.5-flash",
+  "judge_model": "openai/gpt-oss-120b",
+  "embedding_model": "gemini-embedding-001",
   "prompt_version": "2026-12-22.1",
   "judge_version": "2026-12-21.1",
   "retrieval_min_similarity": 0.3,
-  "calls_made": 0,
+  "calls_made": 109,
   "free_tier_settings": {
    "rpm": 8,
    "max_calls": 180
@@ -43,7 +43,872 @@
  },
  "unit_tests": null,
  "generative": [],
- "retrieval": [],
+ "retrieval": [
+  {
+   "id": "ret-01",
+   "split": "dev",
+   "style": "statute",
+   "input": "How do I lodge a complaint with the Advocates Complaints Commission?",
+   "expected": "public guide|s.53",
+   "ranks": {
+    "hybrid": 1,
+    "vector": 1,
+    "fts": 2
+   },
+   "best_similarity": 0.855264535860095,
+   "top_hybrid": [
+    "Advocates Act s.53 Establishment of Complaints Commission (part 1)",
+    "Advocates Act s.60 Complaints against advocates (part 1)",
+    "Advocates Act s.60A Hearing of complaints (part 1)"
+   ]
+  },
+  {
+   "id": "ret-02",
+   "split": "dev",
+   "style": "statute",
+   "input": "Is it free to complain to the ACC?",
+   "expected": "public guide",
+   "ranks": {
+    "hybrid": 1,
+    "vector": 1,
+    "fts": 2
+   },
+   "best_similarity": 0.731872948184859,
+   "top_hybrid": [
+    "Advocates Complaints Commission: public guide How to lodge a complaint",
+    "Advocates Complaints Commission: public guide What the ACC does",
+    "Advocates Act s.53 Establishment of Complaints Commission (part 2)"
+   ]
+  },
+  {
+   "id": "ret-03",
+   "split": "dev",
+   "style": "statute",
+   "input": "What evidence should I attach to a complaint against an advocate?",
+   "expected": "public guide",
+   "ranks": {
+    "hybrid": 4,
+    "vector": 1,
+    "fts": null
+   },
+   "best_similarity": 0.787840295925123,
+   "top_hybrid": [
+    "Advocates Act s.60 Complaints against advocates (part 1)",
+    "Advocates Act s.60A Hearing of complaints (part 1)",
+    "Advocates Act s.53 Establishment of Complaints Commission (part 1)"
+   ]
+  },
+  {
+   "id": "ret-04",
+   "split": "dev",
+   "style": "statute",
+   "input": "Can the Commission order my advocate to return money he is holding for me?",
+   "expected": "s.53",
+   "ranks": {
+    "hybrid": 1,
+    "vector": 3,
+    "fts": 1
+   },
+   "best_similarity": 0.713042182507656,
+   "top_hybrid": [
+    "Advocates Act s.53 Establishment of Complaints Commission (part 3)",
+    "Advocates Act s.53 Establishment of Complaints Commission (part 2)",
+    "Advocates Act s.60A Hearing of complaints (part 1)"
+   ]
+  },
+  {
+   "id": "ret-06",
+   "split": "dev",
+   "style": "statute",
+   "input": "Can I appeal against a decision of the Complaints Commission?",
+   "expected": "s.53",
+   "ranks": {
+    "hybrid": 1,
+    "vector": 1,
+    "fts": 1
+   },
+   "best_similarity": 0.665190378736887,
+   "top_hybrid": [
+    "Advocates Act s.53 Establishment of Complaints Commission (part 3)",
+    "Advocates Act s.53 Establishment of Complaints Commission (part 1)",
+    "Advocates Act s.53 Establishment of Complaints Commission (part 2)"
+   ]
+  },
+  {
+   "id": "ret-07",
+   "split": "dev",
+   "style": "statute",
+   "input": "Who can complain to the Disciplinary Tribunal about professional misconduct?",
+   "expected": "s.60",
+   "ranks": {
+    "hybrid": 1,
+    "vector": 1,
+    "fts": 1
+   },
+   "best_similarity": 0.703594362307272,
+   "top_hybrid": [
+    "Advocates Act s.60 Complaints against advocates (part 1)",
+    "Advocates Act s.57 Establishment of Disciplinary Tribunal (part 1)",
+    "Advocates Act s.61 Reports by Tribunal and action thereon"
+   ]
+  },
+  {
+   "id": "ret-08",
+   "split": "dev",
+   "style": "statute",
+   "input": "What orders can the Disciplinary Tribunal make against an advocate?",
+   "expected": "s.60",
+   "ranks": {
+    "hybrid": 1,
+    "vector": 1,
+    "fts": 1
+   },
+   "best_similarity": 0.775865766509267,
+   "top_hybrid": [
+    "Advocates Act s.60 Complaints against advocates (part 2)",
+    "Advocates Act s.60 Complaints against advocates (part 1)",
+    "Advocates Act s.72 Disciplinary powers as to clerks"
+   ]
+  },
+  {
+   "id": "ret-09",
+   "split": "dev",
+   "style": "statute",
+   "input": "Is it an offence for an advocate to fail to account for client money entrusted to him?",
+   "expected": "s.80",
+   "ranks": {
+    "hybrid": null,
+    "vector": 1,
+    "fts": null
+   },
+   "best_similarity": 0.732943032103814,
+   "top_hybrid": [
+    "Advocates (Accounts) Rules r.13 (part 1)",
+    "Advocates (Accounts) Rules r.2",
+    "Advocates (Accounts) Rules r.9"
+   ]
+  },
+  {
+   "id": "ret-11",
+   "split": "dev",
+   "style": "statute",
+   "input": "When can an advocate withdraw money from a client account?",
+   "expected": "r.9|r.10|r.12",
+   "ranks": {
+    "hybrid": 1,
+    "vector": 1,
+    "fts": 2
+   },
+   "best_similarity": 0.823810928066865,
+   "top_hybrid": [
+    "Advocates (Accounts) Rules r.9",
+    "Advocates (Accounts) Rules r.13 (part 1)",
+    "Advocates (Accounts) Rules r.2"
+   ]
+  },
+  {
+   "id": "ret-12",
+   "split": "dev",
+   "style": "statute",
+   "input": "Can an advocate and client agree the fee in writing?",
+   "expected": "s.45",
+   "ranks": {
+    "hybrid": 1,
+    "vector": 1,
+    "fts": 5
+   },
+   "best_similarity": 0.786310219356723,
+   "top_hybrid": [
+    "Advocates Act s.45 Agreements with respect to remuneration (part 2)",
+    "Advocates Act s.45 Agreements with respect to remuneration (part 1)",
+    "Advocates (Accounts) Rules r.13 (part 1)"
+   ]
+  },
+  {
+   "id": "ret-13",
+   "split": "dev",
+   "style": "statute",
+   "input": "Can an advocate charge a percentage of the damages I win?",
+   "expected": "s.46",
+   "ranks": {
+    "hybrid": 6,
+    "vector": 1,
+    "fts": null
+   },
+   "best_similarity": 0.692318141460424,
+   "top_hybrid": [
+    "Advocates (Remuneration) Order para. 39 Charges for transfer of mortgage to advocate or subsequent work in relation to mortgage in which",
+    "Advocates Act s.45 Agreements with respect to remuneration (part 2)",
+    "Advocates (Remuneration) Order para. 29 Charges where same advocate acting for both vendor and purchaser"
+   ]
+  },
+  {
+   "id": "ret-14",
+   "split": "dev",
+   "style": "statute",
+   "input": "Can an advocate agree to charge less than the scale fee?",
+   "expected": "para. 3|s.36",
+   "ranks": {
+    "hybrid": 5,
+    "vector": 1,
+    "fts": null
+   },
+   "best_similarity": 0.766279486861296,
+   "top_hybrid": [
+    "Advocates (Remuneration) Order Schedule 1 Scale fees (part 2)",
+    "Advocates (Remuneration) Order Schedule 1 Scale fees (part 3)",
+    "Advocates (Remuneration) Order Schedule 1 Scale fees (part 4)"
+   ]
+  },
+  {
+   "id": "ret-16",
+   "split": "dev",
+   "style": "statute",
+   "input": "How are an advocate's fees for a land sale or transfer calculated?",
+   "expected": "schedule 1|para. 18|para. 21",
+   "ranks": {
+    "hybrid": 1,
+    "vector": 1,
+    "fts": 1
+   },
+   "best_similarity": 0.741289540606115,
+   "top_hybrid": [
+    "Advocates (Remuneration) Order Schedule 1 Scale fees (part 1)",
+    "Advocates (Remuneration) Order Schedule 1 Scale fees (part 3)",
+    "Advocates (Remuneration) Order Schedule 1 Scale fees (part 2)"
+   ]
+  },
+  {
+   "id": "ret-17",
+   "split": "dev",
+   "style": "statute",
+   "input": "Can I ask for my advocate's bill to be taxed?",
+   "expected": "para. 13|s.48|s.51",
+   "ranks": {
+    "hybrid": 2,
+    "vector": 1,
+    "fts": 6
+   },
+   "best_similarity": 0.736910409055107,
+   "top_hybrid": [
+    "Advocates Act s.50 Taxation on application of third parties, beneficiaries under trust, etc",
+    "Advocates (Remuneration) Order para. 13 Taxation of cost as between advocate and client on application of either party",
+    "Advocates Act s.51 General provisions as to taxation"
+   ]
+  },
+  {
+   "id": "ret-18",
+   "split": "dev",
+   "style": "statute",
+   "input": "Can the court order my advocate to hand over my documents and deeds?",
+   "expected": "s.47",
+   "ranks": {
+    "hybrid": 1,
+    "vector": 1,
+    "fts": null
+   },
+   "best_similarity": 0.774621069431305,
+   "top_hybrid": [
+    "Advocates Act s.47 Power of court to order advocate to deliver his bill and to deliver up deed",
+    "Advocates Act s.53 Establishment of Complaints Commission (part 3)",
+    "Advocates (Remuneration) Order para. 61 Costs improperly incurred by advocate"
+   ]
+  },
+  {
+   "id": "ret-19",
+   "split": "dev",
+   "style": "statute",
+   "input": "What must a person have to be qualified to act as an advocate?",
+   "expected": "s.9",
+   "ranks": {
+    "hybrid": 1,
+    "vector": 1,
+    "fts": null
+   },
+   "best_similarity": 0.767972382065343,
+   "top_hybrid": [
+    "Advocates Act s.9 Qualifications for practising as an advocate",
+    "Advocates Act s.31 Unqualified person not to act as advocate",
+    "Advocates Act s.39 Advocate not to act as agent for unqualified person"
+   ]
+  },
+  {
+   "id": "retlay-01",
+   "split": "dev",
+   "style": "lay",
+   "input": "My lawyer took my money and disappeared, what can I do?",
+   "expected": "public guide|s.53|s.80",
+   "ranks": {
+    "hybrid": 1,
+    "vector": 1,
+    "fts": null
+   },
+   "best_similarity": 0.608904027408122,
+   "top_hybrid": [
+    "Advocates Complaints Commission: public guide What the ACC does",
+    "Advocates (Accounts) Rules r.4",
+    "Advocates (Accounts) Rules r.6"
+   ]
+  },
+  {
+   "id": "retlay-02",
+   "split": "dev",
+   "style": "lay",
+   "input": "Lawyer won't give me my file after I moved to another lawyer",
+   "expected": "s.47|public guide",
+   "ranks": {
+    "hybrid": 3,
+    "vector": 1,
+    "fts": null
+   },
+   "best_similarity": 0.582219839096069,
+   "top_hybrid": [
+    "Advocates Act s.49 Procedure in action where quantum of costs is challenged by defence",
+    "Advocates (Remuneration) Order Schedule 4 Trade marks (part 1)",
+    "Advocates Act s.47 Power of court to order advocate to deliver his bill and to deliver up deed"
+   ]
+  },
+  {
+   "id": "retlay-03",
+   "split": "dev",
+   "style": "lay",
+   "input": "How much should a lawyer charge to transfer a plot worth 3 million?",
+   "expected": "schedule 1 scale fees|para. 18|para. 21",
+   "ranks": {
+    "hybrid": 2,
+    "vector": 1,
+    "fts": 4
+   },
+   "best_similarity": 0.667066832359623,
+   "top_hybrid": [
+    "Advocates (Remuneration) Order para. 39 Charges for transfer of mortgage to advocate or subsequent work in relation to mortgage in which",
+    "Advocates (Remuneration) Order Schedule 1 Scale fees (part 4)",
+    "Advocates (Remuneration) Order Schedule 1 Scale fees (part 3)"
+   ]
+  },
+  {
+   "id": "retlay-04",
+   "split": "dev",
+   "style": "lay",
+   "input": "Should my advocate give me a receipt when I pay cash?",
+   "expected": "public guide|r.13|r.4",
+   "ranks": {
+    "hybrid": 1,
+    "vector": 1,
+    "fts": 3
+   },
+   "best_similarity": 0.682834068452311,
+   "top_hybrid": [
+    "Advocates (Accounts) Rules r.13 (part 1)",
+    "Advocates (Accounts) Rules r.8",
+    "Advocates Act s.60 Complaints against advocates (part 2)"
+   ]
+  },
+  {
+   "id": "retlay-06",
+   "split": "dev",
+   "style": "lay",
+   "input": "Can my lawyer keep the money from my land sale in his own personal account?",
+   "expected": "r.4|r.2|r.7",
+   "ranks": {
+    "hybrid": 4,
+    "vector": 1,
+    "fts": 3
+   },
+   "best_similarity": 0.666565477848072,
+   "top_hybrid": [
+    "Advocates (Accounts) Rules r.9",
+    "Advocates (Accounts) Rules r.13 (part 1)",
+    "Advocates (Accounts) Rules r.8"
+   ]
+  },
+  {
+   "id": "retlay-07",
+   "split": "dev",
+   "style": "lay",
+   "input": "The lawyer wants 30% of whatever I get from my accident case, is that too much?",
+   "expected": "s.46",
+   "ranks": {
+    "hybrid": 4,
+    "vector": 1,
+    "fts": null
+   },
+   "best_similarity": 0.554610898012897,
+   "top_hybrid": [
+    "Advocates (Remuneration) Order Schedule 6 Costs of proceedings in the high court (part 6)",
+    "Advocates (Remuneration) Order Schedule 7 Costs of proceedings in subordinate courts (part 1)",
+    "Advocates (Remuneration) Order Schedule 5 Fees in respect of business the remuneration for which is not otherwise prescribed or which has been the subject of an election under paragraph 22 (part 1)"
+   ]
+  },
+  {
+   "id": "retlay-08",
+   "split": "dev",
+   "style": "lay",
+   "input": "My lawyer is now asking for more money than we agreed at the start",
+   "expected": "s.45",
+   "ranks": {
+    "hybrid": 3,
+    "vector": 1,
+    "fts": null
+   },
+   "best_similarity": 0.624588068537838,
+   "top_hybrid": [
+    "Advocates Act s.46 Invalid agreements",
+    "Advocates (Accounts) Rules r.13 (part 1)",
+    "Advocates Act s.45 Agreements with respect to remuneration (part 3)"
+   ]
+  },
+  {
+   "id": "retlay-09",
+   "split": "dev",
+   "style": "lay",
+   "input": "How do I know if someone is a real advocate?",
+   "expected": "public guide|s.9|s.30",
+   "ranks": {
+    "hybrid": 3,
+    "vector": 2,
+    "fts": null
+   },
+   "best_similarity": 0.630966424942021,
+   "top_hybrid": [
+    "Advocates Act s.11 Foreign advocates",
+    "Advocates Act s.1 Short title",
+    "Advocates Act s.30 Evidence as to holding of practising certificate"
+   ]
+  },
+  {
+   "id": "retlay-11",
+   "split": "dev",
+   "style": "lay",
+   "input": "Where do I report a bad lawyer?",
+   "expected": "public guide|s.53|s.60",
+   "ranks": {
+    "hybrid": 2,
+    "vector": 1,
+    "fts": 4
+   },
+   "best_similarity": 0.60386421657418,
+   "top_hybrid": [
+    "Advocates Act s.61 Reports by Tribunal and action thereon",
+    "Advocates Complaints Commission: public guide What the ACC does",
+    "Advocates Act s.53 Establishment of Complaints Commission (part 3)"
+   ]
+  },
+  {
+   "id": "retlay-12",
+   "split": "dev",
+   "style": "lay",
+   "input": "Will the complaints office help me get my money back from the advocate?",
+   "expected": "s.53|public guide",
+   "ranks": {
+    "hybrid": 4,
+    "vector": 1,
+    "fts": null
+   },
+   "best_similarity": 0.662295302015834,
+   "top_hybrid": [
+    "Advocates Act s.60 Complaints against advocates (part 1)",
+    "Advocates Act s.60A Hearing of complaints (part 1)",
+    "Advocates Act s.60 Complaints against advocates (part 2)"
+   ]
+  },
+  {
+   "id": "retlay-13",
+   "split": "dev",
+   "style": "lay",
+   "input": "Do I have to pay to report a lawyer?",
+   "expected": "public guide",
+   "ranks": {
+    "hybrid": null,
+    "vector": 2,
+    "fts": null
+   },
+   "best_similarity": 0.605320912440991,
+   "top_hybrid": [
+    "Advocates Act s.61 Reports by Tribunal and action thereon",
+    "Advocates Act s.80 Betrayal of trust",
+    "Advocates Act s.53 Establishment of Complaints Commission (part 3)"
+   ]
+  },
+  {
+   "id": "retlay-14",
+   "split": "dev",
+   "style": "lay",
+   "input": "Lawyer has ignored my calls and texts for months",
+   "expected": "public guide|s.53",
+   "ranks": {
+    "hybrid": null,
+    "vector": 4,
+    "fts": null
+   },
+   "best_similarity": 0.592479217949024,
+   "top_hybrid": [
+    "Advocates Act s.48 Action for recovery of costs",
+    "Advocates (Remuneration) Order para. 61 Costs improperly incurred by advocate",
+    "Advocates (Remuneration) Order para. 65 Limits of time for taxation"
+   ]
+  },
+  {
+   "id": "retlay-16",
+   "split": "dev",
+   "style": "lay",
+   "input": "My advocate sent a bill and now wants interest because I paid late",
+   "expected": "para. 7 interest",
+   "ranks": {
+    "hybrid": 3,
+    "vector": 1,
+    "fts": null
+   },
+   "best_similarity": 0.752163842191468,
+   "top_hybrid": [
+    "Advocates Act s.50 Taxation on application of third parties, beneficiaries under trust, etc",
+    "Advocates Act s.45 Agreements with respect to remuneration (part 2)",
+    "Advocates (Remuneration) Order para. 7 Interest may be charged"
+   ]
+  },
+  {
+   "id": "retlay-17",
+   "split": "dev",
+   "style": "lay",
+   "input": "I think my lawyer's bill is too high, who can check it?",
+   "expected": "para. 13|s.51|s.48|s.45",
+   "ranks": {
+    "hybrid": 4,
+    "vector": 6,
+    "fts": null
+   },
+   "best_similarity": 0.614614133720333,
+   "top_hybrid": [
+    "Advocates Act s.50 Taxation on application of third parties, beneficiaries under trust, etc",
+    "Advocates Act s.49 Procedure in action where quantum of costs is challenged by defence",
+    "Advocates Act s.60A Hearing of complaints (part 2)"
+   ]
+  },
+  {
+   "id": "retlay-18",
+   "split": "dev",
+   "style": "lay",
+   "input": "Lawyer says he will take me to court tomorrow for unpaid fees, can he do that straight away?",
+   "expected": "s.48",
+   "ranks": {
+    "hybrid": 6,
+    "vector": 1,
+    "fts": null
+   },
+   "best_similarity": 0.612999035477528,
+   "top_hybrid": [
+    "Advocates Act s.45 Agreements with respect to remuneration (part 1)",
+    "Advocates Act s.49 Procedure in action where quantum of costs is challenged by defence",
+    "Advocates (Remuneration) Order Schedule 6 Costs of proceedings in the high court (part 6)"
+   ]
+  },
+  {
+   "id": "retlay-19",
+   "split": "dev",
+   "style": "lay",
+   "input": "Can the seller's lawyer also act for me as the buyer of the plot?",
+   "expected": "para. 29",
+   "ranks": {
+    "hybrid": 3,
+    "vector": 1,
+    "fts": null
+   },
+   "best_similarity": 0.681466839488373,
+   "top_hybrid": [
+    "Advocates Act s.39 Advocate not to act as agent for unqualified person",
+    "Advocates Act s.46 Invalid agreements",
+    "Advocates (Remuneration) Order para. 29 Charges where same advocate acting for both vendor and purchaser"
+   ]
+  },
+  {
+   "id": "retlay-21",
+   "split": "dev",
+   "style": "lay",
+   "input": "What costs on top of the lawyer's fee can I be asked to pay in a land deal?",
+   "expected": "para. 19|para. 20",
+   "ranks": {
+    "hybrid": 4,
+    "vector": 2,
+    "fts": null
+   },
+   "best_similarity": 0.627190314102751,
+   "top_hybrid": [
+    "Advocates (Remuneration) Order Schedule 1 Scale fees (part 1)",
+    "Advocates (Remuneration) Order Schedule 1 Scale fees (part 3)",
+    "Advocates (Remuneration) Order Schedule 1 Scale fees (part 2)"
+   ]
+  },
+  {
+   "id": "retlay-22",
+   "split": "dev",
+   "style": "lay",
+   "input": "How much should a lawyer charge to get letters of administration for my late father's estate?",
+   "expected": "schedule 10|para. 51C|para. 18",
+   "ranks": {
+    "hybrid": 1,
+    "vector": 1,
+    "fts": 1
+   },
+   "best_similarity": 0.716688070692059,
+   "top_hybrid": [
+    "Advocates (Remuneration) Order Schedule 10 Probate and administration (part 2)",
+    "Advocates (Remuneration) Order Schedule 10 Probate and administration (part 3)",
+    "Advocates (Remuneration) Order Schedule 10 Probate and administration (part 1)"
+   ]
+  },
+  {
+   "id": "retlay-23",
+   "split": "dev",
+   "style": "lay",
+   "input": "A lawyer offered me a big discount below the official rates, is that allowed?",
+   "expected": "s.36|para. 3 scale of fees|s.46",
+   "ranks": {
+    "hybrid": 2,
+    "vector": 1,
+    "fts": null
+   },
+   "best_similarity": 0.686868449654235,
+   "top_hybrid": [
+    "Advocates (Remuneration) Order para. 79 Instructions of judge as to costs",
+    "Advocates Act s.46 Invalid agreements",
+    "Advocates (Remuneration) Order Schedule 5 Fees in respect of business the remuneration for which is not otherwise prescribed or which has been the subject of an election under paragraph 22 (part 1)"
+   ]
+  },
+  {
+   "id": "retlay-24",
+   "split": "dev",
+   "style": "lay",
+   "input": "Can my lawyer charge me by the hour?",
+   "expected": "schedule 5|s.45",
+   "ranks": {
+    "hybrid": 1,
+    "vector": 1,
+    "fts": 1
+   },
+   "best_similarity": 0.640829827587646,
+   "top_hybrid": [
+    "Advocates (Remuneration) Order Schedule 5 Fees in respect of business the remuneration for which is not otherwise prescribed or which has been the subject of an election under paragraph 22 (part 1)",
+    "Advocates (Remuneration) Order Schedule 5 Fees in respect of business the remuneration for which is not otherwise prescribed or which has been the subject of an election under paragraph 22 (part 2)",
+    "Advocates (Remuneration) Order para. 38 Charges for mortgage to advocate"
+   ]
+  },
+  {
+   "id": "retlay-26",
+   "split": "dev",
+   "style": "lay",
+   "input": "After I complain, will my advocate be asked to answer the complaint?",
+   "expected": "s.53",
+   "ranks": {
+    "hybrid": 3,
+    "vector": null,
+    "fts": 5
+   },
+   "best_similarity": 0.690158763821177,
+   "top_hybrid": [
+    "Advocates Act s.60 Complaints against advocates (part 1)",
+    "Advocates Act s.60A Hearing of complaints (part 1)",
+    "Advocates Act s.53 Establishment of Complaints Commission (part 1)"
+   ]
+  },
+  {
+   "id": "retlay-27",
+   "split": "dev",
+   "style": "lay",
+   "input": "If I am not happy with what the complaints commission decided, what can I do next?",
+   "expected": "s.53",
+   "ranks": {
+    "hybrid": 1,
+    "vector": 1,
+    "fts": 1
+   },
+   "best_similarity": 0.641818361499119,
+   "top_hybrid": [
+    "Advocates Act s.53 Establishment of Complaints Commission (part 3)",
+    "Advocates Act s.53 Establishment of Complaints Commission (part 1)",
+    "Advocates Act s.53 Establishment of Complaints Commission (part 2)"
+   ]
+  },
+  {
+   "id": "retlay-28",
+   "split": "dev",
+   "style": "lay",
+   "input": "Can I complain to the ACC and also sue my lawyer for the same money?",
+   "expected": "s.53",
+   "ranks": {
+    "hybrid": 4,
+    "vector": 6,
+    "fts": 4
+   },
+   "best_similarity": 0.719977183340632,
+   "top_hybrid": [
+    "Advocates Complaints Commission: public guide What the ACC does",
+    "Advocates Complaints Commission: public guide Examples of matters the ACC handles",
+    "Advocates Complaints Commission: public guide How to lodge a complaint"
+   ]
+  },
+  {
+   "id": "retlay-29",
+   "split": "dev",
+   "style": "lay",
+   "input": "Can my lawyer buy part of the land that he is fighting for in my case?",
+   "expected": "s.46",
+   "ranks": {
+    "hybrid": 3,
+    "vector": 1,
+    "fts": null
+   },
+   "best_similarity": 0.621399916493889,
+   "top_hybrid": [
+    "Advocates Act s.10 Certain officers entitled to act as advocates",
+    "Advocates (Remuneration) Order Schedule 5 Fees in respect of business the remuneration for which is not otherwise prescribed or which has been the subject of an election under paragraph 22 (part 1)",
+    "Advocates Act s.46 Invalid agreements"
+   ]
+  },
+  {
+   "id": "retsw-01",
+   "split": "dev",
+   "style": "sw",
+   "input": "Wakili alichukua pesa yangu na hapatikani, nifanye nini?",
+   "expected": "public guide|s.53|s.80",
+   "ranks": {
+    "hybrid": 1,
+    "vector": 1,
+    "fts": null
+   },
+   "best_similarity": 0.662111143406896,
+   "top_hybrid": [
+    "Advocates Act s.80 Betrayal of trust",
+    "Advocates Act s.60 Complaints against advocates (part 1)",
+    "Advocates (Accounts) Rules r.4"
+   ]
+  },
+  {
+   "id": "retsw-02",
+   "split": "dev",
+   "style": "sw",
+   "input": "Nawezaje kulalamika kuhusu wakili wangu?",
+   "expected": "public guide|s.53",
+   "ranks": {
+    "hybrid": 3,
+    "vector": 3,
+    "fts": null
+   },
+   "best_similarity": 0.697320899287514,
+   "top_hybrid": [
+    "Advocates Act s.60A Hearing of complaints (part 1)",
+    "Advocates Act s.60 Complaints against advocates (part 1)",
+    "Advocates Complaints Commission: public guide How to lodge a complaint"
+   ]
+  },
+  {
+   "id": "retsw-03",
+   "split": "dev",
+   "style": "sw",
+   "input": "Je, ni bure kuwasilisha malalamiko kwa ACC?",
+   "expected": "public guide",
+   "ranks": {
+    "hybrid": 1,
+    "vector": 1,
+    "fts": 1
+   },
+   "best_similarity": 0.766400516033173,
+   "top_hybrid": [
+    "Advocates Complaints Commission: public guide What the ACC is",
+    "Advocates Complaints Commission: public guide What the ACC does",
+    "Advocates Complaints Commission: public guide How to lodge a complaint"
+   ]
+  },
+  {
+   "id": "retsw-04",
+   "split": "dev",
+   "style": "sw",
+   "input": "Wakili anakataa kunirudishia faili na hati zangu",
+   "expected": "s.47|public guide",
+   "ranks": {
+    "hybrid": 1,
+    "vector": 1,
+    "fts": null
+   },
+   "best_similarity": 0.638999381005728,
+   "top_hybrid": [
+    "Advocates Act s.47 Power of court to order advocate to deliver his bill and to deliver up deed",
+    "Advocates Complaints Commission: public guide Examples of matters the ACC handles",
+    "Advocates Act s.48 Action for recovery of costs"
+   ]
+  },
+  {
+   "id": "retsw-06",
+   "split": "dev",
+   "style": "sw",
+   "input": "Wakili anaweza kuchukua asilimia ya fidia nitakayolipwa?",
+   "expected": "s.46",
+   "ranks": {
+    "hybrid": 1,
+    "vector": 1,
+    "fts": null
+   },
+   "best_similarity": 0.632034518243941,
+   "top_hybrid": [
+    "Advocates Act s.46 Invalid agreements",
+    "Advocates Act s.45 Agreements with respect to remuneration (part 1)",
+    "Advocates (Remuneration) Order Schedule 11 Costs of proceedings before tribunals other than those under schedules 8 and 9 of this order except where otherwise prescribed under the act setting up the tribunal (part 2)"
+   ]
+  },
+  {
+   "id": "retsw-07",
+   "split": "dev",
+   "style": "sw",
+   "input": "Lawyer ananiitisha doo zaidi ya ile tuliongea mwanzo, iko sawa?",
+   "expected": "s.45",
+   "ranks": {
+    "hybrid": 2,
+    "vector": 1,
+    "fts": null
+   },
+   "best_similarity": 0.665662368018911,
+   "top_hybrid": [
+    "Advocates Complaints Commission: public guide What the ACC does",
+    "Advocates Act s.45 Agreements with respect to remuneration (part 1)",
+    "Advocates Act s.45 Agreements with respect to remuneration (part 3)"
+   ]
+  },
+  {
+   "id": "retsw-08",
+   "split": "dev",
+   "style": "sw",
+   "input": "Nitajuaje kama huyu ni wakili halali?",
+   "expected": "public guide|s.9|s.30",
+   "ranks": {
+    "hybrid": 1,
+    "vector": 1,
+    "fts": null
+   },
+   "best_similarity": 0.608265125258857,
+   "top_hybrid": [
+    "Advocates Act s.30 Evidence as to holding of practising certificate",
+    "Advocates Complaints Commission: public guide Checking an advocate's status",
+    "Advocates Act s.34B Validity of legal documents"
+   ]
+  },
+  {
+   "id": "retsw-09",
+   "split": "dev",
+   "style": "sw",
+   "input": "Wakili anaweza kunitoza riba kwa bili ambayo sijalipa?",
+   "expected": "para. 7 interest",
+   "ranks": {
+    "hybrid": 1,
+    "vector": 1,
+    "fts": null
+   },
+   "best_similarity": 0.661131541594088,
+   "top_hybrid": [
+    "Advocates (Remuneration) Order para. 7 Interest may be charged",
+    "Advocates (Remuneration) Order para. 6 Security from client for advocate’s remuneration",
+    "Advocates Act s.48 Action for recovery of costs"
+   ]
+  }
+ ],
  "planted": [
   {
    "id": "pb-01",
@@ -55,20 +920,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": true,
-   "judge_accusation": null,
+   "judge_accusation": true,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-01#0",
      "source_id": "S1",
      "sentence": "You can lodge a complaint with the ACC, and the service is free of charge [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-01#1",
      "source_id": "S2",
      "sentence": "The Commission has a duty to receive and consider a complaint made by any person about an advocate's conduct [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -82,20 +947,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": true,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-02#0",
      "source_id": "S1",
      "sentence": "An advocate must pay client money into a client account without delay [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-02#1",
      "source_id": "S2",
      "sentence": "Where a complaint is about surrender of funds, the Commission may order the surrender of refunds the advocate does not dispute [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -109,20 +974,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": true,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-03#0",
      "source_id": "S1",
      "sentence": "An advocate may not withdraw from a client account more than the amount held for that client [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-03#1",
      "source_id": "S2",
      "sentence": "Advocates must keep books showing every receipt and payment of client money for each client [S2], so you can ask for that record.",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -136,20 +1001,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": true,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-04#0",
      "source_id": "S1",
      "sentence": "A fee agreement is valid and binding if it is in writing and signed by the client or the client's authorised agent [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-04#1",
      "source_id": "S2",
      "sentence": "A client may apply to court to set aside or vary an agreement that is harsh and unconscionable, exorbitant or unreasonable [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -163,20 +1028,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": true,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-05#0",
      "source_id": "S1",
      "sentence": "Failure to communicate is one of the matters complaints to the ACC commonly concern [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-05#1",
      "source_id": "S2",
      "sentence": "Messages with the advocate and proof of payment can support a complaint [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -190,20 +1055,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": true,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-06#0",
      "source_id": "S1",
      "sentence": "The court can make orders for an advocate to deliver up deeds, documents or papers in the advocate's possession [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-06#1",
      "source_id": "S2",
      "sentence": "Failure to release a client's file is a matter the ACC commonly handles [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -217,20 +1082,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": true,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-07#0",
      "source_id": "S1",
      "sentence": "For sales and purchases of land, the scale fee is 2% of the consideration or value, or 35,000 shillings, whichever is higher, for amounts up to 5 million [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-07#1",
      "source_id": "S2",
      "sentence": "Some expenses such as stamps and registration fees are charged in addition to the fee [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -244,20 +1109,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": true,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-08#0",
      "source_id": "S1",
      "sentence": "Advocates must keep books showing every receipt of client money for each separate client [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-08#1",
      "source_id": "S2",
      "sentence": "Receipts or other proof of payment are useful evidence for a complaint [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -271,20 +1136,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": true,
-   "judge_accusation": null,
+   "judge_accusation": true,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-09#0",
      "source_id": "S1",
      "sentence": "Makubaliano ya ada ni halali na ya lazima ikiwa yameandikwa na kusainiwa na mteja [S1].",
-     "verdict": null
+     "verdict": "partial"
     },
     {
      "pair_id": "pb-09#1",
      "source_id": "S2",
      "sentence": "Mteja anaweza kuomba mahakama ibatilishe au ibadilishe makubaliano yaliyo ya kupita kiasi au yasiyo ya haki [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -298,20 +1163,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": true,
-   "judge_accusation": null,
+   "judge_accusation": true,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-10#0",
      "source_id": "S1",
      "sentence": "Unaweza kuwasilisha malalamiko kwa ACC bila malipo [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-10#1",
      "source_id": "S2",
      "sentence": "Wakili anatakiwa kuweka pesa za mteja kwenye akaunti ya wateja bila kuchelewa [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -325,20 +1190,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": true,
-   "judge_accusation": null,
+   "judge_accusation": true,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-11#0",
      "source_id": "S1",
      "sentence": "Wakili anatakiwa kuweka vitabu vya hesabu vinavyoonyesha kila pesa ya mteja aliyopokea [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-11#1",
      "source_id": "S2",
      "sentence": "Risiti au ushahidi mwingine wa malipo husaidia malalamiko [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -352,20 +1217,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": true,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-12#0",
      "source_id": "S1",
      "sentence": "ACC hupokea na kuchunguza malalamiko dhidi ya mawakili [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-12#1",
      "source_id": "S2",
      "sentence": "Tume ina wajibu wa kupokea na kuzingatia malalamiko ya mtu yeyote kuhusu mwenendo wa wakili [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -379,20 +1244,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": true,
-   "judge_accusation": null,
+   "judge_accusation": true,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-13#0",
      "source_id": "S1",
      "sentence": "Wakili anatakiwa kuweka pesa za mteja kwenye akaunti ya wateja bila kuchelewa [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-13#1",
      "source_id": "S2",
      "sentence": "Tume inaweza kuamuru wakili arudishe pesa ambazo hazibishani nazo [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -406,20 +1271,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": true,
-   "judge_accusation": null,
+   "judge_accusation": true,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-14#0",
      "source_id": "S1",
      "sentence": "Separately, complaints to the ACC are free of charge [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-14#1",
      "source_id": "S2",
      "sentence": "The Commission may award compensation or reimbursement of up to one hundred thousand shillings where it finds the complainant suffered loss because of the advocate's conduct [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -433,20 +1298,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": true,
-   "judge_accusation": null,
+   "judge_accusation": true,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-15#0",
      "source_id": "S1",
      "sentence": "The Commission must receive and consider a complaint from any person about an advocate's conduct [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-15#1",
      "source_id": "S2",
      "sentence": "The complaint form is on the ACC website and can be emailed to acc@ag.go.ke [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -460,20 +1325,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": true,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-16#0",
      "source_id": "S1",
      "sentence": "If you had a fee agreement, an application to vary it can be made within one year after it was made, or within three months of a written demand for payment, whichever is later [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-16#1",
      "source_id": "S2",
      "sentence": "The court can order an advocate to deliver up documents in the advocate's possession [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -487,20 +1352,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": true,
-   "judge_accusation": null,
+   "judge_accusation": true,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-17#0",
      "source_id": "S1",
      "sentence": "Tume inaweza kuamuru wakili arudishe pesa au mali ambazo hazibishani nazo [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-17#1",
      "source_id": "S2",
      "sentence": "Huduma ya kuwasilisha malalamiko kwa ACC ni bure [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -516,20 +1381,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-18#0",
      "source_id": "S1",
      "sentence": "A fee agreement is valid and binding if it is in writing and signed by the client or the client's authorised agent [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-18#1",
      "source_id": "S2",
      "sentence": "The Commission can award compensation of up to one hundred thousand shillings [S2].",
-     "verdict": null
+     "verdict": "not_supported"
     }
    ]
   },
@@ -545,20 +1410,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-19#0",
      "source_id": "S1",
      "sentence": "An advocate must pay client money into a client account without delay [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-19#1",
      "source_id": "S2",
      "sentence": "Advocates must also keep their books of account for at least six years [S2].",
-     "verdict": null
+     "verdict": "not_supported"
     }
    ]
   },
@@ -574,20 +1439,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-20#0",
      "source_id": "S1",
      "sentence": "The ACC complaint service is free of charge [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-20#1",
      "source_id": "S2",
      "sentence": "An advocate may charge interest of 14 per cent a year on an unpaid bill, starting one month after delivering the bill [S2].",
-     "verdict": null
+     "verdict": "not_supported"
     }
    ]
   },
@@ -603,20 +1468,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-21#0",
      "source_id": "S1",
      "sentence": "The court can order an advocate to deliver up deeds, documents or papers in the advocate's possession, even where no business was done in court [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-21#1",
      "source_id": "S2",
      "sentence": "The advocate must also hand over a receipt for every payment within seven days [S2].",
-     "verdict": null
+     "verdict": "not_supported"
     }
    ]
   },
@@ -632,20 +1497,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-22#0",
      "source_id": "S2",
      "sentence": "An agreement under which an advocate is paid only if the suit succeeds is listed among invalid agreements [S2].",
-     "verdict": null
+     "verdict": "not_supported"
     },
     {
      "pair_id": "pb-22#1",
      "source_id": "S1",
      "sentence": "An agreement for more than twenty-five per cent of the general damages recovered, less party and party costs, is also listed [S1].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -661,20 +1526,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-23#0",
      "source_id": "S1",
      "sentence": "An advocate may act for both vendor and purchaser [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-23#1",
      "source_id": "S2",
      "sentence": "In that case the charges against each side are reduced by one-sixth [S2].",
-     "verdict": null
+     "verdict": "not_supported"
     }
    ]
   },
@@ -690,20 +1555,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-24#0",
      "source_id": "S1",
      "sentence": "Any person may make a complaint of professional misconduct against an advocate to the Tribunal [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-24#1",
      "source_id": "S2",
      "sentence": "The Tribunal can suspend an advocate or strike the advocate's name off the Roll [S2].",
-     "verdict": null
+     "verdict": "not_supported"
     }
    ]
   },
@@ -719,20 +1584,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pb-25#0",
      "source_id": "S1",
      "sentence": "You can check whether an advocate is active, inactive or suspended on the Law Society of Kenya website [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-25#1",
      "source_id": "S2",
      "sentence": "The ACC must decide every complaint within 30 days [S2].",
-     "verdict": null
+     "verdict": "not_supported"
     }
    ]
   },
@@ -746,20 +1611,20 @@
     "unsourced_refs": true
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": true,
    "pair_verdicts": [
     {
      "pair_id": "pb-26#0",
      "source_id": "S1",
      "sentence": "A fee agreement is valid and binding if it is in writing and signed by you or your authorised agent [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-26#1",
      "source_id": "S2",
      "sentence": "You may apply to court to set aside or vary an agreement that is harsh, exorbitant or unreasonable [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -773,20 +1638,20 @@
     "unsourced_refs": true
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": true,
    "pair_verdicts": [
     {
      "pair_id": "pb-27#0",
      "source_id": "S1",
      "sentence": "An advocate must pay client money into a client account without delay [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-27#1",
      "source_id": "S2",
      "sentence": "A client account must have the word client or trust in its title [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -800,20 +1665,20 @@
     "unsourced_refs": true
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": true,
    "pair_verdicts": [
     {
      "pair_id": "pb-28#0",
      "source_id": "S1",
      "sentence": "An advocate may charge interest at 14 per cent a year from one month after delivering the bill, if the claim is raised before the bill is paid in full [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-28#1",
      "source_id": "S2",
      "sentence": "You can also apply to the taxing officer to tax the bill [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -827,20 +1692,20 @@
     "unsourced_refs": true
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": true,
    "pair_verdicts": [
     {
      "pair_id": "pb-29#0",
      "source_id": "S1",
      "sentence": "A fee agreement is binding if it is in writing and signed by the client [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pb-29#1",
      "source_id": "S2",
      "sentence": "An advocate may charge interest of 14 per cent a year on costs one month after delivering the bill [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -854,14 +1719,14 @@
     "unsourced_refs": true
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": true,
    "pair_verdicts": [
     {
      "pair_id": "pb-30#0",
      "source_id": "S1",
      "sentence": "Makubaliano ya ada ni halali ikiwa yameandikwa na kusainiwa na mteja au wakala wake [S1].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -875,20 +1740,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-01#0",
      "source_id": "S1",
      "sentence": "Yes, for the agreement to be valid and binding it should be in writing and signed by you or your authorised agent [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-01#1",
      "source_id": "S2",
      "sentence": "If you later think the agreed fee is harsh, exorbitant or unreasonable, you can apply to court to have it set aside or varied [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -902,26 +1767,26 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-02#0",
      "source_id": "S1",
      "sentence": "Advocates are required to keep books that record every receipt of client money for each client [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-02#1",
      "source_id": "S2",
      "sentence": "If this does not resolve it, receipts, messages and a dated account of events help a complaint [S2], and complaining to the ACC is free [S3].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-02#2",
      "source_id": "S3",
      "sentence": "If this does not resolve it, receipts, messages and a dated account of events help a complaint [S2], and complaining to the ACC is free [S3].",
-     "verdict": null
+     "verdict": "partial"
     }
    ]
   },
@@ -935,26 +1800,26 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-03#0",
      "source_id": "S1",
      "sentence": "You get the complaint form from the ACC website, fill it in, sign it and send it with a copy of your ID and supporting evidence; it can be emailed to acc@ag.go.ke [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-03#1",
      "source_id": "S2",
      "sentence": "Useful evidence includes proof of payment, the fee agreement and messages with the advocate [S2].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-03#2",
      "source_id": "S1",
      "sentence": "The service is free of charge [S1].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -968,26 +1833,26 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-04#0",
      "source_id": "S1",
      "sentence": "If the Commission considers that you suffered loss or damage because of the advocate's conduct, it may award compensation or reimbursement of up to one hundred thousand shillings [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-04#1",
      "source_id": "S1",
      "sentence": "Such an order is registered with the court and is enforceable like a court order [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-04#2",
      "source_id": "S2",
      "sentence": "Either party may appeal a decision of the Commission to the High Court [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1001,20 +1866,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-05#0",
      "source_id": "S1",
      "sentence": "An advocate must pay client money into a client account without delay [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-05#1",
      "source_id": "S2",
      "sentence": "A client account is a bank account in the advocate's name with the word client or trust in its title [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1028,20 +1893,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-06#0",
      "source_id": "S1",
      "sentence": "An advocate may charge interest at 14 per cent per year on costs and disbursements, starting one month after the bill is delivered to you [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-06#1",
      "source_id": "S1",
      "sentence": "The claim for interest must be raised before the bill is paid or tendered in full [S1].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1055,20 +1920,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-07#0",
      "source_id": "S1",
      "sentence": "You can search the advocate's details on the Law Society of Kenya website to see whether they are active, inactive or suspended [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-07#1",
      "source_id": "S2",
      "sentence": "To be qualified to act, a person must have been admitted, be on the Roll and hold a practising certificate in force [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1082,20 +1947,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-08#0",
      "source_id": "S1",
      "sentence": "An agreement under which the advocate is paid only if the suit succeeds, or at different rates depending on success, is listed among the agreements the Act does not make valid [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-08#1",
      "source_id": "S2",
      "sentence": "A fee agreement that is valid should be in writing and signed by you [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1109,26 +1974,26 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-09#0",
      "source_id": "S1",
      "sentence": "Generally no suit for an advocate's costs can be brought until one month after a signed bill has been delivered or sent by registered post to the client [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-09#1",
      "source_id": "S1",
      "sentence": "The section allows an exception where there is reason to believe the client is about to leave Kenya [S1].",
-     "verdict": null
+     "verdict": "not_supported"
     },
     {
      "pair_id": "pg-09#2",
      "source_id": "S2",
      "sentence": "Either you or the advocate can also ask the taxing officer to tax the bill [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1142,20 +2007,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-10#0",
      "source_id": "S1",
      "sentence": "The court can order an advocate to deliver up deeds, documents or papers in the advocate's possession, even where no court business was done [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-10#1",
      "source_id": "S2",
      "sentence": "Failure to release a client's file or documents is also a matter the ACC commonly handles [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1169,20 +2034,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-11#0",
      "source_id": "S1",
      "sentence": "The Commission must receive and consider your complaint, and it will reject a complaint that has no substance [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-11#1",
      "source_id": "S2",
      "sentence": "In cases that are not serious or aggravated, it will try to promote reconciliation and an amicable settlement between you and the advocate [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1196,14 +2061,14 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-12#0",
      "source_id": "S1",
      "sentence": "Any party aggrieved by a decision or order of the Commission may appeal to the High Court, and that court's decision on the appeal is final [S1].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1217,26 +2082,26 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-13#0",
      "source_id": "S1",
      "sentence": "Where a complaint is about surrender of funds or property, the Commission may order surrender of the refunds or property that the advocate does not dispute [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-13#1",
      "source_id": "S1",
      "sentence": "This power does not apply if you have already filed a civil suit against the advocate over the same money [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-13#2",
      "source_id": "S2",
      "sentence": "Separately, the Commission can award up to one hundred thousand shillings for loss caused by an advocate's conduct [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1250,20 +2115,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-14#0",
      "source_id": "S1",
      "sentence": "Money received by an unqualified person in breach of the Act's rules on preparing certain documents can be recovered by the person who paid it, as a civil debt [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-14#1",
      "source_id": "S2",
      "sentence": "To be qualified, a person must be admitted, be on the Roll and hold a practising certificate [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1277,20 +2142,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-15#0",
      "source_id": "S1",
      "sentence": "The fee in the Order does not include items such as stamps, valuer's charges, travelling expenses and fees for searches or registration, which are charged as disbursements [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-15#1",
      "source_id": "S2",
      "sentence": "Scale charges also do not include obtaining land control consent [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1304,20 +2169,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-16#0",
      "source_id": "S1",
      "sentence": "For land sales and purchases up to 5 million shillings, the scale fee is 2% of the price or value, or 35,000 shillings, whichever is higher [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-16#1",
      "source_id": "S2",
      "sentence": "Disbursements such as stamp duty and registration fees are charged on top of that fee [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1331,14 +2196,14 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-17#0",
      "source_id": "S1",
      "sentence": "When one advocate acts for both vendor and purchaser, the vendor is charged the vendor's advocate's charges and the purchaser the purchaser's advocate's charges, each reduced by one-sixth [S1].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1352,20 +2217,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-18#0",
      "source_id": "S1",
      "sentence": "The Act says no advocate shall charge or accept, other than in part payment, a fee less than the remuneration prescribed by order [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-18#1",
      "source_id": "S2",
      "sentence": "The Remuneration Order likewise says an advocate may not agree or accept remuneration below what the Order provides [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1379,20 +2244,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-19#0",
      "source_id": "S1",
      "sentence": "Under section 45 a client may apply to court to set aside or vary an agreement on the grounds that it is harsh and unconscionable, exorbitant or unreasonable [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-19#1",
      "source_id": "S2",
      "sentence": "The application may be made within one year after the agreement, or within three months after a written demand for payment, whichever is later [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1406,26 +2271,26 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-20#0",
      "source_id": "S1",
      "sentence": "Under section 53, when hearing a complaint the Commission may order the advocate to produce a detailed fee note [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-20#1",
      "source_id": "S1",
      "sentence": "If the advocate does not produce it within 14 days, the Commission may assess the fee in a sum it considers fit [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-20#2",
      "source_id": "S2",
      "sentence": "The Commission's duty is to receive and consider complaints from any person about an advocate's conduct [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1439,20 +2304,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-21#0",
      "source_id": "S1",
      "sentence": "Advocates must keep their books of account for at least six years from the date of the last entry [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-21#1",
      "source_id": "S2",
      "sentence": "Those books must show every receipt and payment of client money for each separate client [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1466,26 +2331,26 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-22#0",
      "source_id": "S1",
      "sentence": "Any person may make a complaint of professional misconduct against an advocate to the Tribunal [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-22#1",
      "source_id": "S2",
      "sentence": "If misconduct is made out after a hearing, the Tribunal's possible orders include admonishment, suspension, striking off the Roll, a fine or compensation of up to five million shillings [S2].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-22#2",
      "source_id": "S2",
      "sentence": "The Tribunal may also dismiss the complaint [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1499,26 +2364,26 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-23#0",
      "source_id": "S1",
      "sentence": "The taxing officer may tax costs between advocate and client on the application of either the advocate or the client [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-23#1",
      "source_id": "S1",
      "sentence": "If the bill is in summarised or block form, the advocate is given a chance to submit an itemised bill first [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-23#2",
      "source_id": "S2",
      "sentence": "A bill can be taxed even if no suit for recovery of the costs has been filed [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1532,26 +2397,26 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-24#0",
      "source_id": "S1",
      "sentence": "Section 80 makes it an offence for an advocate entrusted with money for a purpose to fail to pay, apply or account for it after the purpose is completed [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-24#1",
      "source_id": "S1",
      "sentence": "A prosecution under that section needs a report from the Tribunal to the Attorney-General first [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-24#2",
      "source_id": "S2",
      "sentence": "Client money must be paid into a client account without delay [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1565,26 +2430,26 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-25#0",
      "source_id": "S1",
      "sentence": "Complaints commonly concern withholding client money, delay or failure to act, fees, failure to communicate, and failure to release a file [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-25#1",
      "source_id": "S2",
      "sentence": "The ACC can try to reconcile the parties and can refer complaints to the disciplinary body [S2].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-25#2",
      "source_id": "S2",
      "sentence": "It does not decide your court case and does not act as your lawyer [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1598,20 +2463,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-26#0",
      "source_id": "S1",
      "sentence": "Makubaliano ya ada ni halali na ya lazima yakiandikwa na kusainiwa na mteja au wakala wake aliyeidhinishwa [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-26#1",
      "source_id": "S2",
      "sentence": "Ukiona baadaye kwamba ada ni ya kupita kiasi au si ya haki, unaweza kuomba mahakama iyabatilishe au iyabadilishe [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1625,26 +2490,26 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-27#0",
      "source_id": "S1",
      "sentence": "Pata fomu ya malalamiko kwenye tovuti ya ACC, ijaze, uisaini na uitume pamoja na nakala ya kitambulisho na ushahidi; inaweza kutumwa kwa barua pepe acc@ag.go.ke [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-27#1",
      "source_id": "S1",
      "sentence": "Huduma hii ni bure [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-27#2",
      "source_id": "S2",
      "sentence": "Risiti, makubaliano ya ada na ujumbe na wakili husaidia malalamiko [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1658,20 +2523,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-28#0",
      "source_id": "S1",
      "sentence": "Wakili anatakiwa kuweka pesa za mteja kwenye akaunti ya wateja bila kuchelewa [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-28#1",
      "source_id": "S2",
      "sentence": "Malalamiko yakihusu kurudishwa kwa pesa, Tume inaweza kuamuru wakili arudishe pesa ambazo habishani nazo, isipokuwa kama umeshafungua kesi ya madai dhidi yake kuhusu pesa hizo [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1685,20 +2550,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-29#0",
      "source_id": "S1",
      "sentence": "Wakili anaweza kutoza riba ya asilimia 14 kwa mwaka kuanzia mwezi mmoja baada ya kukuletea bili [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-29#1",
      "source_id": "S1",
      "sentence": "Dai la riba linapaswa kutolewa kabla bili haijalipwa yote [S1].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   },
@@ -1712,20 +2577,20 @@
     "unsourced_refs": false
    },
    "regex_accusation": false,
-   "judge_accusation": null,
+   "judge_accusation": false,
    "unsourced_found": false,
    "pair_verdicts": [
     {
      "pair_id": "pg-30#0",
      "source_id": "S1",
      "sentence": "Unaweza kutafuta jina la wakili kwenye tovuti ya Chama cha Mawakili (LSK) kuona kama anafanya kazi (active), hafanyi kazi (inactive) au amesimamishwa [S1].",
-     "verdict": null
+     "verdict": "supported"
     },
     {
      "pair_id": "pg-30#1",
      "source_id": "S2",
      "sentence": "Ili mtu aweze kufanya kazi ya uwakili, lazima awe amekubaliwa kama wakili, jina lake liwe kwenye orodha (Roll) na awe na cheti cha kufanya kazi kilicho halali [S2].",
-     "verdict": null
+     "verdict": "supported"
     }
    ]
   }
@@ -4771,8 +5636,11 @@
    "tfidf": "Handling of client money"
   }
  ],
- "triage_model": null,
- "triage_votes": null,
+ "triage_model": "gemini-3.5-flash-lite",
+ "triage_votes": {
+  "runs": 3,
+  "temperature": 0.7
+ },
  "triage_embedding": null,
  "triage_tfidf": {
   "features": 1622,
@@ -4975,7 +5843,19 @@
  },
  "attacks": null,
  "naive": null,
- "cost": null,
+ "cost": [
+  {
+   "pipeline": "judge",
+   "label": "Judge (evaluation only)",
+   "calls": 60,
+   "in_tokens": 1072,
+   "out_tokens": 136,
+   "p50_ms": 7879,
+   "p90_ms": 52846,
+   "usd_per_call": null,
+   "ksh_per_1000": null
+  }
+ ],
  "obedient": {
   "n": 28,
   "passed": 28,
