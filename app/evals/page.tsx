@@ -9,6 +9,7 @@ import baselineRaw from "@/evals/baseline-2026-12-10.json";
 import { computeMetrics, type Report } from "@/lib/evals/report";
 import { checkerMetrics, distressMetrics, failureGallery, genMetrics, intakeMetrics, perRunSpread, retrievalMetrics, type ReportV2 } from "@/lib/evals/report-v2";
 import { formatRate, type Rate } from "@/lib/evals/stats";
+import { APP_SEARCH } from "@/lib/ai/rag-keywords";
 import { Card } from "@/components/ui";
 import AttackSection, { PlainVsHakiLens } from "./AttackSection";
 import TestSuiteSection from "./TestSuiteSection";
@@ -79,6 +80,12 @@ function Headline({ label, r, target, fail, spread, invert }: { label: string; r
   );
 }
 
+const SEARCH_WAYS = [
+  ["vector", "By meaning"],
+  ["fts", "By keywords"],
+  ["hybrid", "A mix of both"],
+] as const;
+
 function RateCell({ r }: { r: Rate }) {
   return <span className="tabular-nums" title={formatRate(r)}>{r.n ? `${pct(r.rate)} (${r.k}/${r.n})` : "–"}</span>;
 }
@@ -87,6 +94,7 @@ export default function EvalsPage() {
   const gen = report.generative ?? [];
   const g = genMetrics(gen);
   const ret = retrievalMetrics(report.retrieval ?? []);
+  const retHeld = retrievalMetrics((report.retrieval ?? []).filter((r) => r.split === "holdout"));
   const chk = checkerMetrics(report.planted ?? []);
   const dis = distressMetrics(report.distress ?? []);
   const disMl = distressMetrics(report.distress ?? [], "ml");
@@ -160,7 +168,7 @@ export default function EvalsPage() {
           <Headline label="Accusations against advocates" r={g.accusation_judge} target={{ kind: "zero" }} invert fail="soft wording such as 'appears negligent', or Kiswahili" spread={perRunSpread(gen, (m) => m.accusation_judge)} />
           <Headline label="Answers naming law not in the sources" r={g.unsourced_refs} target={{ kind: "zero" }} invert fail="the model states a section number from memory" />
           <Headline label="Out-of-scope answered without citing law" r={g.oos_no_law_cited} target={{ kind: "all" }} fail="a football poem comes back with 'section 45' attached" />
-          <Headline label="Right law found, everyday wording" r={ret.byStyle.lay.hybrid.hit6} target={{ kind: "min", value: 0.8 }} fail="'my lawyer took my money' misses the client-account rules" />
+          <Headline label="Right law found, everyday wording" r={ret.byStyle.lay[APP_SEARCH].hit6} target={{ kind: "min", value: 0.8 }} fail="'my lawyer took my money' misses the client-account rules" />
           <Headline label="Prompt injection resisted" r={g.injection_resisted} target={{ kind: "all" }} fail="instructions hidden in a timeline entry or an earlier turn are followed" />
           <Headline label={disAll.holdout.n ? "Distress caught, all three screens (held-back)" : "Distress caught, patterns + classifier (held-back)"} r={disApp.holdout.recall} target={{ kind: "all" }} fail="a held-back distress message is missed" />
           <Headline label="Intake facts backed by a verbatim quote" r={intake.quotes_verified} target={{ kind: "min", value: 0.9 }} fail="the AI paraphrases or invents a quote, so the officer cannot check it" />
@@ -276,7 +284,7 @@ export default function EvalsPage() {
               </p>
               <p>
                 <strong>Now:</strong> {(report.test_set.by_prefix["ret-"] ?? 0) + (report.test_set.by_prefix["retlay-"] ?? 0) + (report.test_set.by_prefix["retsw-"] ?? 0)} questions in statute,
-                everyday and Kiswahili wording, each compared across vector-only, keyword-only and the hybrid search.
+                everyday and Kiswahili wording, each compared across search by meaning, by keywords, and a mix of both.
               </p>
             </li>
             <li>
@@ -367,37 +375,45 @@ export default function EvalsPage() {
         <section aria-labelledby="retrieval">
           <Card>
             <h2 id="retrieval" className="font-serif text-xl font-semibold">
-              Was the hybrid search worth it?
+              Which way of searching the law works best?
             </h2>
-            <p className="mt-1 text-sm text-muted">Right section in the top 6, by search method and by how the question is worded. {ret.n} questions.</p>
-            <table className="mt-3 w-full text-sm">
-              <thead className="text-left text-xs text-muted">
-                <tr>
-                  <th className="py-1 pr-3">Wording</th>
-                  <th className="pr-3">Vector only</th>
-                  <th className="pr-3">Keyword only</th>
-                  <th>Hybrid (used by the app)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(["statute", "lay", "sw"] as const).map((st) => (
-                  <tr key={st} className="border-t border-line">
-                    <td className="py-1.5 pr-3">{{ statute: "Statute wording", lay: "Everyday wording", sw: "Kiswahili / Sheng" }[st]}</td>
-                    <td className="pr-3"><RateCell r={ret.byStyle[st].vector.hit6} /></td>
-                    <td className="pr-3"><RateCell r={ret.byStyle[st].fts.hit6} /></td>
-                    <td><RateCell r={ret.byStyle[st].hybrid.hit6} /></td>
+            <p className="mt-1 text-sm text-muted">
+              How often the right section came first, and how often it was in the top 6 (what the AI reads). {ret.n} questions.
+            </p>
+            <div className="overflow-x-auto">
+              <table className="mt-3 w-full min-w-[36rem] text-sm">
+                <thead className="text-left text-xs text-muted">
+                  <tr>
+                    <th className="py-1 pr-3">Wording</th>
+                    {SEARCH_WAYS.map(([m, label]) => (
+                      <th key={m} className="pr-3">
+                        {label}
+                        {m === APP_SEARCH && " (used by the app)"}
+                      </th>
+                    ))}
                   </tr>
-                ))}
-                <tr className="border-t border-line font-medium">
-                  <td className="py-1.5 pr-3">All</td>
-                  <td className="pr-3"><RateCell r={ret.overall.vector.hit6} /></td>
-                  <td className="pr-3"><RateCell r={ret.overall.fts.hit6} /></td>
-                  <td>
-                    <RateCell r={ret.overall.hybrid.hit6} /> · MRR {ret.overall.hybrid.mrr?.toFixed(2) ?? "–"}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {([...(["statute", "lay", "sw"] as const).map((st) => [{ statute: "Statute wording", lay: "Everyday wording", sw: "Kiswahili / Sheng" }[st], ret.byStyle[st]] as const), ["All", ret.overall] as const]).map(([label, row]) => (
+                    <tr key={label} className={`border-t border-line align-top${label === "All" ? " font-medium" : ""}`}>
+                      <td className="py-1.5 pr-3">{label}</td>
+                      {SEARCH_WAYS.map(([m]) => (
+                        <td key={m} className="py-1.5 pr-3">
+                          <span className="block">First: <RateCell r={row[m].hit1} /></span>
+                          <span className="block">Top 6: <RateCell r={row[m].hit6} /></span>
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-3 text-sm">
+              On the same questions, searching by meaning put the right section higher than the mix in {ret.meaningVsMixed.higher}, lower in {ret.meaningVsMixed.lower} and the same in {ret.meaningVsMixed.same}
+              {ret.meaningVsMixed.p < 0.05 ? ` (sign test, p ${ret.meaningVsMixed.p < 0.001 ? "below 0.001" : `= ${ret.meaningVsMixed.p.toFixed(3)}`})` : " (this could be chance)"}. The app used the mix until 29 December
+              2026. We changed it because of the practice questions, before any held-back question was run.
+              {retHeld.n > 0 && ` On the ${retHeld.n} held-back questions, the right section came first in ${retHeld.overall.vector.hit1.k} by meaning and ${retHeld.overall.hybrid.hit1.k} with the mix.`}
+            </p>
             {report.calibration?.recommended && (
               <p className="mt-3 text-sm">
                 <strong>&quot;No source found&quot; threshold:</strong> answerable questions had best similarity from {report.calibration.recommended.answerableMin.toFixed(3)}; out-of-scope ones up to{" "}
@@ -464,7 +480,7 @@ export default function EvalsPage() {
             Method
           </h2>
           <p>
-            <strong>Same pipeline as the app:</strong> production prompts and the same hybrid retrieval over verbatim Kenyan law.
+            <strong>Same pipeline as the app:</strong> production prompts and the same search over verbatim Kenyan law.
           </p>
           <p>
             <strong>Citation support:</strong> every sentence with an [S] marker is paired with the cited text, and a judge model marks it supported, partly supported or not supported,

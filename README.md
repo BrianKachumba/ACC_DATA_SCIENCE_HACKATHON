@@ -142,8 +142,8 @@ Study kits: [docs/FIELD_STUDY.md](docs/FIELD_STUDY.md), [docs/USER_STUDY.md](doc
 - **Knowledge base:** the Advocates Act (Cap. 16, as at 26 Apr 2024), the Advocates (Remuneration) Order,
   the Advocates (Accounts) Rules and the ACC (Structure and Procedure) Rules. That is 261 sections,
   extracted **verbatim** from Kenya Law PDFs and checked word by word (0 words added or changed).
-- **Retrieval:** hybrid vector + full-text search with reciprocal rank fusion, a similarity threshold, and
-  current documents only.
+- **Retrieval:** vector search (by meaning) with a similarity threshold, current documents only. We started with a
+  vector and keyword mix; our own test showed it pushed the right section down, so we dropped it (see `/evals`).
 - **Public scorecard (`/evals`), rebuilt in December 2026 so every headline number can fail.** A review found that
   two of the first scorecard's numbers ("0 invented citations", "0 accusations") could not fail as built, and that
   "no source found" never fired. The rebuilt evaluation:
@@ -178,7 +178,7 @@ flowchart LR
   W -->|Route handlers: auth, role and ownership checks| API[Server API]
   API -->|RLS-scoped queries| DB[(Supabase Postgres<br/>RLS on every table<br/>pgvector)]
   API -->|prompts + USER_DATA + SOURCES| LLM[LLM: OpenAI-compatible API<br/>Gemini or OpenAI]
-  API -->|hybrid search RPC| KB[(Knowledge base<br/>261 verbatim sections)]
+  API -->|vector search RPC| KB[(Knowledge base<br/>261 verbatim sections)]
   KB --- DB
   API --> LOG[(ai_logs, audit_log)]
 ```
@@ -204,7 +204,7 @@ Deployment: [docs/DEPLOY.md](docs/DEPLOY.md). Backup demo video: [docs/DEMO_SCRI
 
 | Command | What it proves |
 |---|---|
-| `npm test` | 456 unit tests, including property-based tests (fast-check) on the workflow, the rule floor, redaction, the fence, the guard, the queue simulation and the Poisson test: Process-check rules, status workflow (and that the database enforces the same one), AI output schemas, accusation and distress patterns, redaction, intake quote checking, duplicate and LSK rules, evaluation statistics and checkers, knowledge-base integrity, seed data, translations, SMS and email wording, the triage and distress models, the queue simulation, the Poisson test, theme clustering, the completeness checklist, the case planner (against every possible plan on small offices), the letter checker, the evidence desk and the supervisor's agent |
+| `npm test` | 457 unit tests, including property-based tests (fast-check) on the workflow, the rule floor, redaction, the fence, the guard, the queue simulation and the Poisson test: Process-check rules, status workflow (and that the database enforces the same one), AI output schemas, accusation and distress patterns, redaction, intake quote checking, duplicate and LSK rules, evaluation statistics and checkers, knowledge-base integrity, seed data, translations, SMS and email wording, the triage and distress models, the queue simulation, the Poisson test, theme clustering, the completeness checklist, the case planner (against every possible plan on small offices), the letter checker, the evidence desk and the supervisor's agent |
 | `npm run test:mutation` | Mutation testing (Stryker) on the safety-critical code: 84% of 733 planted bugs caught |
 | `npm run holdout:verify` | The held-back test sets match their sealed fingerprints |
 | `sudo bash supabase/tests/run-local.sh` | 51 database access tests on a local Postgres: users cannot see each other's cases; staff see only filed complaints and shared entries; staff cannot rewrite a complaint, skip the workflow or widen what they can see; complainants cannot set due dates or assignments; officer intake rules; nobody can promote themselves; staff message records are staff-only, and complainants see only messages on their own page; receipts and hash chains detect any change to a filed complaint or its history; only the officer who has a case can work on it; staff tools are staff-only |

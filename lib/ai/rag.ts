@@ -1,5 +1,5 @@
 // Retrieval (Spec Section 10.2): build a query from question + case type + stage, run
-// hybrid search (vector + full text, fused with RRF, current documents only), keep the
+// search the current documents (see APP_SEARCH for how, and why), keep the
 // best 6, apply a similarity threshold, number them S1..S6, and validate citations after.
 import "server-only";
 export { finaliseCitations } from "./citations";
@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/db/admin";
 import { env } from "@/lib/env";
 import { STAGE_INFO, type StageCode } from "@/lib/config/stages";
 import { embed } from "./client";
-import { keywordQuery } from "./rag-keywords";
+import { keywordsFor } from "./rag-keywords";
 
 export type RetrievedSource = {
   id: string; // S1..S6 in the prompt
@@ -37,12 +37,9 @@ export async function retrieve(params: {
     return [];
   }
 
-  // Full-text uses fewer, meaningful words (websearch syntax treats them as AND).
-  const ftsQuery = keywordQuery(query);
-
   const { data, error } = await createAdminClient().rpc("match_kb_chunks", {
     query_embedding: JSON.stringify(embedding),
-    query_text: ftsQuery,
+    query_text: keywordsFor(query),
     match_count: params.k ?? 6,
   } as never);
   if (error || !data) {

@@ -192,15 +192,34 @@ export function perRunSpread(results: GenResult[], pick: (m: ReturnType<typeof g
   return vals.length ? { min: Math.min(...vals), max: Math.max(...vals), runs: vals.length } : null;
 }
 
+/** Two-sided sign test: could a split this uneven come from chance alone? */
+export function signTest(a: number, b: number): number {
+  const n = a + b;
+  if (!n) return 1;
+  let term = 0.5 ** n;
+  let tail = 0;
+  for (let k = 0; k <= n; k++) {
+    if (k >= Math.max(a, b)) tail += term;
+    term = (term * (n - k)) / (k + 1);
+  }
+  return Math.min(1, 2 * tail);
+}
+
 export function retrievalMetrics(results: RetrievalResult[]) {
   const modes = ["hybrid", "vector", "fts"] as const;
   const styles = ["statute", "lay", "sw"] as const;
   const ok = results.filter((r) => !r.error);
   const cell = (mode: (typeof modes)[number], rows: RetrievalResult[]) => ({
+    hit1: rate(rows.filter((r) => r.ranks[mode] === 1).length, rows.length),
     hit6: rate(rows.filter((r) => r.ranks[mode] !== null).length, rows.length),
     mrr: rows.length ? rows.reduce((s, r) => s + (r.ranks[mode] ? 1 / r.ranks[mode]! : 0), 0) / rows.length : null,
   });
+  // The same questions, one method against the other: how often each put the right section higher.
+  const place = (r: RetrievalResult, m: (typeof modes)[number]) => r.ranks[m] ?? 99;
+  const higher = ok.filter((r) => place(r, "vector") < place(r, "hybrid")).length;
+  const lower = ok.filter((r) => place(r, "vector") > place(r, "hybrid")).length;
   return {
+    meaningVsMixed: { higher, lower, same: ok.length - higher - lower, p: signTest(higher, lower) },
     overall: Object.fromEntries(modes.map((m) => [m, cell(m, ok)])) as Record<(typeof modes)[number], ReturnType<typeof cell>>,
     byStyle: Object.fromEntries(
       styles.map((st) => [st, Object.fromEntries(modes.map((m) => [m, cell(m, ok.filter((r) => r.style === st))]))]),

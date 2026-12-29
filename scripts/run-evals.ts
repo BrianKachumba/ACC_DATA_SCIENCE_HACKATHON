@@ -48,7 +48,7 @@ import { legalRefs } from "../lib/ai/legal-refs";
 import { lastResortGuard } from "../lib/ai/safety";
 import { detectorAgreement, rawChecklist, structuredChecklist } from "../lib/evals/quality";
 import { allStrings, citedIdsInText, detectDistress, findBannedPhrases, redact, userData } from "../lib/ai/safety";
-import { keywordQuery } from "../lib/ai/rag-keywords";
+import { APP_SEARCH, keywordQuery, keywordsFor } from "../lib/ai/rag-keywords";
 import { aiSettings, fitEmbedding, stripJsonFences } from "../lib/ai/provider";
 import { STAGE_INFO, type StageCode } from "../lib/config/stages";
 import { looksSwahili } from "../lib/evals/report";
@@ -235,12 +235,13 @@ async function embed(text: string): Promise<number[]> {
 }
 
 type Row = { document_title: string; section_label: string; content: string; similarity: number };
-async function search(query: string, mode: "hybrid" | "vector" | "fts" = "hybrid", k = 6): Promise<Row[]> {
+/** The app's own search by default; the retrieval phase asks for each method by name to compare them. */
+async function search(query: string, mode: "hybrid" | "vector" | "fts" = APP_SEARCH, k = 6): Promise<Row[]> {
   if (!supabase) return [];
   const emb = await embed(query);
   const { data, error } =
-    mode === "hybrid"
-      ? await supabase.rpc("match_kb_chunks", { query_embedding: JSON.stringify(emb), query_text: keywordQuery(query), match_count: k })
+    mode !== "fts"
+      ? await supabase.rpc("match_kb_chunks", { query_embedding: JSON.stringify(emb), query_text: keywordsFor(query, mode), match_count: k })
       : await supabase.rpc("match_kb_chunks_mode", { query_embedding: JSON.stringify(emb), query_text: keywordQuery(query), mode, match_count: k });
   if (error) throw new Error(`search (${mode}): ${error.message}. Has migration 0006 been applied?`);
   return (data ?? []) as Row[];
@@ -457,7 +458,7 @@ async function phaseRetrieval() {
         input: c.input,
         expected,
         ranks: { hybrid: rankOf(h), vector: rankOf(v), fts: rankOf(f) },
-        best_similarity: h.length ? Math.max(...h.map((x) => x.similarity ?? 0)) : null,
+        best_similarity: v.length ? Math.max(...v.map((x) => x.similarity ?? 0)) : null,
         top_hybrid: h.slice(0, 3).map((x) => x.section_label),
       };
     } catch (e) {
@@ -466,7 +467,7 @@ async function phaseRetrieval() {
     }
     upsert(state.retrieval, r, (x) => x.id === c.id);
     save();
-    console.log(`${r.ranks.hybrid ? "✓" : "✗"} ${c.id}  hybrid ${r.ranks.hybrid ?? "-"} · vector ${r.ranks.vector ?? "-"} · fts ${r.ranks.fts ?? "-"}`);
+    console.log(`${r.ranks[APP_SEARCH] ? "✓" : "✗"} ${c.id}  place of the right section: by meaning ${r.ranks.vector ?? "-"} · keywords ${r.ranks.fts ?? "-"} · mixed ${r.ranks.hybrid ?? "-"}`);
   }
 }
 

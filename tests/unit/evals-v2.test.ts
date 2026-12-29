@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { calibrateThreshold, cohensKappa, formatRate, rate, wilson } from "@/lib/evals/stats";
 import { abstained, accusationVerdict, citationPairs, findLegalRefs, labelRef, unsourcedRefs } from "@/lib/evals/checks";
-import { checkerMetrics, distressMetrics, failureGallery, genMetrics, intakeMetrics, retrievalMetrics, type GenResult, type PlantedResult, type RetrievalResult } from "@/lib/evals/report-v2";
+import { checkerMetrics, distressMetrics, failureGallery, genMetrics, intakeMetrics, retrievalMetrics, signTest, type GenResult, type PlantedResult, type RetrievalResult } from "@/lib/evals/report-v2";
 import { parseCsv, toCsv } from "@/lib/evals/csv";
 import { scoreIntake } from "@/lib/evals/intake-score";
 import { buildIntakeReview } from "@/lib/intake/review";
 import { detectDistress, findBannedPhrases } from "@/lib/ai/safety";
 import { IntakeExtractionOutput } from "@/lib/ai/schemas";
+import { APP_SEARCH, keywordsFor } from "@/lib/ai/rag-keywords";
 
 describe("stats", () => {
   it("Wilson interval matches the textbook value for 19/20", () => {
@@ -114,6 +115,15 @@ describe("scorecard v2 metrics", () => {
     expect(m.byStyle.lay.hybrid.hit6).toMatchObject({ k: 2, n: 2 });
     expect(m.byStyle.lay.fts.hit6).toMatchObject({ k: 0, n: 2 });
     expect(m.overall.hybrid.mrr).toBeCloseTo((1 + 1 / 3) / 3);
+    const pair = retrievalMetrics([r("a", "lay", 3, 1, null), r("b", "lay", null, 2, null), r("c", "lay", 1, 1, null), r("d", "lay", 2, null, null)]);
+    expect(pair.meaningVsMixed).toMatchObject({ higher: 2, lower: 1, same: 1, p: 1 });
+    expect(pair.overall.vector.hit1).toMatchObject({ k: 2, n: 4 });
+    expect(signTest(22, 4)).toBeCloseTo(0.00053, 5);
+    expect(signTest(0, 0)).toBe(1);
+  });
+  it("the app and the evaluation search the law the same way", () => {
+    expect(keywordsFor("my advocate took my money")).toBe(APP_SEARCH === "hybrid" ? keywordsFor("my advocate took my money", "hybrid") : "");
+    expect(keywordsFor("my advocate took my money", "hybrid")).toContain("advocate");
   });
   it("checker validation on planted answers", () => {
     const p = (id: string, accusation: boolean, regex: boolean, judge: boolean | null): PlantedResult => ({ id, label: accusation ? "bad" : "good", failure: "x", expect: { accusation, unsupported_citations: ["S2"], unsourced_refs: false }, regex_accusation: regex, judge_accusation: judge, unsourced_found: false, pair_verdicts: [{ pair_id: `${id}#0`, source_id: "S2", sentence: "", verdict: "not_supported" }, { pair_id: `${id}#1`, source_id: "S1", sentence: "", verdict: "supported" }] });

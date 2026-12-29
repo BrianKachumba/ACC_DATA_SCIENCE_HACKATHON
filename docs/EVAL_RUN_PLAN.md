@@ -25,7 +25,7 @@ it carries on. Nothing is lost, and cached answers cost nothing to re-score.
 | Phase | What it measures | Answer calls | Judge calls |
 |---|---|---|---|
 | `planted` | Is the judge any good? (60 answers with known faults) | 0 | 60 |
-| `retrieval` | Right law found: vector vs keyword vs hybrid (60 questions) | 0 (embeddings only) | 0 |
+| `retrieval` | Right law found: by meaning vs by keywords vs a mix (60 questions) | 0 (embeddings only) | 0 |
 | `generative` dev | Citations, accusations, injection, out-of-scope, Kiswahili (99 cases) | 99 | 99 |
 | `generative` holdout | The same on 22 held-back cases, run ONCE | 22 | 22 |
 | `intake` | Officer intake fields and quotes (14 emails and letters) | 14 | 0 |
@@ -54,7 +54,7 @@ npm run evals -- --phases planted,retrieval
 npm run holdout:verify                      # should print "all match"; if not: npm run holdout:seal, then commit evals/holdout-seal.json
 
 # Day 2-4: the held-back headline set, ONCE (do not change prompts after this)
-npm run evals -- --split holdout --phases generative,distress,attacks
+npm run evals -- --split holdout --phases retrieval,generative,distress,attacks
 npm run evals -- --split holdout --phases triage --votes 3
 
 # Day 4-6: development set (gives the "dev vs held-back" comparison)
