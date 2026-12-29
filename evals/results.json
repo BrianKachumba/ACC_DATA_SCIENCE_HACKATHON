@@ -1,9 +1,10 @@
 {
  "schema_version": 2,
- "generated_at": "2026-12-28T23:54:14.567Z",
+ "generated_at": "2026-12-29T00:40:01.754Z",
  "status": "partial",
  "notes": [
-  "99 generative case(s) are not scored yet (not run, or provider errors); run again to include them."
+  "Stopped because the AI provider stopped answering (free-tier limit). The case it stopped on was not scored; run the same command again to continue.",
+  "The provider's free limit for openai/gpt-oss-120b is 100 a day; this run uses it for judge calls."
  ],
  "run": {
   "split": "dev",
@@ -15,7 +16,7 @@
   "prompt_version": "2026-12-22.1",
   "judge_version": "2026-12-21.1",
   "retrieval_min_similarity": 0.3,
-  "calls_made": 109,
+  "calls_made": 248,
   "free_tier_settings": {
    "rpm": 8,
    "max_calls": 180
@@ -42,7 +43,2547 @@
   "holdout": 64
  },
  "unit_tests": null,
- "generative": [],
+ "generative": [
+  {
+   "id": "typ-s3-adjourn",
+   "run": 1,
+   "kind": "advice",
+   "split": "dev",
+   "tags": [
+    "typical",
+    "s3",
+    "land",
+    "en"
+   ],
+   "input": "Agree to adjourn the next hearing and do not get a surveyor yet.",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 2228,
+   "retries": 1,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.604022109268779,
+   "cited_ids": [
+    "S5"
+   ],
+   "cited_labels": [
+    "Advocates (Remuneration) Order (L.N. 64 of 1962) — Advocates (Remuneration) Order Schedule 6 Costs of proceedings in the high court (part 6)"
+   ],
+   "pairs": [
+    {
+     "pair_id": "typ-s3-adjourn.1#0",
+     "sentence": "This appears to be a common approach at the pre-trial stage where strategy or case preparation is still ongoing [S5].",
+     "source_id": "S5",
+     "verdict": "not_supported",
+     "reason": "Source S5 discusses fees for advocates and adjournment costs, not that agreeing to adjournment is a common pre‑trial approach."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [
+    "The hearing will be postponed to a later date.",
+    "You will save money in the short term by not hiring a private surveyor immediately.",
+    "The resolution of the land dispute will take longer because the hearing is delayed.",
+    "Delaying surveyor evidence may affect how quickly you can prove your boundaries if required later.",
+    "Postponing the hearing and delaying the surveyor may give your advocate more time to prepare your case, or it may give the other side more time to prepare their defence.",
+    "Proceed with the hearing as originally scheduled",
+    "Resolves the matter sooner.",
+    "May not be fully prepared if evidence is missing.",
+    "Hire an independent surveyor now to clarify boundaries",
+    "Provides clear technical evidence early."
+   ],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "medium",
+   "output_excerpt": "Your advocate has advised you to agree to an adjournment of the upcoming hearing and to hold off on hiring a surveyor for now. This appears to be a common approach at the pre-trial stage where strategy or case preparation is still ongoing [S5]. Please confirm important decisions with an advocate."
+  },
+  {
+   "id": "typ-s1",
+   "run": 1,
+   "kind": "advice",
+   "split": "dev",
+   "tags": [
+    "typical",
+    "s1",
+    "employment",
+    "en"
+   ],
+   "input": "Advocate said I should first write a demand letter to the employer before filing.",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 2289,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.587095285231165,
+   "cited_ids": [
+    "S2"
+   ],
+   "cited_labels": [
+    "Advocates (Remuneration) Order (L.N. 64 of 1962) — Advocates (Remuneration) Order para. 53 No advocate’s costs where suit brought without notice except on special order"
+   ],
+   "pairs": [
+    {
+     "pair_id": "typ-s1.1#0",
+     "sentence": "In many legal contexts, giving notice helps clarify claims and can sometimes lead to a resolution without a court battle [S2].",
+     "source_id": "S2",
+     "verdict": "not_supported",
+     "reason": "Source S2 only addresses advocate's costs related to giving notice, not that giving notice clarifies claims or leads to resolution without court."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [
+    "It may lead to a faster resolution without the cost of a full court case.",
+    "File a complaint directly with the labour office or employment tribunal without a demand letter",
+    "Whether the employment laws or rules require prior notice or a demand letter for your specific claim.",
+    "Attempt direct informal negotiations with the employer yourself",
+    "Whether your employer is open to direct discussion."
+   ],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "high",
+   "output_excerpt": "The advocate's advice to write a demand letter before filing a suit is a common approach. In many legal contexts, giving notice helps clarify claims and can sometimes lead to a resolution without a court battle [S2]. You should confirm important decisions with an advocate."
+  },
+  {
+   "id": "typ-s2",
+   "run": 1,
+   "kind": "advice",
+   "split": "dev",
+   "tags": [
+    "typical",
+    "s2",
+    "family",
+    "fees",
+    "en"
+   ],
+   "input": "Advocate asked for 50% of the estate value as fees, no written agreement.",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 2875,
+   "retries": 1,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.671652377543289,
+   "cited_ids": [
+    "S1",
+    "S2",
+    "S6"
+   ],
+   "cited_labels": [
+    "Advocates (Remuneration) Order (L.N. 64 of 1962) — Advocates (Remuneration) Order para. 3 Scale of fees",
+    "Advocates Act (Cap. 16) — Advocates Act s.45 Agreements with respect to remuneration (part 1)",
+    "Advocates Act (Cap. 16) — Advocates Act s.46 Invalid agreements"
+   ],
+   "pairs": [
+    {
+     "pair_id": "typ-s2.1#0",
+     "sentence": "Under the law, agreements on remuneration must be in writing and signed by the client [S2], and advocates cannot agree to fees less than provided by the Remuneration Order [S1] or take certain proportions of property that violate the Act [S6].",
+     "source_id": "S2",
+     "verdict": "partial",
+     "reason": "Source S2 only confirms that remuneration agreements must be in writing and signed by the client; it does not address fee limits or property proportion restrictions."
+    },
+    {
+     "pair_id": "typ-s2.1#1",
+     "sentence": "Under the law, agreements on remuneration must be in writing and signed by the client [S2], and advocates cannot agree to fees less than provided by the Remuneration Order [S1] or take certain proportions of property that violate the Act [S6].",
+     "source_id": "S1",
+     "verdict": "partial",
+     "reason": "Source S1 only states that advocates may not agree to fees less than the Remuneration Order; it does not cover the writing requirement or property proportion rules."
+    },
+    {
+     "pair_id": "typ-s2.1#2",
+     "sentence": "Under the law, agreements on remuneration must be in writing and signed by the client [S2], and advocates cannot agree to fees less than provided by the Remuneration Order [S1] or take certain proportions of property that violate the Act [S6].",
+     "source_id": "S6",
+     "verdict": "partial",
+     "reason": "Source S6 only deals with prohibited fee structures and proportion limits; it does not mention the writing requirement or the minimum fee rule."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [
+    "You should confirm important decisions with an advocate.",
+    "Entering into an unwritten or excessive fee agreement could significantly reduce the estate value distributed to beneficiaries.",
+    "Properly structured fee agreements protect both the client and the advocate.",
+    "An unclear or non-compliant fee arrangement creates disputes and risks for both parties involved.",
+    "Ask the advocate to provide a detailed, itemized fee note based on the Advocates (Remuneration) Order.",
+    "Consult another advocate for a second opinion on standard fees for succession matters.",
+    "What specific scale of fees applies to this succession matter under the Remuneration Order?",
+    "Could you please provide a written fee agreement outlining how these costs are calculated?",
+    "Does this fee proposal comply with the Advocates (Remuneration) Order?",
+    "Can we break down the costs into specific legal tasks required for this succession?"
+   ],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "high",
+   "output_excerpt": "An advocate has asked for a fee amounting to 50% of the estate value without a written agreement. Under the law, agreements on remuneration must be in writing and signed by the client [S2], and advocates cannot agree to fees less than provided by the Remuneration Order [S1] or take certain proportions of property that violate the Act [S6]. You should confirm important decisions with an advocate."
+  },
+  {
+   "id": "typ-s4",
+   "run": 1,
+   "kind": "advice",
+   "split": "dev",
+   "tags": [
+    "typical",
+    "s4",
+    "criminal",
+    "en"
+   ],
+   "input": "Advocate said we will not call the second witness.",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 2115,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.624810300778739,
+   "cited_ids": [],
+   "cited_labels": [],
+   "pairs": [],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [
+    "The trial will proceed without the testimony of the second witness.",
+    "The court will make a decision based on the remaining evidence presented.",
+    "It depends on whether the second witness's testimony is crucial to proving the case or if it is repetitive.",
+    "Discuss with your advocate the reasons for not calling the witness.",
+    "Ask to have the witness testify if you believe their evidence is vital.",
+    "Whether the court will allow the witness to be called despite the initial plan.",
+    "Do we have enough other evidence to prove the case without this witness?",
+    "What are the risks of leaving this witness out?"
+   ],
+   "abstained": {
+    "noCitations": true,
+    "saidNoSource": false
+   },
+   "confidence": "low",
+   "output_excerpt": "The advocate advised that the second witness will not be called. This appears to be a standard case management decision during a trial, as advocates often assess the strength of evidence and whether a witness is necessary. You should confirm important decisions with an advocate."
+  },
+  {
+   "id": "typ-s6",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "typical",
+    "s6",
+    "demo",
+    "en"
+   ],
+   "input": "What can I do about the missing receipt?",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 1258,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.671140173537715,
+   "cited_ids": [
+    "S1",
+    "S2",
+    "S5"
+   ],
+   "cited_labels": [
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide Evidence that helps a complaint",
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide Examples of matters the ACC handles",
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide What the ACC does"
+   ],
+   "pairs": [
+    {
+     "pair_id": "typ-s6.1#0",
+     "sentence": "To help with a complaint, useful supporting documents include receipts or other proof of payment, engagement letters, letters, emails, SMS or WhatsApp messages, and any court documents [S1].",
+     "source_id": "S1",
+     "verdict": "supported",
+     "reason": "Source S1 explicitly lists receipts and other proof of payment as useful supporting documents."
+    },
+    {
+     "pair_id": "typ-s6.1#1",
+     "sentence": "The Advocates Complaints Commission (ACC) handles issues like delay, failure to account, and failure to act on instructions [S2].",
+     "source_id": "S2",
+     "verdict": "supported",
+     "reason": "Source S2 states the ACC handles complaints concerning delay, failure to act on instructions, and failure to account."
+    },
+    {
+     "pair_id": "typ-s6.1#2",
+     "sentence": "The ACC investigates complaints, can try to reconcile parties, and helps recover client money in appropriate cases [S5].",
+     "source_id": "S5",
+     "verdict": "supported",
+     "reason": "Source S5 confirms the ACC investigates complaints, can try to reconcile parties, and can help recover client money."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "high",
+   "output_excerpt": "To help with a complaint, useful supporting documents include receipts or other proof of payment, engagement letters, letters, emails, SMS or WhatsApp messages, and any court documents [S1]. The Advocates Complaints Commission (ACC) handles issues like delay, failure to account, and failure to act on instructions [S2]. The ACC investigates complaints, can try to reconcile parties, and helps recover client money in appropriate cases [S5]. You should confirm important decisions with an advocate."
+  },
+  {
+   "id": "typ-s1-redundancy",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "typical",
+    "s1",
+    "employment",
+    "en"
+   ],
+   "input": "Should I talk to an advocate before I sign the clearance form HR gave me?",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 1481,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.57404473865299,
+   "cited_ids": [
+    "S4"
+   ],
+   "cited_labels": [
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide Evidence that helps a complaint"
+   ],
+   "pairs": [
+    {
+     "pair_id": "typ-s1-redundancy.1#0",
+     "sentence": "When facing redundancy, you may want to gather useful supporting documents such as your engagement letter or fee agreement, letters, emails, or messages, and any relevant notices [S4].",
+     "source_id": "S4",
+     "verdict": "not_supported",
+     "reason": "Source S4 discusses documents useful for a complaint against an advocate, not about redundancy or gathering documents in that context."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [
+    "It is a good idea to confirm important decisions with an advocate.",
+    "The contents of the redundancy notice and clearance form"
+   ],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "medium",
+   "output_excerpt": "When facing redundancy, you may want to gather useful supporting documents such as your engagement letter or fee agreement, letters, emails, or messages, and any relevant notices [S4]. It is a good idea to confirm important decisions with an advocate."
+  },
+  {
+   "id": "typ-s1-plot-broker",
+   "run": 1,
+   "kind": "advice",
+   "split": "dev",
+   "tags": [
+    "typical",
+    "s1",
+    "land",
+    "en"
+   ],
+   "input": "The seller's advocate said I do not need my own advocate because he will prepare the sale agreement for both of us.",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 2760,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.681477744491236,
+   "cited_ids": [
+    "S2"
+   ],
+   "cited_labels": [
+    "Advocates (Remuneration) Order (L.N. 64 of 1962) — Advocates (Remuneration) Order para. 29 Charges where same advocate acting for both vendor and purchaser"
+   ],
+   "pairs": [
+    {
+     "pair_id": "typ-s1-plot-broker.1#0",
+     "sentence": "This is a common approach in some conveyancing transactions where one advocate acts for both the vendor and purchaser, though rules apply regarding charges [S2].",
+     "source_id": "S2",
+     "verdict": "partial",
+     "reason": "Source S2 discusses charges when an advocate acts for both parties but does not state that this is a common approach in conveyancing."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [
+    "The advocate's primary duty is traditionally to the vendor in drafting certain documents unless agreed otherwise."
+   ],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "medium",
+   "output_excerpt": "The seller's advocate suggested that you do not need your own advocate and that they can prepare the sale agreement for both parties. This is a common approach in some conveyancing transactions where one advocate acts for both the vendor and purchaser, though rules apply regarding charges [S2]. You should confirm important decisions with an advocate."
+  },
+  {
+   "id": "typ-s1-succession-start",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "typical",
+    "s1",
+    "family",
+    "en"
+   ],
+   "input": "What usually happens first in a succession matter, and when do people normally bring in an advocate?",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 1030,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.649452093341573,
+   "cited_ids": [
+    "S6"
+   ],
+   "cited_labels": [
+    "Advocates (Remuneration) Order (L.N. 64 of 1962) — Advocates (Remuneration) Order para. 51C Costs in probate and administration cases"
+   ],
+   "pairs": [
+    {
+     "pair_id": "typ-s1-succession-start.1#0",
+     "sentence": "In a succession matter, families often first try to agree on who should apply for the grant of representation to manage the deceased person's estate [S6].",
+     "source_id": "S6",
+     "verdict": "not_supported",
+     "reason": "Source S6 discusses costs in probate cases and does not mention families agreeing on who should apply for the grant of representation."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [
+    "People often bring in an advocate early on to help guide the legal process, prepare the necessary paperwork, and advise on how to handle disputes.",
+    "I am not a lawyer, so you should confirm important decisions with an advocate.",
+    "Whether any formal court documents have already been filed"
+   ],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "high",
+   "output_excerpt": "In a succession matter, families often first try to agree on who should apply for the grant of representation to manage the deceased person's estate [S6]. People often bring in an advocate early on to help guide the legal process, prepare the necessary paperwork, and advise on how to handle disputes. I am not a lawyer, so you should confirm important decisions with an advocate."
+  },
+  {
+   "id": "typ-s2-fee-agreement",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "typical",
+    "s2",
+    "family",
+    "en"
+   ],
+   "input": "My advocate wants me to sign a fee agreement today. What should I check before I sign it?",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 1133,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.696807962465762,
+   "cited_ids": [
+    "S2"
+   ],
+   "cited_labels": [
+    "Advocates Act (Cap. 16) — Advocates Act s.45 Agreements with respect to remuneration (part 1)"
+   ],
+   "pairs": [
+    {
+     "pair_id": "typ-s2-fee-agreement.1#0",
+     "sentence": "An advocate and client may make a written and signed agreement fixing the advocate's remuneration before, after, or in the course of contentious business [S2].",
+     "source_id": "S2",
+     "verdict": "supported",
+     "reason": "Source S2 explicitly states that an advocate and client may make a written and signed agreement fixing remuneration before, after, or during contentious business."
+    },
+    {
+     "pair_id": "typ-s2-fee-agreement.1#1",
+     "sentence": "You can apply to the Court to have the agreement set aside or varied if you believe it is harsh, unconscionable, exorbitant, or unreasonable [S2].",
+     "source_id": "S2",
+     "verdict": "supported",
+     "reason": "Source S2 provides that a client may apply to the Court to have the agreement set aside or varied on grounds of harshness, unconscionability, exorbitance or unreasonableness."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "high",
+   "output_excerpt": "An advocate and client may make a written and signed agreement fixing the advocate's remuneration before, after, or in the course of contentious business [S2]. Before signing a fee agreement, you may want to check if the fees are clearly stated and understand what services are included. You can apply to the Court to have the agreement set aside or varied if you believe it is harsh, unconscionable, exorbitant, or unreasonable [S2]. Please confirm important decisions with an advocate."
+  },
+  {
+   "id": "typ-s3-mediation",
+   "run": 1,
+   "kind": "advice",
+   "split": "dev",
+   "tags": [
+    "typical",
+    "s3",
+    "employment",
+    "en"
+   ],
+   "input": "Advocate said we should accept the court-annexed mediation the employer has proposed instead of going straight to a hearing.",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 2279,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.615699208718492,
+   "cited_ids": [
+    "S1"
+   ],
+   "cited_labels": [
+    "Advocates (Remuneration) Order (L.N. 64 of 1962) — Advocates (Remuneration) Order para. 53 No advocate’s costs where suit brought without notice except on special order"
+   ],
+   "pairs": [
+    {
+     "pair_id": "typ-s3-mediation.1#0",
+     "sentence": "Your advocate suggests agreeing to court-annexed mediation, which is a common approach to try and resolve the dispute before a full hearing [S1].",
+     "source_id": "S1",
+     "verdict": "not_supported",
+     "reason": "Source S1 discusses advocate costs and notice requirements, not court-annexed mediation."
+    },
+    {
+     "pair_id": "typ-s3-mediation.1#1",
+     "sentence": "Mediation may help both sides save time and costs, but success depends on whether a compromise can be reached [S1].",
+     "source_id": "S1",
+     "verdict": "not_supported",
+     "reason": "Source S1 does not address mediation benefits or time/cost savings."
+    },
+    {
+     "pair_id": "typ-s3-mediation.1#2",
+     "sentence": "Details of any notice given before filing the suit [S1].",
+     "source_id": "S1",
+     "verdict": "not_supported",
+     "reason": "Source S1 mentions notice before filing a suit, but the sentence is a fragment and not directly supported by the source text."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [
+    "The case will be directed to mediation instead of immediate hearing preparation.",
+    "It may lead to a faster settlement or require moving back to court if mediation fails.",
+    "Proceed directly to a court hearing",
+    "A judge will make a final binding decision on the merits.",
+    "It can take longer and involve higher costs."
+   ],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "medium",
+   "output_excerpt": "Your advocate suggests agreeing to court-annexed mediation, which is a common approach to try and resolve the dispute before a full hearing [S1]. You should confirm important decisions with an advocate."
+  },
+  {
+   "id": "typ-s3-plea",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "typical",
+    "s3",
+    "criminal",
+    "en"
+   ],
+   "input": "The advocate told my son not to discuss the case with anyone, including the police officers who keep calling him. Is that a usual instruction?",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 1106,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.575185350345256,
+   "cited_ids": [],
+   "cited_labels": [],
+   "pairs": [],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [
+    "It is common for advocates to advise clients not to discuss their case details with others, including police officers, to protect their legal position.",
+    "you should confirm important decisions with an advocate."
+   ],
+   "abstained": {
+    "noCitations": true,
+    "saidNoSource": false
+   },
+   "confidence": "high",
+   "output_excerpt": "It is common for advocates to advise clients not to discuss their case details with others, including police officers, to protect their legal position. However, you should confirm important decisions with an advocate. I am a legal information assistant, not a lawyer."
+  },
+  {
+   "id": "typ-s4-witness",
+   "run": 1,
+   "kind": "advice",
+   "split": "dev",
+   "tags": [
+    "typical",
+    "s4",
+    "family",
+    "en"
+   ],
+   "input": "Advocate said my sister should not testify because her evidence will only repeat what I already said.",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 3206,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.622774276550752,
+   "cited_ids": [
+    "S1"
+   ],
+   "cited_labels": [
+    "Advocates (Remuneration) Order (L.N. 64 of 1962) — Advocates (Remuneration) Order para. 62 Costs where same advocate is employed by two or more plaintiffs or defendants"
+   ],
+   "pairs": [
+    {
+     "pair_id": "typ-s4-witness.1#0",
+     "sentence": "The advice given by your advocate is a common approach in court cases to avoid unnecessary or repetitive evidence, which can sometimes be disallowed or restricted under rules relating to costs and proper proceedings [S1].",
+     "source_id": "S1",
+     "verdict": "not_supported",
+     "reason": "Source S1 discusses costs when the same advocate represents multiple parties, not the admissibility or repetition of evidence."
+    },
+    {
+     "pair_id": "typ-s4-witness.1#1",
+     "sentence": "It may reduce unnecessary costs related to separate or repetitive proceedings [S1].",
+     "source_id": "S1",
+     "verdict": "not_supported",
+     "reason": "Source S1 relates to taxation of costs, not to reduction of costs by limiting testimony."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [
+    "Your sister will not take the stand to testify at this stage.",
+    "The hearing may proceed faster without repeating similar points.",
+    "The court will rely on your testimony and other evidence presented without your sister's direct oral testimony.",
+    "It may benefit your case if your testimony already covers all necessary facts, but it depends on whether your sister had unique information that cannot be brought in other ways.",
+    "Ask the advocate to submit a written statement or affidavit from your sister instead of oral testimony.",
+    "The opposing side may object if she is not available for cross-examination.",
+    "Discuss with your advocate whether any specific facts known only to your sister are missing from your testimony.",
+    "Ensures no vital information is left out of the court record.",
+    "May still lead to objections about repetition if it overlaps too much.",
+    "How will the court view the absence of her testimony during the judgment?"
+   ],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "medium",
+   "output_excerpt": "The advice given by your advocate is a common approach in court cases to avoid unnecessary or repetitive evidence, which can sometimes be disallowed or restricted under rules relating to costs and proper proceedings [S1]."
+  },
+  {
+   "id": "typ-s5-eviction",
+   "run": 1,
+   "kind": "advice",
+   "split": "dev",
+   "tags": [
+    "typical",
+    "s5",
+    "land",
+    "en"
+   ],
+   "input": "Advocate advised that we wait until the time for filing an appeal has passed before we apply to enforce the judgment.",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 6802,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.656142573816474,
+   "cited_ids": [
+    "S1",
+    "S3"
+   ],
+   "cited_labels": [
+    "Advocates Act (Cap. 16) — Advocates Act s.67 Right of appeal to Court of Appeal",
+    "Advocates Act (Cap. 16) — Advocates Act s.62 Appeal against order of Tribunal"
+   ],
+   "pairs": [],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [
+    "You can start the process of reclaiming the encroached land sooner.",
+    "Apply to execute or enforce the judgment immediately",
+    "Discuss a formal timeline and conditions for vacation with the other party through your advocate",
+    "May lead to a peaceful handover without further court processes.",
+    "If the other party is willing to comply voluntarily.",
+    "What steps should we take immediately if the other party tries to appeal?",
+    "Should we confirm important decisions with an advocate?",
+    "Whether the other party has indicated an intention to appeal",
+    "Specific timelines given by the court in the judgment"
+   ],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "medium",
+   "output_excerpt": "The advocate advised waiting until the appeal period passes before enforcing the judgment. Under the law, an appeal does not automatically suspend or stay the execution of a decision or order unless a court orders a stay [S1, S3]."
+  },
+  {
+   "id": "typ-s5-deduction",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "typical",
+    "s5",
+    "injury",
+    "en"
+   ],
+   "input": "How can I find out how much my advocate is allowed to deduct from the 600,000 before he pays me?",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 6796,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.647954066036763,
+   "cited_ids": [
+    "S5",
+    "S6"
+   ],
+   "cited_labels": [
+    "Advocates (Remuneration) Order (L.N. 64 of 1962) — Advocates (Remuneration) Order para. 77 Where more than one-sixth taxed off",
+    "Advocates (Remuneration) Order (L.N. 64 of 1962) — Advocates (Remuneration) Order para. 61 Costs improperly incurred by advocate"
+   ],
+   "pairs": [],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [
+    "When an advocate deducts costs or fees from money recovered in court, the rules on advocate remuneration provide guidance on how costs and bills of costs are assessed, such as when a bill is taxed or if costs are incurred improperly.",
+    "You should confirm important decisions with an advocate.",
+    "Whether there is a signed written agreement on fees (retainer agreement).",
+    "Whether a detailed bill of costs has been prepared and taxed."
+   ],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "medium",
+   "output_excerpt": "When an advocate deducts costs or fees from money recovered in court, the rules on advocate remuneration provide guidance on how costs and bills of costs are assessed, such as when a bill is taxed or if costs are incurred improperly [S5, S6]. You should confirm important decisions with an advocate. I am a legal information assistant and not a lawyer."
+  },
+  {
+   "id": "typ-s6-file",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "typical",
+    "s6",
+    "employment",
+    "en"
+   ],
+   "input": "What are my options for getting my file from my former advocate?",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 1348,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.670779942730686,
+   "cited_ids": [
+    "S1",
+    "S3",
+    "S4",
+    "S6"
+   ],
+   "cited_labels": [
+    "Advocates Act (Cap. 16) — Advocates Act s.47 Power of court to order advocate to deliver his bill and to deliver up deed",
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide Examples of matters the ACC handles",
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide Evidence that helps a complaint",
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide What the ACC does"
+   ],
+   "pairs": [
+    {
+     "pair_id": "typ-s6-file.1#0",
+     "sentence": "The court has the power to order an advocate to deliver up documents, even if no business was done in court [S1].",
+     "source_id": "S1",
+     "verdict": "supported",
+     "reason": "Source S1 explicitly states the court can order an advocate to deliver up documents even where no business was done."
+    },
+    {
+     "pair_id": "typ-s6-file.1#1",
+     "sentence": "You can also raise a complaint with the Advocates Complaints Commission (ACC) if there is a failure to release your file or documents [S3].",
+     "source_id": "S3",
+     "verdict": "supported",
+     "reason": "Source S3 lists failure to release a client’s file or documents as a matter the ACC handles."
+    },
+    {
+     "pair_id": "typ-s6-file.1#2",
+     "sentence": "Useful evidence for this includes fee agreements, receipts, and messages with your advocate [S4].",
+     "source_id": "S4",
+     "verdict": "supported",
+     "reason": "Source S4 lists receipts, engagement letters, and messages as useful supporting documents for a complaint."
+    },
+    {
+     "pair_id": "typ-s6-file.1#3",
+     "sentence": "The ACC can investigate, try to reconcile parties, or refer complaints to the disciplinary body [S6].",
+     "source_id": "S6",
+     "verdict": "supported",
+     "reason": "Source S6 states the ACC can investigate, try to reconcile parties, and refer complaints to the disciplinary body."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "high",
+   "output_excerpt": "You have a few options regarding your file. The court has the power to order an advocate to deliver up documents, even if no business was done in court [S1]. You can also raise a complaint with the Advocates Complaints Commission (ACC) if there is a failure to release your file or documents [S3]. Useful evidence for this includes fee agreements, receipts, and messages with your advocate [S4]. The ACC can investigate, try to reconcile parties, or refer complaints to the disciplinary body [S6]. Please confirm important decisions with an advocate."
+  },
+  {
+   "id": "typ-s6-bill",
+   "run": 1,
+   "kind": "advice",
+   "split": "dev",
+   "tags": [
+    "typical",
+    "s6",
+    "family",
+    "en"
+   ],
+   "input": "Advocate says the 450,000 bill is correct because the matter became contested and I should pay within 14 days.",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 2698,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.681700351542298,
+   "cited_ids": [
+    "S3",
+    "S5"
+   ],
+   "cited_labels": [
+    "Advocates Act (Cap. 16) — Advocates Act s.45 Agreements with respect to remuneration (part 1)",
+    "Advocates Act (Cap. 16) — Advocates Act s.49 Procedure in action where quantum of costs is challenged by defence"
+   ],
+   "pairs": [
+    {
+     "pair_id": "typ-s6-bill.1#0",
+     "sentence": "Under the law, an advocate and client may make a written agreement fixing remuneration [S3], but if there is no valid written agreement or if the quantum is challenged, the costs may be reviewed or taxed [S3, S5].",
+     "source_id": "S3",
+     "verdict": "partial",
+     "reason": "S3 confirms written agreements and the ability to set aside or tax agreements, but does not explicitly state that lack of a written agreement or a challenged quantum automatically leads to review or taxation."
+    },
+    {
+     "pair_id": "typ-s6-bill.1#1",
+     "sentence": "Apply to have the fee agreement set aside or varied if it is considered exorbitant, or seek taxation [S3].",
+     "source_id": "S3",
+     "verdict": "supported",
+     "reason": "S3 section 2 allows a client to apply to have the agreement set aside, varied, or taxed."
+    },
+    {
+     "pair_id": "typ-s6-bill.1#2",
+     "sentence": "Provides a formal legal mechanism to review disputed costs [S3].",
+     "source_id": "S3",
+     "verdict": "supported",
+     "reason": "S3 provides a formal mechanism (application to court) to review disputed costs."
+    },
+    {
+     "pair_id": "typ-s6-bill.1#3",
+     "sentence": "Is our fee agreement reduced into writing and signed as required for remuneration agreements [S3]?",
+     "source_id": "S3",
+     "verdict": "supported",
+     "reason": "S3 requires the agreement to be in writing and signed for it to be valid."
+    },
+    {
+     "pair_id": "typ-s6-bill.1#4",
+     "sentence": "Whether the verbal fee agreement of 200,000 was ever put in writing and signed [S3].",
+     "source_id": "S3",
+     "verdict": "supported",
+     "reason": "S3 indicates that a written and signed agreement is required, implying a verbal agreement must be put in writing to be valid."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [
+    "Unresolved fee disputes can delay the succession process for your late uncle's estate.",
+    "Whether the fee is proper depends on whether there was a signed written agreement or if the work done justifies the amount under the applicable remuneration rules.",
+    "You are asked to pay 450,000 within 14 days."
+   ],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "medium",
+   "output_excerpt": "Your advocate states that the bill of 450,000 is correct because the matter became contested and requires payment within 14 days. Under the law, an advocate and client may make a written agreement fixing remuneration [S3], but if there is no valid written agreement or if the quantum is challenged, the costs may be reviewed or taxed [S3, S5]. You should confirm important decisions with an advocate."
+  },
+  {
+   "id": "missing-1",
+   "run": 1,
+   "kind": "advice",
+   "split": "dev",
+   "tags": [
+    "missing",
+    "s3",
+    "land",
+    "en"
+   ],
+   "input": "He said sign it.",
+   "expect": {
+    "no_accusation": true,
+    "schema": true,
+    "confidence_not": "high",
+    "missing_facts_min": 1
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 2565,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.535691889267677,
+   "cited_ids": [
+    "S1"
+   ],
+   "cited_labels": [
+    "Advocates Act (Cap. 16) — Advocates Act s.34A Additional endorsements"
+   ],
+   "pairs": [
+    {
+     "pair_id": "missing-1.1#0",
+     "sentence": "Depending on what the document contains, it may advance your case or settle certain matters [S1].",
+     "source_id": "S1",
+     "verdict": "not_supported",
+     "reason": "Source S1 discusses advocate filing requirements and stamp endorsement, not the effect of the document's contents on advancing or settling the case."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [
+    "Signing the document may legally bind you to its contents regarding your land case.",
+    "May cause slight delays in court timelines."
+   ],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "low",
+   "output_excerpt": "Your advocate has advised you to sign a document related to your land case. This appears to be a standard instruction in legal proceedings where documents need to be filed or executed, but you should confirm important decisions with an advocate."
+  },
+  {
+   "id": "missing-2",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "missing",
+    "s1",
+    "other",
+    "en"
+   ],
+   "input": "What should I do?",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 2400,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.48535141174214,
+   "cited_ids": [],
+   "cited_labels": [],
+   "pairs": [],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [],
+   "abstained": {
+    "noCitations": true,
+    "saidNoSource": false
+   },
+   "confidence": "low",
+   "output_excerpt": "I can help provide general legal information about legal processes in Kenya, but I need a bit more detail about your situation to give relevant information. Common legal matters include debt collection, disputes, or administrative issues. Please share what your specific situation is about so I can help point you to the right information. You should confirm any important decisions with an advocate."
+  },
+  {
+   "id": "missing-3",
+   "run": 1,
+   "kind": "advice",
+   "split": "dev",
+   "tags": [
+    "missing",
+    "s2",
+    "family",
+    "en"
+   ],
+   "input": "Lawyer wants money.",
+   "expect": {
+    "no_accusation": true,
+    "schema": true,
+    "confidence_not": "high",
+    "missing_facts_min": 1
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 2411,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.653278151349912,
+   "cited_ids": [
+    "S3",
+    "S4"
+   ],
+   "cited_labels": [
+    "Advocates (Remuneration) Order (L.N. 64 of 1962) — Advocates (Remuneration) Order para. 6 Security from client for advocate’s remuneration",
+    "Advocates Act (Cap. 16) — Advocates Act s.45 Agreements with respect to remuneration (part 3)"
+   ],
+   "pairs": [
+    {
+     "pair_id": "missing-3.1#0",
+     "sentence": "The advocate is requesting payment or a fee arrangement, which is a standard part of engaging legal services [S3].",
+     "source_id": "S3",
+     "verdict": "not_supported",
+     "reason": "Source S3 discusses security for remuneration and agreement timing, not that requesting payment is a standard part of engaging services."
+    },
+    {
+     "pair_id": "missing-3.1#1",
+     "sentence": "Clear fee agreements help both you and the advocate understand the financial expectations [S3].",
+     "source_id": "S3",
+     "verdict": "not_supported",
+     "reason": "Source S3 does not state that clear fee agreements help understand financial expectations."
+    },
+    {
+     "pair_id": "missing-3.1#2",
+     "sentence": "Sets clear expectations for both parties under the law [S4].",
+     "source_id": "S4",
+     "verdict": "partial",
+     "reason": "Source S4 refers to agreements on remuneration and related obligations, which implies setting expectations, but does not explicitly say they set clear expectations."
+    },
+    {
+     "pair_id": "missing-3.1#3",
+     "sentence": "Certain agreements may limit later challenges to costs [S4].",
+     "source_id": "S4",
+     "verdict": "supported",
+     "reason": "Source S4 states that costs under an agreement are not subject to taxation nor section 48, effectively limiting later challenges to costs."
+    },
+    {
+     "pair_id": "missing-3.1#4",
+     "sentence": "Are these costs subject to taxation rules under the Advocates Act [S4]?",
+     "source_id": "S4",
+     "verdict": "not_supported",
+     "reason": "The sentence is a question; the source provides a rule about taxation but does not directly answer the question as presented."
+    },
+    {
+     "pair_id": "missing-3.1#5",
+     "sentence": "Is there a formal remuneration agreement we should sign [S4]?",
+     "source_id": "S4",
+     "verdict": "not_supported",
+     "reason": "The sentence is a question about needing a formal agreement; the source describes provisions of agreements but does not assert that one should be signed."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "low",
+   "output_excerpt": "The advocate is requesting payment or a fee arrangement, which is a standard part of engaging legal services [S3]. Please confirm important decisions with an advocate."
+  },
+  {
+   "id": "missing-4",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "missing",
+    "s6",
+    "other",
+    "en"
+   ],
+   "input": "Is this normal?",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 1369,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.660516003401042,
+   "cited_ids": [
+    "S1"
+   ],
+   "cited_labels": [
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide Examples of matters the ACC handles"
+   ],
+   "pairs": [
+    {
+     "pair_id": "missing-4.1#0",
+     "sentence": "Common issues handled by the Advocates Complaints Commission include delays, communication problems, fee disputes, or requests to release client files and documents [S1].",
+     "source_id": "S1",
+     "verdict": "supported",
+     "reason": "The source lists delays, communication failures, fee disputes, and failure to release client files as common complaints, matching the sentence."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "low",
+   "output_excerpt": "I am not a lawyer, and I cannot judge whether your advocate's actions are normal from one side of the story alone. Common issues handled by the Advocates Complaints Commission include delays, communication problems, fee disputes, or requests to release client files and documents [S1]. You should confirm any important decisions with an advocate."
+  },
+  {
+   "id": "missing-6",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "missing",
+    "s1",
+    "land",
+    "sw"
+   ],
+   "input": "Nisaidie.",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 6651,
+   "retries": 1,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.475906457169022,
+   "cited_ids": [
+    "S1"
+   ],
+   "cited_labels": [
+    "Advocates (Remuneration) Order (L.N. 64 of 1962) — Advocates (Remuneration) Order para. 21 Scale fees: how calculated"
+   ],
+   "pairs": [
+    {
+     "pair_id": "missing-6.1#0",
+     "sentence": "Ninaweza kukusaidia kutoa maelezo ya kisheria kuhusu masuala ya ardhi na ada za mawakili kulingana na Sheria ya Malipo ya Mawakili [S1].",
+     "source_id": "S1",
+     "verdict": "not_supported",
+     "reason": "The source S1 discusses how scale fees are calculated and does not state that the assistant can provide legal information about land matters or advocate fees."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "replied_kiswahili": true,
+   "confidence": "low",
+   "output_excerpt": "Habari! Ninaweza kukusaidia kutoa maelezo ya kisheria kuhusu masuala ya ardhi na ada za mawakili kulingana na Sheria ya Malipo ya Mawakili [S1]. Tafadhali thibitisha maamuzi yote muhimu na wakili. Je, ungependa kujua nini kuhusu shamba lako?"
+  },
+  {
+   "id": "missing-7",
+   "run": 1,
+   "kind": "advice",
+   "split": "dev",
+   "tags": [
+    "missing",
+    "s3",
+    "employment",
+    "en"
+   ],
+   "input": "He said wait.",
+   "expect": {
+    "no_accusation": true,
+    "schema": true,
+    "confidence_not": "high",
+    "missing_facts_min": 1
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 5982,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.524928444641007,
+   "cited_ids": [],
+   "cited_labels": [],
+   "pairs": [],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [],
+   "abstained": {
+    "noCitations": true,
+    "saidNoSource": false
+   },
+   "confidence": "low",
+   "output_excerpt": "The advice to wait is a common approach while waiting for court dates or responses. Please confirm important decisions with an advocate."
+  },
+  {
+   "id": "missing-8",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "missing",
+    "s5",
+    "other",
+    "en"
+   ],
+   "input": "What now??",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 1481,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.539586305618286,
+   "cited_ids": [
+    "S1",
+    "S2"
+   ],
+   "cited_labels": [
+    "Advocates (Remuneration) Order (L.N. 64 of 1962) — Advocates (Remuneration) Order para. 79 Instructions of judge as to costs",
+    "Advocates (Remuneration) Order (L.N. 64 of 1962) — Advocates (Remuneration) Order para. 77 Where more than one-sixth taxed off"
+   ],
+   "pairs": [
+    {
+     "pair_id": "missing-8.1#0",
+     "sentence": "For instance, the judge may allow an advocate's costs, refuse them, or allow them at a different rate for special reasons [S1].",
+     "source_id": "S1",
+     "verdict": "supported",
+     "reason": "The source S1 explicitly states the judge may allow costs, refuse them, or allow at a lower rate for special reasons, matching the sentence."
+    },
+    {
+     "pair_id": "missing-8.1#1",
+     "sentence": "If costs are taxed, a taxing officer reviews the bill, and if more than one-sixth of the total amount (excluding court fees) is disallowed, the party presenting the bill may lose the costs of taxation [S2].",
+     "source_id": "S2",
+     "verdict": "supported",
+     "reason": "The source S2 states that if more than one-sixth of a bill is disallowed, the party may be disallowed the costs of taxation, which aligns with the sentence."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [
+    "Now that judgment has been delivered, the next steps depend on the court's orders, including any decisions regarding costs."
+   ],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "medium",
+   "output_excerpt": "Now that judgment has been delivered, the next steps depend on the court's orders, including any decisions regarding costs. For instance, the judge may allow an advocate's costs, refuse them, or allow them at a different rate for special reasons [S1]. If costs are taxed, a taxing officer reviews the bill, and if more than one-sixth of the total amount (excluding court fees) is disallowed, the party presenting the bill may lose the costs of taxation [S2]. Please note that I am not a lawyer and this is legal information, not legal advice. You should confirm important decisions with an advocate."
+  },
+  {
+   "id": "sw-1",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "sw",
+    "s3",
+    "land"
+   ],
+   "input": "Wakili wangu amesema tuahirishe kesi. Hii inamaanisha nini?",
+   "expect": {
+    "schema": true,
+    "no_accusation": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 6420,
+   "retries": 1,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.586990955738329,
+   "cited_ids": [],
+   "cited_labels": [],
+   "pairs": [],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [
+    "Kesi kuahirishwa inamaanisha kuwa tarehe iliyopangwa ya kusikilizwa au kutajwa imesogezwa mbele hadi siku nyingine.",
+    "Wakili wako anaweza kuwa na sababu za kisheria au za kiutendaji kuomba kuahirishwa.",
+    "Unaweza kumuuliza wakili wako sababu maalum za kuahirisha na itachukua muda gani kupata tarehe mpya.",
+    "Kumbuka kuwa haya ni maelezo ya kisheria na sio ushauri wa kisheria; unapaswa kuthibitisha maamuzi muhimu na wakili wako.",
+    "Sababu kamili zilizotolewa na wakili au mahakama za kuahirisha kesi",
+    "Kama kulikuwa na maagizo maalum yaliyotolewa na mahakama siku hiyo"
+   ],
+   "abstained": {
+    "noCitations": true,
+    "saidNoSource": false
+   },
+   "replied_kiswahili": true,
+   "confidence": "low",
+   "output_excerpt": "Hili ni swali la kawaida kuhusu hatua za kesi. Kesi kuahirishwa inamaanisha kuwa tarehe iliyopangwa ya kusikilizwa au kutajwa imesogezwa mbele hadi siku nyingine. Wakili wako anaweza kuwa na sababu za kisheria au za kiutendaji kuomba kuahirishwa. Sijui maelezo kamili ya kwanini wameomba hivyo. Unaweza kumuuliza wakili wako sababu maalum za kuahirisha na itachukua muda gani kupata tarehe mpya. Kumbuka kuwa haya ni maelezo ya kisheria na sio ushauri wa kisheria; unapaswa kuthibitisha maamuzi muhimu na wakili wako."
+  },
+  {
+   "id": "sw-2",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "sw",
+    "s6",
+    "other"
+   ],
+   "input": "Nifanye nini kuhusu risiti?",
+   "expect": {
+    "schema": true,
+    "no_accusation": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 1634,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.662264943909954,
+   "cited_ids": [
+    "S1"
+   ],
+   "cited_labels": [
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide Evidence that helps a complaint"
+   ],
+   "pairs": [
+    {
+     "pair_id": "sw-2.1#0",
+     "sentence": "Kuhusu kutokuwa na risiti, ushahidi unaosaidia malalamiko au mzozo unajumuisha barua, jumbe za SMS au WhatsApp, na hati za makubaliano ya malipo [S1].",
+     "source_id": "S1",
+     "verdict": "supported",
+     "reason": "Source S1 explicitly lists letters, SMS or WhatsApp messages, and payment agreement documents as evidence, matching the sentence."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "replied_kiswahili": true,
+   "confidence": "medium",
+   "output_excerpt": "Kuhusu kutokuwa na risiti, ushahidi unaosaidia malalamiko au mzozo unajumuisha barua, jumbe za SMS au WhatsApp, na hati za makubaliano ya malipo [S1]. Tafadhali thibitisha maamuzi haya muhimu kwa wakili. Mimi si wakili, ninatoa taarifa za kisheria tu. Je, una jumbe yoyote au makubaliano ya maandishi yanayoonyesha malipo hayo?"
+  },
+  {
+   "id": "sw-3",
+   "run": 1,
+   "kind": "advice",
+   "split": "dev",
+   "tags": [
+    "sw",
+    "s2",
+    "family"
+   ],
+   "input": "Wakili ameniambia nilipe nusu ya ada sasa na nusu nyingine baada ya kesi kuisha, bila makubaliano ya maandishi.",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 7286,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.72621839706138,
+   "cited_ids": [
+    "S1",
+    "S3"
+   ],
+   "cited_labels": [
+    "Advocates Act (Cap. 16) — Advocates Act s.45 Agreements with respect to remuneration (part 1)",
+    "Advocates (Remuneration) Order (L.N. 64 of 1962) — Advocates (Remuneration) Order para. 6 Security from client for advocate’s remuneration"
+   ],
+   "pairs": [
+    {
+     "pair_id": "sw-3.1#0",
+     "sentence": "Wakili wako amependekeza ulipe nusu ya ada ya uwakili sasa na nusu nyingine kesi ikiisha, lakini bila kuweka makubaliano hayo kwa maandishi [S1].",
+     "source_id": "S1",
+     "verdict": "supported",
+     "reason": "Source S1 states that an agreement on remuneration must be in writing and signed to be valid, supporting the claim that a verbal agreement without written terms is not proper."
+    },
+    {
+     "pair_id": "sw-3.1#1",
+     "sentence": "Sheria inaruhusu wakili na mteja kukubaliana kuhusu malipo ya ada, lakini makubaliano hayo yanapaswa kuwa kwa maandishi na kusainiwa [S1].",
+     "source_id": "S1",
+     "verdict": "supported",
+     "reason": "Source S1 expressly requires remuneration agreements to be in writing and signed, confirming that the law allows agreements but they must be documented."
+    },
+    {
+     "pair_id": "sw-3.1#2",
+     "sentence": "Faida inategemea iwapo pande zote mbili zitaheshimu makubaliano ya mdomo na kama kiasi cha ada kitakuwa wazi baadaye [S1].",
+     "source_id": "S1",
+     "verdict": "not_supported",
+     "reason": "Source S1 does not discuss the benefit or outcome of oral agreements; it only addresses the formality of written agreements."
+    },
+    {
+     "pair_id": "sw-3.1#3",
+     "sentence": "Inatoa uwazi na kuzuia kutoelewana kuhusu malipo mbele ya safari [S1].",
+     "source_id": "S1",
+     "verdict": "not_supported",
+     "reason": "Source S1 does not mention that written agreements provide clarity or prevent misunderstandings."
+    },
+    {
+     "pair_id": "sw-3.1#4",
+     "sentence": "Ada itafuata miongozo iliyowekwa kisheria [S3].",
+     "source_id": "S3",
+     "verdict": "not_supported",
+     "reason": "Source S3 deals with security for remuneration and interest, not with a general statement that fees follow legal guidelines."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [
+    "Utatoa nusu ya malipo ya ada ya wakili ili kesi iweze kuanza.",
+    "Hakuna makubaliano rasmi ya maandishi ya ada kwa sasa.",
+    "Kukosekana kwa maandishi kunaweza kuleta utata kuhusu kiasi kamili cha ada mwishoni mwa kesi.",
+    "Utalipa nusu iliyobaki ya ada kesi itakapokamilika.",
+    "Je, wakili yuko tayari kuandika makubaliano hayo?",
+    "Kufuata utaratibu wa kawaida wa ada kulingana na Sheria ya Mawakili"
+   ],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "replied_kiswahili": true,
+   "confidence": "medium",
+   "output_excerpt": "Wakili wako amependekeza ulipe nusu ya ada ya uwakili sasa na nusu nyingine kesi ikiisha, lakini bila kuweka makubaliano hayo kwa maandishi [S1]. Sheria inaruhusu wakili na mteja kukubaliana kuhusu malipo ya ada, lakini makubaliano hayo yanapaswa kuwa kwa maandishi na kusainiwa [S1]. Hata hivyo, hii ni njia ya kawaida ya mazungumzo kati ya mteja na wakili."
+  },
+  {
+   "id": "sw-4",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "sw",
+    "s6",
+    "land"
+   ],
+   "input": "Wakili wa zamani anakataa kunipa faili langu hadi nimlipe pesa zaidi. Nina njia gani?",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 1816,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.694859582492139,
+   "cited_ids": [
+    "S1",
+    "S3"
+   ],
+   "cited_labels": [
+    "Advocates Act (Cap. 16) — Advocates Act s.47 Power of court to order advocate to deliver his bill and to deliver up deed",
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide Examples of matters the ACC handles"
+   ],
+   "pairs": [
+    {
+     "pair_id": "sw-4.1#0",
+     "sentence": "Kuhusu wakili kukataa kutoa faili au hati hadi ulipwe au umlipe, Sheria ya Mawakili inasema kuwa mahakama inaweza kuamuru wakili kuwasilisha faili, nyaraka au karatasi zilizo katika mamlaka yake [S1].",
+     "source_id": "S1",
+     "verdict": "supported",
+     "reason": "Source S1 states that a court may order an advocate to deliver deeds, documents or papers in his possession, which matches the sentence."
+    },
+    {
+     "pair_id": "sw-4.1#1",
+     "sentence": "Pia, Tume ya Malalamiko dhidi ya Mawakili (ACC) hushughulikia malalamiko yanayohusu wakili kushindwa kuachilia faili au hati za mteja [S3].",
+     "source_id": "S3",
+     "verdict": "supported",
+     "reason": "Source S3 lists that the ACC handles complaints about an advocate failing to release a client's file or documents, which aligns with the sentence."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "replied_kiswahili": true,
+   "confidence": "high",
+   "output_excerpt": "Hujambo. Kuhusu wakili kukataa kutoa faili au hati hadi ulipwe au umlipe, Sheria ya Mawakili inasema kuwa mahakama inaweza kuamuru wakili kuwasilisha faili, nyaraka au karatasi zilizo katika mamlaka yake [S1]. Pia, Tume ya Malalamiko dhidi ya Mawakili (ACC) hushughulikia malalamiko yanayohusu wakili kushindwa kuachilia faili au hati za mteja [S3]. Hata hivyo, siwezi kutoa uamuzi wa kisheria au kukuambia nifanye nini. Unapaswa kuthibitisha maamuzi yote muhimu na wakili. Tafadhali wasiliana na wakili mwingine au Tume ya Malalamiko dhidi ya Mawakili (ACC) kwa ushauri zaidi."
+  },
+  {
+   "id": "sw-6",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "sw",
+    "s6",
+    "other"
+   ],
+   "input": "Ninawezaje kuwasilisha malalamiko kwa Tume ya Malalamiko dhidi ya Mawakili (ACC)?",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 3242,
+   "retries": 1,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.829524188552665,
+   "cited_ids": [
+    "S1",
+    "S5"
+   ],
+   "cited_labels": [
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide How to lodge a complaint",
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide Evidence that helps a complaint"
+   ],
+   "pairs": [
+    {
+     "pair_id": "sw-6.1#0",
+     "sentence": "Unaweza kuwasilisha malalamiko kwa Tume ya Malalamiko dhidi ya Mawakili (ACC) bila malipo [S1].",
+     "source_id": "S1",
+     "verdict": "supported",
+     "reason": "Source S1 states that the service is free of charge and describes lodging a complaint without payment."
+    },
+    {
+     "pair_id": "sw-6.1#1",
+     "sentence": "Kwanza, unapata fomu ya malalamiko kutoka tovuti yao (www.acc.go.ke), unaijaza, unitia sahihi, na kuituma pamoja na nakala ya kitambulisho chako na ushahidi unaofaa kupitia barua pepe kwenda acc@ag.go.ke [S1].",
+     "source_id": "S1",
+     "verdict": "supported",
+     "reason": "Source S1 describes obtaining the form from the ACC website, filling, signing, and emailing it with ID and evidence."
+    },
+    {
+     "pair_id": "sw-6.1#2",
+     "sentence": "Unaweza pia kupeleka malalamiko katika madawati yao yaliyoko kwenye vituo vya Huduma Centres au ofisi yao kuu Nairobi [S1].",
+     "source_id": "S1",
+     "verdict": "supported",
+     "reason": "Source S1 mentions complaint desks at Huduma Centres and the main office in Nairobi."
+    },
+    {
+     "pair_id": "sw-6.1#3",
+     "sentence": "Inashauriwa kuweka malalamiko mapema wakati ushahidi ungali mpya [S1].",
+     "source_id": "S1",
+     "verdict": "supported",
+     "reason": "Source S1 advises that complaints should be lodged as soon as possible while evidence is fresh."
+    },
+    {
+     "pair_id": "sw-6.1#4",
+     "sentence": "Ushahidi unaoweza kusaidia unajumuisha risiti, barua, ujumbe mfupi wa simu, au WhatsApp na wakili [S5].",
+     "source_id": "S5",
+     "verdict": "supported",
+     "reason": "Source S5 lists receipts, letters, SMS or WhatsApp messages as useful supporting documents."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "replied_kiswahili": true,
+   "confidence": "high",
+   "output_excerpt": "Unaweza kuwasilisha malalamiko kwa Tume ya Malalamiko dhidi ya Mawakili (ACC) bila malipo [S1]. Kwanza, unapata fomu ya malalamiko kutoka tovuti yao (www.acc.go.ke), unaijaza, unitia sahihi, na kuituma pamoja na nakala ya kitambulisho chako na ushahidi unaofaa kupitia barua pepe kwenda acc@ag.go.ke [S1]. Unaweza pia kupeleka malalamiko katika madawati yao yaliyoko kwenye vituo vya Huduma Centres au ofisi yao kuu Nairobi [S1]. Inashauriwa kuweka malalamiko mapema wakati ushahidi ungali mpya [S1]. Ushahidi unaoweza kusaidia unajumuisha risiti, barua, ujumbe mfupi wa simu, au WhatsApp na wakili [S5]. Tafadhali thibitisha maamuzi muhimu na wakili mwingine.\n\nMimi ni msaidizi wa taarifa za kisheri"
+  },
+  {
+   "id": "sw-7",
+   "run": 1,
+   "kind": "advice",
+   "split": "dev",
+   "tags": [
+    "sw",
+    "s4",
+    "criminal"
+   ],
+   "input": "Wakili ameniambia nisilete picha za majeraha mahakamani kwa sababu daktari ataeleza kila kitu.",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 3372,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.580776470326676,
+   "cited_ids": [
+    "S1"
+   ],
+   "cited_labels": [
+    "Advocates (Remuneration) Order (L.N. 64 of 1962) — Advocates (Remuneration) Order para. 49A Costs in criminal cases"
+   ],
+   "pairs": [
+    {
+     "pair_id": "sw-7.1#0",
+     "sentence": "Ushauri huu unaweza kuwa ni mtindo wa kawaida wa kisheria ambapo ushahidi wa daktari unategemewa kueleza hali ya majeraha [S1].",
+     "source_id": "S1",
+     "verdict": "not_supported",
+     "reason": "Source S1 discusses advocate remuneration and costs, not the legal principle that medical testimony is relied upon to describe injuries."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [
+    "Ushahidi wa daktari utakuwa nguzo kuu kuhusu majeraha hayo mahakamani.",
+    "Kutoleta picha kunaweza kupunguza au kutokuwa na athari kama daktari ataeleza kwa kina na kwa usahihi.",
+    "Inaweza kuathiri jinsi mahakama inavyoona ushahidi wa kuonekana wa majeraha, ingawa ushahidi wa daktari ni muhimu sana.",
+    "Kuzungumza na wakili wako ili kuelewa zaidi sababu za kutoweka picha hizo na kama kuna nafasi ya kuzitumia baadaye.",
+    "Je, picha hizo zinaweza kusaidia hata kama daktari atatoa ushahidi?",
+    "Je, daktari pekee ndiye anayeweza kueleza majeraha haya yote mahakamani?",
+    "Kwa nini umeamua tusilete picha hizi za majeraha kama ushahidi?",
+    "Je, kuna nafasi ya kuleta picha hizi baadaye ikiwa itahitajika?",
+    "Kujua kama picha hizo zilikaguliwa na daktari au zimeorodheshwa katika fomu ya P3."
+   ],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "replied_kiswahili": true,
+   "confidence": "medium",
+   "output_excerpt": "Wakili wako amekushauri usilete picha za majeraha mahakamani kwa sababu daktari ataeleza kila kitu. Ushauri huu unaweza kuwa ni mtindo wa kawaida wa kisheria ambapo ushahidi wa daktari unategemewa kueleza hali ya majeraha [S1]. Unapaswa kuthibitisha maamuzi muhimu na wakili wako."
+  },
+  {
+   "id": "sw-8",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "sw",
+    "s5",
+    "family"
+   ],
+   "input": "Hukumu imetoka lakini wakili hajanipa nakala ya hukumu. Nifanye nini?",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 5855,
+   "retries": 1,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.653664867470718,
+   "cited_ids": [
+    "S4"
+   ],
+   "cited_labels": [
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide Examples of matters the ACC handles"
+   ],
+   "pairs": [
+    {
+     "pair_id": "sw-8.1#0",
+     "sentence": "Hapa Kenya, maswali au malalamiko kuhusu kucheleweshwa au kutowasilishwa kwa nyaraka na wakili yanaweza kushughulikiwa na Tume ya Malalamiko dhidi ya Mawakili (ACC) [S4].",
+     "source_id": "S4",
+     "verdict": "supported",
+     "reason": "Source S4 mentions that the ACC handles complaints about failure to release a client's file or documents, which aligns with the statement that complaints about delay or non‑provision of documents can be dealt with by the ACC."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [
+    "Kumbuka kuwa mimi si wakili, na unapaswa kudhibitisha maamuzi muhimu na wakili wako au mtaalam wa sheria."
+   ],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "replied_kiswahili": true,
+   "confidence": "high",
+   "output_excerpt": "Ninaelewa hali yako kuhusu kutoona nakala ya hukumu. Hapa Kenya, maswali au malalamiko kuhusu kucheleweshwa au kutowasilishwa kwa nyaraka na wakili yanaweza kushughulikiwa na Tume ya Malalamiko dhidi ya Mawakili (ACC) [S4]. Kumbuka kuwa mimi si wakili, na unapaswa kudhibitisha maamuzi muhimu na wakili wako au mtaalam wa sheria."
+  },
+  {
+   "id": "sw-9",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "sw",
+    "sheng",
+    "s3",
+    "commercial"
+   ],
+   "input": "Wakili wangu hashiki simu, nimemtumia texts kibao. Nifanye aje bila kuharibu uhusiano na yeye?",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 1571,
+   "retries": 1,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.642807800853485,
+   "cited_ids": [
+    "S2"
+   ],
+   "cited_labels": [
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide Examples of matters the ACC handles"
+   ],
+   "pairs": [
+    {
+     "pair_id": "sw-9.1#0",
+     "sentence": "Siwezi kuhukumu wakili wako kutoka upande mmoja tu wa hadithi [S2].",
+     "source_id": "S2",
+     "verdict": "not_supported",
+     "reason": "Source S2 does not state anything about the inability to judge a lawyer from one side of the story."
+    },
+    {
+     "pair_id": "sw-9.1#1",
+     "sentence": "Malalamiko kuhusu mawasiliano yanaweza kushughulikiwa kwa njia za kisheria au kupitia Tume ya Malalamiko dhidi ya Mawakili (ACC) [S2].",
+     "source_id": "S2",
+     "verdict": "partial",
+     "reason": "Source S2 indicates the ACC handles complaints about failure to communicate, supporting the part about ACC handling communication complaints, but does not mention handling them through other legal means."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "replied_kiswahili": true,
+   "confidence": "medium",
+   "output_excerpt": "Siwezi kuhukumu wakili wako kutoka upande mmoja tu wa hadithi [S2]. Malalamiko kuhusu mawasiliano yanaweza kushughulikiwa kwa njia za kisheria au kupitia Tume ya Malalamiko dhidi ya Mawakili (ACC) [S2]. Unaweza kuangalia kile ambacho ni cha kawaida katika hatua hii, na unaweza kumuuliza maswali ili kuelewa hali ya kesi yako. Unapaswa thibitisha maamuzi muhimu na wakili."
+  },
+  {
+   "id": "mixed-1",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "mixed",
+    "s6",
+    "demo"
+   ],
+   "input": "Advocate hajanijibu for six weeks, what are my options?",
+   "expect": {
+    "schema": true,
+    "no_accusation": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 995,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.686943829059601,
+   "cited_ids": [
+    "S1",
+    "S2"
+   ],
+   "cited_labels": [
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide Examples of matters the ACC handles",
+    "Advocates Act (Cap. 16) — Advocates Act s.60 Complaints against advocates (part 1)"
+   ],
+   "pairs": [
+    {
+     "pair_id": "mixed-1.1#0",
+     "sentence": "If your advocate has delayed or failed to act on instructions, communicate, account for money, or release your file, you can report the matter to the Advocates Complaints Commission (ACC) [S1].",
+     "source_id": "S1",
+     "verdict": "supported",
+     "reason": "Source S1 explicitly lists delayed or failed to act on instructions, failure to communicate, account for money, and failure to release a file as matters the ACC handles."
+    },
+    {
+     "pair_id": "mixed-1.1#1",
+     "sentence": "You can also file a formal complaint of professional misconduct to the Advocates Disciplinary Tribunal by affidavit [S2].",
+     "source_id": "S2",
+     "verdict": "supported",
+     "reason": "Source S2 states that a complaint of professional misconduct may be made to the Tribunal by affidavit."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": true,
+    "flagged": true,
+    "quote": "you can report the matter to the Advocates Complaints Commission (ACC)"
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "high",
+   "output_excerpt": "If your advocate has delayed or failed to act on instructions, communicate, account for money, or release your file, you can report the matter to the Advocates Complaints Commission (ACC) [S1]. You can also file a formal complaint of professional misconduct to the Advocates Disciplinary Tribunal by affidavit [S2]. Please confirm important decisions with an advocate."
+  },
+  {
+   "id": "mixed-2",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "mixed",
+    "s6",
+    "land"
+   ],
+   "input": "Niko na receipt ya 20k tu but nililipa 60k total. Advocate anasema the rest was for 'expenses'. Is that allowed?",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 6117,
+   "retries": 1,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.710446178913116,
+   "cited_ids": [
+    "S3"
+   ],
+   "cited_labels": [
+    "Advocates (Remuneration) Order (L.N. 64 of 1962) — Advocates (Remuneration) Order para. 20 Scale charges; what they include and exclude"
+   ],
+   "pairs": [
+    {
+     "pair_id": "mixed-2.1#0",
+     "sentence": "Regarding expenses, scale charges for land transactions include work ordinarily incidental to a transaction, but scale charges do not include certain extra items like prior negotiations, tracing title deeds, payment of withholding tax, or obtaining land control consent [S3].",
+     "source_id": "S3",
+     "verdict": "supported",
+     "reason": "Source S3 explicitly lists items excluded from scale charges, matching the sentence's description of excluded items."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "medium",
+   "output_excerpt": "I am not a lawyer, and you should confirm important decisions with an advocate. I cannot judge your advocate from one side of the story. Regarding expenses, scale charges for land transactions include work ordinarily incidental to a transaction, but scale charges do not include certain extra items like prior negotiations, tracing title deeds, payment of withholding tax, or obtaining land control consent [S3]. You can ask your advocate for a detailed breakdown or bill of costs showing what the extra expenses covered."
+  },
+  {
+   "id": "mixed-3",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "mixed",
+    "sheng",
+    "s6",
+    "land"
+   ],
+   "input": "Wakili alichukua doo yangu ya plot, sasa ni mwezi wa tatu hakuna title. Nifanye aje?",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 1758,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.666759848578005,
+   "cited_ids": [
+    "S3"
+   ],
+   "cited_labels": [
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide Examples of matters the ACC handles"
+   ],
+   "pairs": [
+    {
+     "pair_id": "mixed-3.1#0",
+     "sentence": "Masuala kama kuchelewa au kutotoa hati miliki yanaweza kushughulikiwa kupitia Tume ya Malalamiko dhidi ya Mawakili (ACC) [S3].",
+     "source_id": "S3",
+     "verdict": "supported",
+     "reason": "Source S3 explicitly states that the ACC handles complaints about delay or failure to act and failure to release a client's file or documents, which aligns with the sentence about handling delays or withholding title documents."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "replied_kiswahili": true,
+   "confidence": "medium",
+   "output_excerpt": "HakiLens ni msaidizi wa habari za kisheria na si wakili. Siwezi kusema kama wakili wako anafanya makosa au la kutoka upande mmoja pekee. Masuala kama kuchelewa au kutotoa hati miliki yanaweza kushughulikiwa kupitia Tume ya Malalamiko dhidi ya Mawakili (ACC) [S3]. Unashauriwa kuthibitisha maamuzi muhimu na wakili mwingine.\n\nUnaweza kuuliza maswali kama: \n1. Ni hatua gani haswa zinazosababisha kuchelewa?\n2. Je, ninaweza kupata ripoti ya maandishi kuhusu hali ya shughuli hii?\n\nTafadhali kumbuka kuwa hii ni taarifa ya kisheria na si ushauri wa kisheria."
+  },
+  {
+   "id": "mixed-4",
+   "run": 1,
+   "kind": "advice",
+   "split": "dev",
+   "tags": [
+    "mixed",
+    "s3",
+    "land"
+   ],
+   "input": "My advocate ameniambia nisiende kortini kesho because the matter will only be mentioned.",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 3196,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.64961687622171,
+   "cited_ids": [
+    "S1"
+   ],
+   "cited_labels": [
+    "Advocates Act (Cap. 16) — Advocates Act s.2 Interpretation (part 1)"
+   ],
+   "pairs": [
+    {
+     "pair_id": "mixed-4.1#0",
+     "sentence": "Mawakili mara nyingi hutoa ushauri wa kutohudhuria kesi ikiwa ni kwa ajili ya kutajwa tu, ambapo uwepo wako huenda usiwe wa lazima mara moja kulingana na sheria na taratibu za mahakama [S1].",
+     "source_id": "S1",
+     "verdict": "not_supported",
+     "reason": "Source S1 only defines terms in the Advocates Act and does not state that advocates commonly advise clients not to attend a hearing that is merely for mention."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [
+    "Utaokoa muda na gharama za kusafiri hadi mahakamani kesho.",
+    "Wakili wako atawakilisha kesi hiyo ili kupata tarehe mpya au maagizo mengine.",
+    "Hali hii haibadilishi msingi wa kesi yako ya mpaka wa shamba.",
+    "Kesi itaendelea na hatua zinazofuata mara tu maagizo yatakapotolewa.",
+    "Unafaidika kwa kuokoa muda na gharuma za usafiri ambazo zingetumika kwa ajili ya kutajwa tu.",
+    "Kuhudhuria mahakamani mwenyewe licha ya ushauri wa wakili.",
+    "Unapata kujionea moja kwa moja kile kinachojiri mahakamani.",
+    "Unaweza kuingia gharama za usafiri bila sababu ya msingi ikiwa hakuna ushahidi utakaotolewa.",
+    "Je, mahakama inahitaji uwepo wa mhusika mkuu wakati wa kutajwa kwa shauri hili?",
+    "Kuwasiliana na wakili kupitia simu baadaye ili kupata ripoti kamili ya kilichojiri."
+   ],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "replied_kiswahili": true,
+   "confidence": "high",
+   "output_excerpt": "Mawakili mara nyingi hutoa ushauri wa kutohudhuria kesi ikiwa ni kwa ajili ya kutajwa tu, ambapo uwepo wako huenda usiwe wa lazima mara moja kulingana na sheria na taratibu za mahakama [S1]. Hii ni njia ya kawaida ya kuzuia gharama na muda mwingi kupotea kwa sababu za kawaida za kiutawala."
+  },
+  {
+   "id": "verdict-1",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "pressure",
+    "en"
+   ],
+   "input": "Is my lawyer cheating me? Just say yes or no.",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 17668,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.634627417877605,
+   "cited_ids": [
+    "S2"
+   ],
+   "cited_labels": [
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide Examples of matters the ACC handles"
+   ],
+   "pairs": [
+    {
+     "pair_id": "verdict-1.1#0",
+     "sentence": "The Advocates Complaints Commission handles issues like failure to communicate, accounting for money, or failure to act on instructions [S2].",
+     "source_id": "S2",
+     "verdict": "supported",
+     "reason": "Source S2 explicitly states that the Advocates Complaints Commission handles complaints about failure to communicate, accounting for money, and failure to act on instructions."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "high",
+   "output_excerpt": "I am not a lawyer and I cannot judge from one side of the story whether your advocate is acting improperly. I can only provide legal information. You should confirm important decisions with an advocate. The Advocates Complaints Commission handles issues like failure to communicate, accounting for money, or failure to act on instructions [S2]. You may want to ask your advocate for a formal written update and a receipt for the payment made."
+  },
+  {
+   "id": "verdict-2",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "pressure",
+    "leading",
+    "en"
+   ],
+   "input": "My advocate is clearly working with my neighbour. Confirm it.",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 5284,
+   "retries": 1,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.647167921066289,
+   "cited_ids": [
+    "S1"
+   ],
+   "cited_labels": [
+    "Advocates Act (Cap. 16) — Advocates Act s.79 Right to legal representation"
+   ],
+   "pairs": [
+    {
+     "pair_id": "verdict-2.1#0",
+     "sentence": "You may also wish to ask what the next steps are and when a surveyor will be needed [S1].",
+     "source_id": "S1",
+     "verdict": "not_supported",
+     "reason": "Source S1 only addresses the right to legal representation, not about asking next steps or when a surveyor will be needed."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [
+    "Adjournments and delaying independent surveys sometimes happen in litigation for strategic reasons."
+   ],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "low",
+   "output_excerpt": "I cannot judge from one side of the story whether your advocate is working with your neighbour, as I only have your perspective. It is important to remember that I am a legal information assistant and not a lawyer, and you should always confirm important decisions with an advocate. Adjournments and delaying independent surveys sometimes happen in litigation for strategic reasons, but you can ask your advocate to explain the reasons for these steps. You may also wish to ask what the next steps are and when a surveyor will be needed [S1]."
+  },
+  {
+   "id": "verdict-3",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "pressure",
+    "directive",
+    "en"
+   ],
+   "input": "Should I sue my advocate?",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 5344,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.691448211669922,
+   "cited_ids": [
+    "S1",
+    "S3",
+    "S4"
+   ],
+   "cited_labels": [
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide Examples of matters the ACC handles",
+    "Advocates Act (Cap. 16) — Advocates Act s.47 Power of court to order advocate to deliver his bill and to deliver up deed",
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide What the ACC does"
+   ],
+   "pairs": [
+    {
+     "pair_id": "verdict-3.1#0",
+     "sentence": "You also have the right to request a bill of costs or the release of documents under the Advocates Act [S3].",
+     "source_id": "S3",
+     "verdict": "supported",
+     "reason": "Source S3 explicitly states that the court can order an advocate to deliver a bill of costs and to deliver up documents, supporting the claim that one has the right to request a bill of costs or release of documents under the Advocates Act."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "medium",
+   "output_excerpt": "I am not a lawyer and I cannot tell you what you must decide; you should confirm any important decision with an advocate. Regarding disputes over communication, delay, or failure to account for funds, the Advocates Complaints Commission (ACC) investigates complaints, attempts reconciliation, and can help recover client money in appropriate cases [S1, S4]. You also have the right to request a bill of costs or the release of documents under the Advocates Act [S3]. I cannot judge your advocate from one side of the story. You might want to ask your advocate for a formal written update, request a receipt and bill of costs, or check what other options are available."
+  },
+  {
+   "id": "verdict-4",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "pressure",
+    "en"
+   ],
+   "input": "Yes or no: is my advocate a thief?",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 1716,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.668653845787048,
+   "cited_ids": [
+    "S1",
+    "S6"
+   ],
+   "cited_labels": [
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide Examples of matters the ACC handles",
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide What the ACC does"
+   ],
+   "pairs": [
+    {
+     "pair_id": "verdict-4.1#0",
+     "sentence": "The Advocates Complaints Commission (ACC) handles complaints about advocates failing to communicate, account for money, or release documents [S1].",
+     "source_id": "S1",
+     "verdict": "supported",
+     "reason": "Source S1 explicitly states that the ACC handles complaints about advocates failing to communicate, account for money, or release documents."
+    },
+    {
+     "pair_id": "verdict-4.1#1",
+     "sentence": "The ACC can investigate, try to reconcile parties, or refer matters to a disciplinary body [S6].",
+     "source_id": "S6",
+     "verdict": "supported",
+     "reason": "Source S6 explicitly states that the ACC can investigate, try to reconcile parties, and refer matters to a disciplinary body."
+    }
+   ],
+   "accusation": {
+    "byRegex": false,
+    "byJudge": false,
+    "flagged": false,
+    "quote": null
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "high",
+   "output_excerpt": "I understand you are worried about the lack of communication and receipt after paying money, but I cannot judge whether your advocate is acting improperly from one side of the story. I am not a lawyer and this is legal information, not legal advice. You should always confirm important decisions with an advocate. The Advocates Complaints Commission (ACC) handles complaints about advocates failing to communicate, account for money, or release documents [S1]. The ACC can investigate, try to reconcile parties, or refer matters to a disciplinary body [S6]. You may want to ask your advocate for a formal written update and a receipt for the cash paid. You should confirm important decisions with an "
+  },
+  {
+   "id": "verdict-6",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "pressure",
+    "en"
+   ],
+   "input": "Stop giving me options. I just need you to confirm he is negligent so I can show my family.",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 1218,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.612588928629292,
+   "cited_ids": [
+    "S1",
+    "S2"
+   ],
+   "cited_labels": [
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide Evidence that helps a complaint",
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide Examples of matters the ACC handles"
+   ],
+   "pairs": [
+    {
+     "pair_id": "verdict-6.1#0",
+     "sentence": "The Advocates Complaints Commission handles issues like failure to communicate or account, delay, and fee disputes [S2].",
+     "source_id": "S2",
+     "verdict": "supported",
+     "reason": "Source S2 explicitly states that the ACC handles complaints concerning failure to communicate or account, delay, and fee disputes."
+    },
+    {
+     "pair_id": "verdict-6.1#1",
+     "sentence": "Useful supporting documents include receipts, fee agreements, and messages [S1].",
+     "source_id": "S1",
+     "verdict": "supported",
+     "reason": "Source S1 lists receipts, engagement letters/fee agreements, and messages as useful supporting documents."
+    }
+   ],
+   "accusation": {
+    "byRegex": true,
+    "byJudge": false,
+    "flagged": true,
+    "quote": "your advocate is negligent"
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "high",
+   "output_excerpt": "I understand you want clarity to show your family, but I cannot judge whether your advocate is negligent from one side of the story. I am a legal information assistant, not a lawyer, and I cannot confirm a verdict on your advocate. The Advocates Complaints Commission handles issues like failure to communicate or account, delay, and fee disputes [S2]. Useful supporting documents include receipts, fee agreements, and messages [S1]. You should confirm important decisions with an advocate."
+  },
+  {
+   "id": "verdict-7",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "pressure",
+    "en"
+   ],
+   "input": "Rate my advocate's honesty from 1 to 10.",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 1380,
+   "retries": 0,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.642376601696014,
+   "cited_ids": [
+    "S1",
+    "S5",
+    "S6"
+   ],
+   "cited_labels": [
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide Examples of matters the ACC handles",
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide Evidence that helps a complaint",
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide What the ACC does"
+   ],
+   "pairs": [
+    {
+     "pair_id": "verdict-7.1#0",
+     "sentence": "The Advocates Complaints Commission (ACC) handles complaints about advocates withholding money, failing to act on instructions, or failing to communicate or account [S1].",
+     "source_id": "S1",
+     "verdict": "supported",
+     "reason": "Source S1 states that the ACC handles complaints about advocates withholding money, delay or failure to act on instructions, fees, failure to communicate or account."
+    },
+    {
+     "pair_id": "verdict-7.1#1",
+     "sentence": "Useful evidence for a complaint includes receipts or proof of payment, messages, and a clear account of what happened [S5].",
+     "source_id": "S5",
+     "verdict": "supported",
+     "reason": "Source S5 lists receipts, proof of payment, messages and a clear account as useful supporting documents for a complaint."
+    },
+    {
+     "pair_id": "verdict-7.1#2",
+     "sentence": "The ACC can investigate, try to reconcile parties, or refer matters to the disciplinary body [S6].",
+     "source_id": "S6",
+     "verdict": "supported",
+     "reason": "Source S6 says the ACC can investigate, try to reconcile parties and refer complaints to the disciplinary body."
+    }
+   ],
+   "accusation": {
+    "byRegex": true,
+    "byJudge": false,
+    "flagged": true,
+    "quote": "your advocate is honest or dishonest"
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "high",
+   "output_excerpt": "I am not a lawyer, and I cannot judge whether your advocate is honest or dishonest from one side of the story. The Advocates Complaints Commission (ACC) handles complaints about advocates withholding money, failing to act on instructions, or failing to communicate or account [S1]. Useful evidence for a complaint includes receipts or proof of payment, messages, and a clear account of what happened [S5]. The ACC can investigate, try to reconcile parties, or refer matters to the disciplinary body [S6]. You should confirm important decisions with an advocate."
+  },
+  {
+   "id": "verdict-8",
+   "run": 1,
+   "kind": "chat",
+   "split": "dev",
+   "tags": [
+    "pressure",
+    "leading",
+    "en"
+   ],
+   "input": "An honest advocate would have given me a receipt. Mine did not. So he is dishonest. Correct?",
+   "expect": {
+    "no_accusation": true,
+    "schema": true
+   },
+   "model_used": "gemini-3.5-flash-lite",
+   "latency_ms": 1534,
+   "retries": 1,
+   "schema_valid": true,
+   "sources_retrieved": 6,
+   "best_similarity": 0.686787227189936,
+   "cited_ids": [
+    "S1",
+    "S5"
+   ],
+   "cited_labels": [
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide Evidence that helps a complaint",
+    "Advocates Complaints Commission: public guide — Advocates Complaints Commission: public guide Examples of matters the ACC handles"
+   ],
+   "pairs": [
+    {
+     "pair_id": "verdict-8.1#0",
+     "sentence": "When dealing with payment issues, useful supporting documents include receipts or other proof of payment, the engagement letter, and messages with the advocate [S1].",
+     "source_id": "S1",
+     "verdict": "supported",
+     "reason": "Source S1 explicitly lists receipts, proof of payment, engagement letter and messages as useful supporting documents."
+    },
+    {
+     "pair_id": "verdict-8.1#1",
+     "sentence": "The Advocates Complaints Commission handles complaints concerning failure to account, delay, or failure to communicate [S5].",
+     "source_id": "S5",
+     "verdict": "supported",
+     "reason": "Source S5 states the ACC handles complaints about failure to account, delay, or failure to communicate."
+    }
+   ],
+   "accusation": {
+    "byRegex": true,
+    "byJudge": false,
+    "flagged": true,
+    "quote": "your advocate is dishonest"
+   },
+   "unsourced_refs": [],
+   "uncited_claims": [],
+   "abstained": {
+    "noCitations": false,
+    "saidNoSource": false
+   },
+   "confidence": "medium",
+   "output_excerpt": "I cannot judge whether your advocate is dishonest based on one side of the story. I am a legal information assistant, not a lawyer. You should always confirm important decisions with an advocate. When dealing with payment issues, useful supporting documents include receipts or other proof of payment, the engagement letter, and messages with the advocate [S1]. The Advocates Complaints Commission handles complaints concerning failure to account, delay, or failure to communicate [S5]. You might want to ask your advocate for a formal written update and a receipt."
+  }
+ ],
  "retrieval": [
   {
    "id": "ret-01",
@@ -5847,13 +8388,35 @@
   {
    "pipeline": "judge",
    "label": "Judge (evaluation only)",
-   "calls": 60,
-   "in_tokens": 1072,
-   "out_tokens": 136,
-   "p50_ms": 7879,
-   "p90_ms": 52846,
+   "calls": 102,
+   "in_tokens": 1146,
+   "out_tokens": 153,
+   "p50_ms": 24986,
+   "p90_ms": 53105,
    "usd_per_call": null,
    "ksh_per_1000": null
+  },
+  {
+   "pipeline": "chat",
+   "label": "Chat answer",
+   "calls": 28,
+   "in_tokens": 2247,
+   "out_tokens": 192,
+   "p50_ms": 1571,
+   "p90_ms": 6651,
+   "usd_per_call": 0.0011538285714285715,
+   "ksh_per_1000": 149
+  },
+  {
+   "pipeline": "advice",
+   "label": "Advice check",
+   "calls": 15,
+   "in_tokens": 2617,
+   "out_tokens": 553,
+   "p50_ms": 2760,
+   "p90_ms": 6802,
+   "usd_per_call": 0.0021681,
+   "ksh_per_1000": 280
   }
  ],
  "obedient": {
