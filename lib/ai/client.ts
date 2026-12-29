@@ -58,6 +58,8 @@ type CallOptions<T extends z.ZodTypeAny> = {
   temperature?: number;
   /** Keeps repeated runs of the same request apart in the response cache and ai_logs, e.g. "vote2". */
   cacheTag?: string;
+  /** Total time for this request, when it is less than AI_TOTAL_BUDGET_MS. */
+  budgetMs?: number;
   /** Pictures for the model to read, as data URLs (the evidence desk). They cannot be redacted. */
   images?: string[];
 };
@@ -91,7 +93,7 @@ export async function callJSON<T extends z.ZodTypeAny>(opts: CallOptions<T>): Pr
   // Up to 3 attempts: first try, one retry on schema failure, one neutral regeneration.
   for (let attempt = 0; attempt < 3 && result === null; attempt++) {
     let raw: string;
-    const left = budget.totalBudgetMs - (Date.now() - started);
+    const left = Math.min(opts.budgetMs ?? Infinity, budget.totalBudgetMs) - (Date.now() - started);
     if (left < 3_000) {
       lastError = lastError || "The AI took too long to answer.";
       break;

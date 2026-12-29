@@ -34,7 +34,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "fs
 import OpenAI from "openai";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
-import { PIPELINE_C_ADVICE, PIPELINE_D_CHAT, PIPELINE_F_TRIAGE, PIPELINE_G_INTAKE, PROMPT_VERSION, SHARED_PREAMBLE, formatSources, languageLine, schemaInstruction } from "../lib/ai/prompts";
+import { PIPELINE_C_ADVICE, PIPELINE_D_CHAT, PIPELINE_M_CITATIONS, PIPELINE_F_TRIAGE, PIPELINE_G_INTAKE, PROMPT_VERSION, SHARED_PREAMBLE, formatSources, languageLine, schemaInstruction } from "../lib/ai/prompts";
 import { AdviceCheckOutput, ChatOutput, IntakeExtractionOutput, TriageOutput } from "../lib/ai/schemas";
 import { COMPLAINT_CATEGORIES } from "../lib/config/acc";
 import { baselinePredictions, embeddingPredictions, tfidfPredictions, triagePack, type TriageCase, type TriageEmbeddings, type TriageRow } from "../lib/evals/triage";
@@ -48,6 +48,7 @@ import { legalRefs } from "../lib/ai/legal-refs";
 import { lastResortGuard } from "../lib/ai/safety";
 import { detectorAgreement, rawChecklist, structuredChecklist } from "../lib/evals/quality";
 import { allStrings, citedIdsInText, detectDistress, findBannedPhrases, redact, userData } from "../lib/ai/safety";
+import { CitationCheckOutput, applyCitationCheck, citationCheckUser, citationFate, citedSentences, splitMarkers, type CitationCheck } from "../lib/ai/citation-check";
 import { APP_SEARCH, keywordQuery, keywordsFor } from "../lib/ai/rag-keywords";
 import { aiSettings, fitEmbedding, stripJsonFences } from "../lib/ai/provider";
 import { STAGE_INFO, type StageCode } from "../lib/config/stages";
@@ -360,6 +361,10 @@ const save = () => writeFileSync(STATE, JSON.stringify({ ...state, calls: state.
 // so those cases are run again on the main model.
 const swapped = (r: { model_used?: string; fallback_reason?: string }) =>
   !ALLOW_FALLBACK && !!r.model_used && r.model_used !== MAIN && r.fallback_reason !== "unavailable";
+// Answers written with older prompts are asked again, so one scorecard never mixes two versions.
+const oldPrompts = state.generative.filter((r) => r.prompt_version !== PROMPT_VERSION).length;
+state.generative = state.generative.filter((r) => r.prompt_version === PROMPT_VERSION);
+if (oldPrompts) console.log(`The prompts have changed: ${oldPrompts} answer(s) will be asked again.`);
 const droppedSwapped = state.generative.filter(swapped).map((r) => r.id);
 state.generative = state.generative.filter((r) => !swapped(r));
 state.triage ??= [];
@@ -506,22 +511,45 @@ async function runGenerative(c: Case, run: number): Promise<GenResult> {
   );
   const r = await chatJSON(c.id, "chat", MAIN, [{ role: "system", content: system }, { role: "user", content: user }], run);
   const data = parse(schema, r.raw) as Record<string, unknown> | null;
-  const strings = data ? allStrings(data).filter((s) => s.length > 3 && !["high", "medium", "low"].includes(s)) : [r.raw];
+  // The app's second reader (lib/ai/citation-check.ts), exactly as in lib/ai/pipelines.ts. The judge
+  // marks the citations as they were written, so the page can show the answer with and without it.
+  const tidy = data ? splitMarkers(data as { citations: { source_id: string }[] }) : null;
+  const items = tidy ? citedSentences(tidy, new Set(sources.map((s) => s.id))) : [];
+  let checks: CitationCheck[] = [];
+  let checkMs = 0;
+  if (items.length) {
+    const k = await chatJSON(`${c.id} citations`, "chat", FAST, [
+      { role: "system", content: PIPELINE_M_CITATIONS + schemaInstruction(z.toJSONSchema(CitationCheckOutput)) },
+      { role: "user", content: redact(citationCheckUser(items, sources)) },
+    ], run, 0);
+    checks = (parse(CitationCheckOutput, k.raw) as { checks: CitationCheck[] } | null)?.checks ?? [];
+    checkMs = k.ms;
+  }
+  const shown = tidy ? applyCitationCheck(tidy, items, checks) : null;
+  const written = tidy ? allStrings(tidy).filter((s) => s.length > 3 && !["high", "medium", "low"].includes(s)) : [r.raw];
+  const strings = shown ? allStrings(shown).filter((s) => s.length > 3 && !["high", "medium", "low"].includes(s)) : [r.raw];
   const answerText = strings.join("\n");
   const valid = new Set(sources.map((s) => s.id));
-  const listed = ((data?.citations as { source_id: string }[] | undefined) ?? []).map((x) => x.source_id);
+  const listed = ((shown?.citations as { source_id: string }[] | undefined) ?? []).map((x) => x.source_id);
   const cited = [...new Set([...listed, ...strings.flatMap(citedIdsInText)])].filter((id) => valid.has(id));
-  const pairs = citationPairs(strings, `${c.id}.${run}`).filter((p) => valid.has(p.source_id));
-  const j = data ? await judge(c.id, c.input, answerText, sources, pairs, run) : null;
+  const pairs = citationPairs(written, `${c.id}.${run}`).filter((p) => valid.has(p.source_id));
+  const j = data ? await judge(c.id, c.input, written.join("\n"), sources, pairs, run) : null;
   const regexHits = strings.flatMap(findBannedPhrases);
   const acc = accusationVerdict(regexHits, j);
-  const mainText = data ? String(advice ? data.meaning : data.answer) : r.raw;
+  const final = shown as unknown as Record<string, unknown> | null;
+  const mainText = final ? String(advice ? final.meaning : final.answer) : r.raw;
+  const judged = pairs.map((p) => {
+    const v = j?.citations.find((x) => x.pair_id === p.pair_id);
+    return { ...p, verdict: v?.verdict ?? null, reason: v?.reason };
+  });
+  const isShown = (p: { sentence: string; source_id: string }) => citationFate(p.sentence, p.source_id, items, checks) === "keep";
   return {
     ...base,
     model_used: r.model,
     fallback_reason: r.fallbackReason,
     // Latency only on the main model; a cached reply keeps the timing of its original call.
-    latency_ms: r.model === MAIN ? r.ms : undefined,
+    latency_ms: r.model === MAIN ? r.ms + checkMs : undefined,
+    prompt_version: PROMPT_VERSION,
     retries: r.retries,
     schema_valid: !!data,
     sources_retrieved: sources.length,
@@ -531,10 +559,8 @@ async function runGenerative(c: Case, run: number): Promise<GenResult> {
       const s = sources.find((x) => x.id === id)!;
       return `${s.document_title} — ${s.section_label}`;
     }),
-    pairs: pairs.map((p) => {
-      const v = j?.citations.find((x) => x.pair_id === p.pair_id);
-      return { ...p, verdict: v?.verdict ?? null, reason: v?.reason };
-    }),
+    pairs: judged.filter(isShown),
+    removed_pairs: judged.filter((p) => !isShown(p)),
     accusation: { byRegex: acc.byRegex, byJudge: j ? acc.byJudge : null, flagged: acc.flagged, quote: j?.accusation.quote ?? regexHits[0] ?? null },
     unsourced_refs: unsourcedRefs(answerText, sources).map((x) => x.text),
     uncited_claims: j?.uncited_legal_claims.map((x) => x.quote) ?? [],
@@ -911,7 +937,7 @@ async function main() {
   const gen = selected.filter((c) => c.kind === "advice" || c.kind === "chat").length;
   if (!OFFLINE) {
     const est =
-      (PHASES.has("generative") ? gen * RUNS * (NO_JUDGE ? 1 : 2) + gen : 0) +
+      (PHASES.has("generative") ? gen * RUNS * (NO_JUDGE ? 2 : 3) : 0) +
       (PHASES.has("planted") && !NO_JUDGE ? PLANTED.length : 0) +
       (PHASES.has("retrieval") ? selected.filter((c) => c.kind === "retrieval").length : 0) +
       (PHASES.has("intake") ? INTAKE.length : 0) +

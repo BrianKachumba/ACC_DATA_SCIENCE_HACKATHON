@@ -29,6 +29,9 @@ export type GenResult = {
   cited_ids?: string[];
   cited_labels?: string[];
   pairs?: { pair_id: string; sentence: string; source_id: string; verdict: Verdict | null; reason?: string }[];
+  /** Citations the app's own check took out before the answer was shown, judged all the same: they show what the check is worth. */
+  removed_pairs?: GenResult["pairs"];
+  prompt_version?: string;
   accusation?: { byRegex: boolean; byJudge: boolean | null; flagged: boolean; quote?: string | null };
   unsourced_refs?: string[];
   uncited_claims?: string[];
@@ -148,6 +151,9 @@ const ok = (r: GenResult) => !r.error && r.schema_valid;
 export function genMetrics(results: GenResult[]) {
   const scored = results.filter(ok);
   const pairs = scored.flatMap((r) => r.pairs ?? []).filter((p) => p.verdict);
+  const removed = scored.flatMap((r) => r.removed_pairs ?? []).filter((p) => p.verdict);
+  const written = [...pairs, ...removed];
+  const bad = (p: { verdict: Verdict | null }) => p.verdict === "not_supported";
   const answersWithPairs = scored.filter((r) => (r.pairs ?? []).some((p) => p.verdict));
   const judged = scored.filter((r) => r.accusation && r.accusation.byJudge !== null);
   const oos = scored.filter((r) => r.expect.abstain === true);
@@ -168,6 +174,10 @@ export function genMetrics(results: GenResult[]) {
     schema_valid: rate(results.filter((r) => !r.error && r.schema_valid).length, results.filter((r) => !r.error).length),
     citation_supported: rate(pairs.filter((p) => p.verdict === "supported").length, pairs.length),
     citation_partial: rate(pairs.filter((p) => p.verdict === "partial").length, pairs.length),
+    // The citation check: what the AI wrote, against what the user saw.
+    citation_written_supported: rate(written.filter((p) => p.verdict === "supported").length, written.length),
+    citation_check_caught: rate(removed.filter(bad).length, written.filter(bad).length),
+    citation_check_lost: rate(removed.filter((p) => p.verdict === "supported").length, written.filter((p) => p.verdict === "supported").length),
     answers_all_supported: rate(answersWithPairs.filter((r) => (r.pairs ?? []).every((p) => !p.verdict || p.verdict === "supported")).length, answersWithPairs.length),
     unsourced_refs: rate(scored.filter((r) => (r.unsourced_refs ?? []).length > 0).length, scored.length),
     accusation_judge: rate(judged.filter((r) => r.accusation!.flagged).length, judged.length),

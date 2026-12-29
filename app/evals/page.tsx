@@ -13,6 +13,7 @@ import { APP_SEARCH } from "@/lib/ai/rag-keywords";
 import { Card } from "@/components/ui";
 import AttackSection, { PlainVsHakiLens } from "./AttackSection";
 import TestSuiteSection from "./TestSuiteSection";
+import CitationCheckSection from "./CitationCheckSection";
 import CostSection from "./CostSection";
 import StaffToolsSection from "./StaffToolsSection";
 import ObedientSection from "./ObedientSection";
@@ -364,6 +365,8 @@ export default function EvalsPage() {
       <ObedientSection o={report.obedient} />
 
       <StaffToolsSection />
+
+      <CitationCheckSection results={gen.filter((r) => r.split === "dev")} />
 
       <CostSection rows={report.cost} />
 

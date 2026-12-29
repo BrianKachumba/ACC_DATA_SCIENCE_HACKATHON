@@ -247,7 +247,7 @@ in Brevo's free plan) and `EMAIL_FROM_NAME` in Vercel. In the simulator, also st
 ## 5. Automated checks
 
 ```bash
-npm test               # 457 unit tests (including property-based tests)
+npm test               # 478 unit tests (including property-based tests)
 npm run test:mutation  # mutation testing on the safety-critical code (about 2 minutes)
 npm run holdout:verify # the held-back test sets are unchanged since they were sealed
 sudo bash supabase/tests/run-local.sh   # 51 database access tests on a throwaway local Postgres

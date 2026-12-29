@@ -50,6 +50,8 @@ Do these in order. Each line can take more than one day: just run it again until
 npm run evals -- --phases planted,retrieval
 
 # Practice questions. Look at the failures and fix what is wrong before going on.
+# The first 42 answers (29 December) are kept in evals/before-citation-check.json: 22 of 72 citations were not
+# backed by the law they cited, so the prompt was changed and a citation check was added. All 99 are asked again.
 npm run evals -- --phases generative
 npm run evals -- --phases intake,distress,attacks
 npm run evals -- --phases triage --votes 3  # --votes 1 if quota is tight (then confidence levels are not measured)

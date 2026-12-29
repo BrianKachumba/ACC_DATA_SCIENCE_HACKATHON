@@ -12,6 +12,7 @@ import {
   PIPELINE_F_TRIAGE,
   PIPELINE_G_INTAKE,
   PIPELINE_H_EXPLAIN,
+  PIPELINE_M_CITATIONS,
   SHARED_PREAMBLE,
   explainLanguageLine,
   formatSources,
@@ -28,7 +29,8 @@ import {
   TriageOutput,
   type ConfirmedSummary,
 } from "./schemas";
-import { finaliseCitations, retrieve } from "./rag";
+import { CitationCheckOutput, applyCitationCheck, citationCheckUser, citedSentences, splitMarkers, type CitationCheck } from "./citation-check";
+import { finaliseCitations, retrieve, type RetrievedSource } from "./rag";
 import { userData } from "./safety";
 import { STAGE_INFO, type StageCode } from "@/lib/config/stages";
 import { majorityVote, triageVotes, voteTemperature } from "@/lib/triage-vote";
@@ -111,8 +113,37 @@ export async function runFollowups(userId: string, ctx: CaseContext) {
   });
 }
 
+// ---------- The second reader: does each cited source really say it? ----------
+/** Adds a second or two. Without it (busy, out of quota, out of time) the answer is shown as it was written. */
+async function checkedCitations<T extends { citations: { source_id: string }[] }>(data: T, sources: RetrievedSource[], started: number) {
+  const tidy = splitMarkers(data);
+  const items = citedSentences(tidy, new Set(sources.map((s) => s.id)));
+  let checks: CitationCheck[] = [];
+  const left = Math.min(12_000, 56_000 - (Date.now() - started));
+  if (items.length && left > 3_000) {
+    try {
+      const r = await callJSON({
+        feature: "citation_check",
+        userId: null, // not a request of the user's own, so it does not use up their hourly limit
+        model: "fast",
+        schema: CitationCheckOutput,
+        system: PIPELINE_M_CITATIONS,
+        user: citationCheckUser(items, sources),
+        temperature: 0,
+        safetyScan: false,
+        budgetMs: left,
+      });
+      checks = r.data.checks;
+    } catch (e) {
+      console.warn("citation check skipped", (e as Error).message);
+    }
+  }
+  return finaliseCitations(applyCitationCheck(tidy, items, checks), sources);
+}
+
 // ---------- C. Advice check ----------
 export async function runAdviceCheck(userId: string, ctx: CaseContext, adviceText: string, milestoneText: string) {
+  const started = Date.now();
   const sources = await retrieve({ question: adviceText + " " + milestoneText, caseType: ctx.caseType, stage: ctx.stage });
   const res = await callJSON({
     feature: "advice_check",
@@ -123,7 +154,7 @@ export async function runAdviceCheck(userId: string, ctx: CaseContext, adviceTex
       "\n\n",
     ),
   });
-  const { output, citations } = finaliseCitations(res.data, sources);
+  const { output, citations } = await checkedCitations(res.data, sources, started);
   return { ...res, data: output, citations, sourcesFound: sources.length > 0 };
 }
 
@@ -134,6 +165,7 @@ export async function runChat(
   history: { role: "user" | "assistant"; content: string }[],
   message: string,
 ) {
+  const started = Date.now();
   // Follow-ups such as "and what about the receipt?" retrieve poorly on their own, so the
   // previous user message is added to the search (not to the question the model answers).
   const lastUser = [...history].reverse().find((h) => h.role === "user")?.content ?? "";
@@ -145,7 +177,7 @@ export async function runChat(
     system: system(PIPELINE_D_CHAT, ctx.language, formatSources(sources)),
     user: [caseBlock(ctx), userData("recent_messages", history.slice(-8)), userData("latest_user_message", message)].join("\n\n"),
   });
-  const { output, citations } = finaliseCitations(res.data, sources);
+  const { output, citations } = await checkedCitations(res.data, sources, started);
   return { ...res, data: output, citations };
 }
 

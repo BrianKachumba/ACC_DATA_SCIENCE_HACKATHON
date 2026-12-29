@@ -23,6 +23,7 @@ export const PIPELINE_NAMES: Record<string, string> = {
   triage: "Triage (officer)",
   intake: "Intake extraction",
   explain: "Explain a decision",
+  citation_check: "Citation check (second reader)",
   naive: "Plain-AI baseline (not in the app)",
   judge: "Judge (evaluation only)",
   other: "Other",
@@ -77,8 +78,8 @@ export function costTable(entries: UsageEntry[], prices = PRICES, ksh = KSH_PER_
 
 /** Which pipeline a system prompt belongs to, from its "PIPELINE X" header. */
 export function pipelineOf(system: string): string {
-  const m = /PIPELINE ([A-H]):/.exec(system);
-  if (m) return { A: "summary", B: "followups", C: "advice", D: "chat", E: "complaint", F: "triage", G: "intake", H: "explain" }[m[1]]!;
+  const m = /PIPELINE ([A-HM]):/.exec(system);
+  if (m) return { A: "summary", B: "followups", C: "advice", D: "chat", E: "complaint", F: "triage", G: "intake", H: "explain", M: "citation_check" }[m[1]]!;
   if (/officer of Kenya's Advocates Complaints Commission/.test(system)) return "intake";
   if (/legal information assistant for people in Kenya/.test(system)) return "explain";
   if (/^You are a helpful assistant/.test(system)) return "naive";
