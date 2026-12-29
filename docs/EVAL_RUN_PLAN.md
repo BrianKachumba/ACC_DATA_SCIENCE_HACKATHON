@@ -38,36 +38,32 @@ it carries on. Nothing is lost, and cached answers cost nothing to re-score.
 Every phase also records tokens and response time per AI call, which the scorecard turns into the
 cost and latency table (no extra calls).
 
-## 2. Order: headline numbers first
+## 2. Order: practice questions first, then the held-back ones once
+
+Practice (dev) questions are for finding and fixing problems. On 29 December they showed that the keyword half of
+the law search was hurting, and we fixed it. The held-back questions are run once, after the last fix.
 
 Do these in order. Each line can take more than one day: just run it again until it says it is done.
 
 ```bash
-# Day 1: no AI quota needed
-npm run evals:offline                       # distress screens, checkers, word models, completeness
-npm install --no-save @huggingface/transformers && npm run evals:embed   # embedding baseline, on your laptop
-
-# Day 1-2: judge quality and retrieval (Groq + embeddings, almost no Gemini)
+# Done 29 December: the judge (30 of 30 planted faults caught, 1 false alarm in 30) and the law search
 npm run evals -- --phases planted,retrieval
 
-# Day 2: commit the seal BEFORE any held-back run, so judges can check the sets were not changed after
-npm run holdout:verify                      # should print "all match"; if not: npm run holdout:seal, then commit evals/holdout-seal.json
+# Practice questions. Look at the failures and fix what is wrong before going on.
+npm run evals -- --phases generative
+npm run evals -- --phases intake,distress,attacks
+npm run evals -- --phases triage --votes 3  # --votes 1 if quota is tight (then confidence levels are not measured)
 
-# Day 2-4: the held-back headline set, ONCE (do not change prompts after this)
+# Then freeze: no change to the prompts, the model or the search after this line.
+npm run holdout:verify                      # every line should show a tick
 npm run evals -- --split holdout --phases retrieval,generative,distress,attacks
 npm run evals -- --split holdout --phases triage --votes 3
 
-# Day 4-6: development set (gives the "dev vs held-back" comparison)
-npm run evals -- --phases intake,distress
-npm run evals -- --phases generative
-npm run evals -- --phases triage --votes 3  # --votes 1 if quota is tight (then confidence levels are not measured)
-
-# Day 6-7: the headline comparison: plain AI vs HakiLens
-npm run evals -- --phases attacks           # dev attacks
+# The headline comparison: plain AI vs HakiLens
 npm run evals -- --phases naive             # dev: plain AI on the same attacks and cases
 npm run evals -- --split holdout --phases naive
 
-# Day 7-9: officer tools and the supervisor's agent. Resumable: run it again until nothing is left.
+# Officer tools and the supervisor's agent. Resumable: run it again until nothing is left.
 npm run evals:staff-ai -- --only pictures,rules,questions
 npm run evals:staff-ai -- --only replies,letters,papers
 ```
