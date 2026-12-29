@@ -20,6 +20,8 @@ export async function sendEmail(to: string, subject: string, text: string): Prom
       }),
       signal: AbortSignal.timeout(10_000),
     });
+    // Brevo says why in the body, for example a sender that is not verified or an address it blocks.
+    if (!res.ok) console.error("email: Brevo said", (await res.text().catch(() => "")).slice(0, 300));
     return { ok: res.ok, status: res.ok ? "accepted" : `HTTP ${res.status}` };
   } catch (e) {
     return { ok: false, status: (e as Error).name };

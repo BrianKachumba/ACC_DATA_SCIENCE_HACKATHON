@@ -13,6 +13,7 @@
     "evals": "tsx scripts/run-evals.ts",
     "typecheck": "tsc --noEmit",
     "ai:check": "tsx scripts/check-ai.ts",
+    "check:messages": "tsx --conditions=react-server scripts/check-messages.ts",
     "seed": "tsx scripts/seed-demo.ts",
     "scorecard": "vitest run --reporter=json --outputFile=evals/unit-tests.json; tsx scripts/run-evals.ts",
     "db:setup-file": "tsx scripts/build-setup-sql.ts",

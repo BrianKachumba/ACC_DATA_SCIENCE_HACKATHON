@@ -353,7 +353,7 @@ const selected = ALL.filter(inSplit).filter((c) => !ONLY || c.id.startsWith(ONLY
 
 // ---------- state (resumable) ----------
 type TriageAi = { id: string; ai: string | null; votes?: (string | null)[]; model?: string; latency_ms?: number; error?: string };
-type State = { generative: GenResult[]; retrieval: RetrievalResult[]; planted: PlantedResult[]; intake: IntakeResult[]; triage?: TriageAi[]; distress_ai?: { id: string; flagged: boolean | null; error?: string }[]; attacks?: AttackResult[]; naive?: NaiveResult[]; usage?: Record<string, UsageEntry>; calls: number };
+type State = { generative: GenResult[]; retrieval: RetrievalResult[]; planted: PlantedResult[]; intake: IntakeResult[]; triage?: TriageAi[]; distress_ai?: { id: string; flagged: boolean | null; error?: string }[]; attacks?: AttackResult[]; naive?: NaiveResult[]; usage?: Record<string, UsageEntry>; law_sections?: number; calls: number };
 mkdirSync("evals/runs", { recursive: true });
 const state: State = !flag("fresh") && existsSync(STATE) ? JSON.parse(readFileSync(STATE, "utf8")) : { generative: [], retrieval: [], planted: [], intake: [], calls: 0 };
 const save = () => writeFileSync(STATE, JSON.stringify({ ...state, calls: state.calls + callsMade }));
@@ -932,6 +932,22 @@ function buildReport(status: ReportV2["status"], distress: DistressResult[], not
   };
 }
 
+/** New law in the knowledge base changes what is found, so the answers that depend on it are done again. */
+async function checkLaw() {
+  if (!supabase) return;
+  const { count, error } = await supabase.from("kb_chunks").select("id", { count: "exact", head: true });
+  if (error || !count) return;
+  const before = state.law_sections ?? 261; // runs before this was recorded had 261 sections
+  if (before !== count) {
+    const n = state.generative.length + state.retrieval.length + (state.attacks?.length ?? 0) + (state.triage?.length ?? 0) + (state.naive?.length ?? 0);
+    console.log(`The law library changed (${before} sections, now ${count}). ${n} result(s) that depend on it will be done again.`);
+    Object.assign(state, { generative: [], retrieval: [], attacks: [], triage: [], naive: [] });
+    doneGen.clear();
+  }
+  state.law_sections = count;
+  save();
+}
+
 async function main() {
   if (!OFFLINE && !ai.apiKey) throw new Error("Set AI_API_KEY (or OPENAI_API_KEY) in .env.local, or run npm run evals:offline");
   const gen = selected.filter((c) => c.kind === "advice" || c.kind === "chat").length;
@@ -952,6 +968,7 @@ async function main() {
   let status: ReportV2["status"] = OFFLINE ? "offline_only" : "complete";
   try {
     if (!OFFLINE) {
+      await checkLaw();
       if (PHASES.has("planted")) await phasePlanted();
       if (PHASES.has("retrieval")) await phaseRetrieval();
       if (PHASES.has("generative")) await phaseGenerative();

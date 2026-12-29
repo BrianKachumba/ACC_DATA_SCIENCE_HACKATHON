@@ -13,6 +13,7 @@ Run any migration you have not run yet, in order (each is safe to run once):
   the complainant). Run it **before** deploying code that includes it: the queue page reads its new column.
 - `supabase/migrations/0008_advocate_reply.sql` (the advocate's right of reply: reply links and responses).
 - `supabase/migrations/0009_kb_explanations.sql` (plain Kiswahili and English explanations of law sections, saved once).
+- Then `0010` to `0015`, in order (staff messages, triage votes, record integrity, receipts, case ownership, officer tools).
 
 Before you run 0006 or later on the live project, run the local access tests (`sudo bash supabase/tests/run-local.sh`,
 31 tests) or check that the GitHub Actions *database-access-rules* job is green.
@@ -33,9 +34,9 @@ Before clicking Deploy, open **Environment Variables** and add each line from yo
 | `SUPABASE_SERVICE_ROLE_KEY` | secret: never paste it anywhere else |
 | `AI_API_KEY` | your Gemini key |
 | `AI_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai/` |
-| `OPENAI_MODEL_MAIN` | e.g. `gemini-3.5-flash` |
+| `OPENAI_MODEL_MAIN` | `gemini-3.5-flash-lite` (the model measured on `/evals`) |
 | `OPENAI_MODEL_FAST` | e.g. `gemini-3.5-flash-lite` |
-| `AI_FALLBACK_MODEL` | e.g. `gemini-3.5-flash-lite` |
+| `AI_FALLBACK_MODEL` | `gemini-3.5-flash` |
 | `EMBEDDING_MODEL` | `gemini-embedding-001` |
 | `AI_REASONING_EFFORT` | `low` |
 | `AI_TIMEOUT_MS` | `60000` |
